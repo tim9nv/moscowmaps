@@ -31,7 +31,7 @@ data = json.dumps({'keys': [k for k, _, _ in K], 'rows': rows, 'cap': L['cap_plu
                   ensure_ascii=False, separators=(',', ':')).replace('<', r'<')
 BLOCK = f"""<!--MY-RATING-->
 <link rel="stylesheet" href="../assets/leaflet/leaflet.css">
-<link rel="stylesheet" href="../assets/my-rating.css">
+<link rel="stylesheet" href="../assets/my-rating.css?v=2">
 <section class="myr" id="myr" aria-labelledby="myr-h">
   <h2 id="myr-h">Что важно вам</h2>
   <p class="sub">Подвиньте ползунки, чтобы пересчитать баллы на карте и в списке. Настройки запоминаются в этом браузере.</p>
@@ -58,7 +58,7 @@ BLOCK = f"""<!--MY-RATING-->
   <p class="nt">Цена — медианная цена метра в объявлениях о продаже квартир на вторичном рынке (Циан, ноябрь 2026), как во вкладке «Цены». Тишина, высотность и парки рядом — по домам из OpenStreetMap.</p>
   <script type="application/json" id="myr-data">{data}</script>
   <script defer src="../assets/leaflet/leaflet.js"></script>
-  <script defer src="../assets/my-rating.js"></script>
+  <script defer src="../assets/my-rating.js?v=2"></script>
 </section>
 <!--MY-RATING-END-->"""
 p = f'{REPO}/reyting/index.html'

@@ -6,6 +6,7 @@
   const list = root.querySelector(".myr-list");
   const more = root.querySelector(".more");
   const panel = root.querySelector(".myr-map-panel");
+  const nav = document.querySelector(".topbar");
   const selection = root.querySelector(".myr-selection");
   const message = root.querySelector(".myr-map-message");
   const bySlug = new Map(rows.map(row => [row[0], row]));
@@ -220,6 +221,14 @@
     }));
     panel.classList.add("myr-map-ready");
     message.hidden = true;
+    const measureLayout = () => {
+      root.style.setProperty("--myr-sticky-top", Math.ceil(nav?.getBoundingClientRect().height || 0) + "px");
+      root.style.setProperty("--myr-panel-height", Math.ceil(panel.getBoundingClientRect().height) + "px");
+    };
+    measureLayout();
+    const layoutObserver = new ResizeObserver(measureLayout);
+    layoutObserver.observe(panel);
+    if (nav) layoutObserver.observe(nav);
     renderList();
   }
 
