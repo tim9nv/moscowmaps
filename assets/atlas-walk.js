@@ -190,8 +190,10 @@
       button.type = 'button';
       button.textContent = label;
       button.addEventListener('click', () => {
+        const frame = map.getContainer();
+        frame.dispatchEvent(new Event('atlas-map-show-area'));
         map.fitBounds(bounds, {padding: [22, 22], maxZoom: 17, animate: false});
-        if (matchMedia('(max-width: 760px)').matches) map.getContainer().scrollIntoView({block: 'start'});
+        if (matchMedia('(max-width: 760px)').matches) frame.scrollIntoView({block: 'start'});
       });
       controls.append(button);
     }

@@ -95,7 +95,7 @@ async function render() {
   try {
     let api;
     if (mode === 'walk') {
-      await import('./atlas-walk.js?v=1');
+      await import('./atlas-walk.js?v=2');
       api = window.AtlasWalk;
     } else if (mode === 'profile') {
       await import('./atlas-profile.js?v=1');
@@ -133,6 +133,10 @@ function setSelected(detail) {
 }
 canvas.addEventListener('atlas-house-selected', event => setSelected(event.detail));
 canvas.addEventListener('atlas-house-cleared', () => setSelected(null));
+canvas.addEventListener('atlas-map-show-area', () => {
+  card.hidden = true;
+  writeView();
+});
 selectedButton.onclick = () => {
   if (!selected) return;
   map.setView(selected.point, Math.max(16, map.getZoom()), {animate:false});
