@@ -24,11 +24,11 @@ METHOD = ('<section class="rmeth"><h2>Как считаем</h2>'
           'зелень — <a href="../parks.html">«Парки и прогулки»</a>, тишина, высотки и парки рядом — дома из OpenStreetMap (кнопки на карте каждого района). '
           'Разбор балла по каждому району — на его странице.</p></section>'
           '<style>.rmeth{max-width:80ch;margin:28px 0 10px}.rmeth p{margin:0 0 12px}</style>')
-HEAD = ('<header><h1>Рейтинг районов Москвы</h1><p class="lead">Выберите, что важно именно вам, — список из 125 районов пересчитается сразу. '
-        'Можно ограничить цену метра.</p></header>')
+HEAD = ('<header><h1>Рейтинг районов Москвы</h1><p class="lead">Сравните 125 районов на карте '
+        'по своим приоритетам и бюджету.</p></header>')
 s = s[:m.start()] + m.group(1) + HEAD + METHOD + m.group(2) + s[m.end():]
 s = re.sub(r'<title>[^<]*</title>', '<title>Рейтинг районов Москвы: выберите, что важно вам</title>', s, count=1)
-DESC = 'Рейтинг всех 125 районов Москвы под ваши приоритеты: метро, экология, школы, парки, тишина, пробки, цена метра. Подвиньте ползунки — список пересчитается.'
+DESC = 'Карта и рейтинг 125 районов Москвы по вашим приоритетам. Настройте важность метро, экологии, парков и других критериев, укажите бюджет за метр.'
 s = re.sub(r'(<meta name="description" content=")[^"]*', lambda x: x.group(1) + DESC, s, count=1)
 s = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda x: x.group(1) + DESC, s, count=1)
 s = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda x: x.group(1) + 'Рейтинг районов Москвы: выберите, что важно вам', s, count=1)
