@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="От районов Москвы до конкретного дома. Переключайте транспорт, возраст домов и рельеф, изучайте пешие пути в Отрадном и профиль долин Чермянки и Яузы.">
+  <title>Москва крупным планом — интерактивная карта районов и домов</title>
+  <link rel="canonical" href="https://www.mskatlas.ru/atlas-map.html">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/leaflet/leaflet.css">
+  <link rel="stylesheet" href="assets/house-map.css?v=20261122-touch">
+  <link rel="stylesheet" href="assets/atlas-map.css?v=1">
+  <link rel="stylesheet" href="assets/atlas-layers.css?v=1">
+  <link rel="stylesheet" href="assets/atlas-profile.css?v=1">
+  <script defer src="assets/leaflet/leaflet.js"></script>
+  <script type="module" src="assets/atlas-map.js?v=1"></script>
+  <script type="module" src="assets/house-map.js?v=20261124-atlas"></script>
+</head>
+<body class="unified-atlas">
+  <header class="house-header"><div>
+    <a class="brand" href="./"><img src="assets/logo.svg" width="30" height="30" alt=""> Атлас Москвы</a>
+    <nav aria-label="Разделы"><a href="./">Все карты</a><a href="new-moscow.html">Новая Москва</a></nav>
+  </div></header>
+  <main>
+    <div class="atlas-title"><h1>Москва крупным планом</h1>
+      <p>Выберите дом и переключайте темы вокруг него.</p>
+    </div>
+    <div class="atlas-layout">
+      <div class="atlas-tools">
+        <form id="house-search" class="house-panel">
+          <label for="house-address">Улица и номер дома</label>
+          <div class="house-field">
+            <input id="house-address" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" maxlength="180" placeholder="Например, Бестужевых, 12" required>
+            <button type="submit">Найти</button>
+          </div>
+        </form>
+        <p id="house-status" role="status"></p>
+        <ul id="house-matches" aria-label="Найденные адреса" hidden></ul>
+        <div class="atlas-themes" role="group" aria-label="Тема карты">
+          <button data-layer="districts" aria-pressed="true">Районы</button>
+          <button data-layer="houses" aria-pressed="false">Возраст домов</button>
+          <button data-layer="transport" aria-pressed="false">Транспорт</button>
+          <button data-layer="terrain" aria-pressed="false">Рельеф</button>
+          <button data-layer="prices" aria-pressed="false">Цены</button>
+          <button data-layer="ecology" aria-pressed="false">Экология</button>
+          <button data-layer="walk" aria-pressed="false">Москва пешком</button>
+          <button data-layer="profile" aria-pressed="false">В разрезе</button>
+        </div>
+        <button id="atlas-example" class="atlas-text-button" type="button" hidden>Попробовать на Бестужевых →</button>
+      </div>
+      <section class="atlas-viewport" aria-label="Карта Москвы">
+        <div class="house-map-frame">
+          <div id="house-map" data-atlas aria-label="Интерактивная карта Москвы"></div>
+          <button type="button" class="house-reset" id="house-reset" disabled>Вся карта</button>
+          <article class="house-card" id="house-card" aria-labelledby="house-title" hidden>
+            <button type="button" class="house-close" id="house-close" aria-label="Свернуть сведения о доме">×</button>
+            <div aria-live="polite"><h2 id="house-title"></h2><p id="house-year"></p></div>
+            <p id="house-detail"></p>
+            <a id="house-source" hidden></a><a id="house-district" hidden>Открыть район →</a>
+          </article>
+        </div>
+        <div class="atlas-map-footer">
+          <div><span id="atlas-scale"></span><button id="atlas-selected" class="atlas-text-button" type="button" hidden></button></div>
+          <button id="atlas-share" type="button">Поделиться картой</button>
+        </div>
+        <p id="atlas-notice" role="status"></p>
+        <input id="atlas-share-url" type="url" aria-label="Ссылка на этот вид карты" readonly hidden>
+      </section>
+      <section class="atlas-reading" aria-label="Сведения по выбранной теме">
+        <div id="house-legend" aria-label="Периоды постройки" hidden></div>
+        <div id="atlas-panel"></div>
+      </section>
+    </div>
+    <footer class="atlas-foot">
+      <a href="house-map.html">Карта годов постройки</a><a href="nearby-home.html">Что вокруг моего дома?</a>
+      <a href="transport.html">Транспорт</a><a href="climate.html">Климат и рельеф</a><a href="./">Все разделы</a>
+      <p>Улицы, железные дороги и реки — по данным <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Пеший режим охватывает Отрадное и окрестности Чермянки.</p>
+    </footer>
+    <noscript><p>Чтобы открыть интерактивную карту, включите JavaScript. <a href="rayon/">Указатель районов</a></p></noscript>
+  </main>
+</body>
+</html>

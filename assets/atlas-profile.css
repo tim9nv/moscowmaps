@@ -1,0 +1,37 @@
+.atlas-profile,.ap-mobile-profile {color:var(--text)}
+.atlas-profile .ap-deck {font-size:14px;line-height:1.45}
+.atlas-profile .ap-show,.ap-mobile-profile .ap-show {
+  min-height:44px;border:1px solid var(--line);border-radius:5px;padding:8px 12px;
+  background:var(--panel);color:var(--accent);font:inherit;cursor:pointer
+}
+.atlas-profile details {margin:12px 0;color:var(--muted);font-size:14px;line-height:1.45}
+.atlas-profile details summary {padding:10px 0;cursor:pointer;color:var(--text)}
+.atlas-profile details small {display:block;font-size:11px;line-height:1.4}
+.ap-chart {
+  margin:12px 0 0;padding:12px 10px 2px;background:#14243a;border:1px solid #3e5269;border-radius:8px;
+  color:#f1f6ff
+}
+.ap-chart .ap-readout {display:flex;align-items:baseline;gap:9px;margin:0 4px 7px;line-height:1.25;min-height:24px}
+.ap-readout strong {flex:none;font-size:24px;font-weight:600;color:#ffd780;font-variant-numeric:tabular-nums}
+.ap-readout span,.ap-chart label {font:400 13px/1.25 Plex,system-ui,sans-serif;color:#d7e1ef}
+.ap-chart svg {display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair;user-select:none}
+.ap-chart svg text {font:400 12px Plex,system-ui,sans-serif;fill:#c7d7e7;stroke:none}
+.ap-chart svg .ap-river-name {fill:#96efff;font-weight:600}
+.ap-grid {stroke:#57687c;stroke-width:.65}
+.ap-line {stroke:#ffd780;stroke-width:2;fill:none;stroke-linejoin:round}
+.ap-fill {fill:#e4b762;fill-opacity:.17}
+.ap-river-guide {stroke:#8ee9f4;stroke-width:1;stroke-dasharray:3 3}
+.ap-river-dot {fill:#8ee9f4;stroke:#14243a}
+.ap-guide {stroke:#fff;stroke-width:1;stroke-dasharray:2 2}
+.ap-dot {fill:#fff;stroke:#1b2b3a;stroke-width:2}
+.ap-chart label {display:block;margin:0 4px;font-size:12px}
+.ap-chart input[type=range] {width:100%;height:38px;margin:0;accent-color:#ffd780;cursor:pointer}
+.ap-chart input:focus-visible,.ap-show:focus-visible {outline:2px solid #ffd780;outline-offset:2px}
+.leaflet-tooltip.ap-map-label {
+  background:#14243a;color:#f1f6ff;border:1px solid #708198;border-radius:4px;padding:2px 5px;
+  box-shadow:none;font:600 12px/1.25 Plex,system-ui,sans-serif
+}
+.ap-map-label.leaflet-tooltip-top:before {border-top-color:#708198}
+.ap-mobile-profile {display:grid;margin-top:8px;gap:6px}
+.ap-mobile-profile .ap-show {justify-self:start}
+.ap-mobile-profile .ap-chart {margin:0}

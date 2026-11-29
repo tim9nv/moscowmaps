@@ -4,6 +4,7 @@ const ui = Object.fromEntries(['search', 'address', 'status', 'matches', 'card',
   'detail', 'source', 'district', 'map', 'reset', 'legend', 'close'].map(name =>
   [name, document.getElementById('house-' + name)]));
 const neighborhoodMode = ui.map.hasAttribute('data-neighborhood');
+const atlasMode = ui.map.hasAttribute('data-atlas');
 const periods = [[1956, 'до 1957', '#b08cff'], [1968, '1957–1968', '#f2a65a'],
   [1980, '1969–1980', '#e8e08a'], [1991, '1981–1991', '#9fd8a0'],
   [2010, '1992–2010', '#5cc8d6'], [Infinity, 'с 2011', '#ff7fb0']];
@@ -16,6 +17,7 @@ let visibleRun = 0;
 let selected = null;
 let review;
 let map, info, layer, highlight, choiceMarkers, available;
+let ageColors = true;
 const nearby = new Map();
 
 function json(url) {
@@ -88,7 +90,7 @@ function clearSelection() {
   selected = null;
   highlight.clearLayers();
   ui.card.hidden = true;
-  if (neighborhoodMode) ui.map.dispatchEvent(new Event('atlas-house-cleared'));
+  if (neighborhoodMode || atlasMode) ui.map.dispatchEvent(new Event('atlas-house-cleared'));
 }
 
 function clearChoices() {
@@ -97,7 +99,7 @@ function clearChoices() {
   choiceMarkers.clearLayers();
 }
 
-function showCard(feature, title, districtId, point) {
+function showCard(feature, title, districtId, point, cell) {
   const current = {};
   selected = current;
   highlight.clearLayers();
@@ -120,8 +122,8 @@ function showCard(feature, title, districtId, point) {
     ? houseShape(feature, {pane: 'house-selection', color: '#fff', weight: 3, fillColor: '#ffd86b', fillOpacity: .88, interactive: false})
     : L.circleMarker(point, {pane: 'house-selection', radius: 10, color: '#fff', weight: 3, fillColor: '#ffd86b', fillOpacity: 1, interactive: false});
   highlight.addLayer(shape);
-  if (neighborhoodMode) {
-    ui.map.dispatchEvent(new CustomEvent('atlas-house-selected', {detail: {map, point}}));
+  if (neighborhoodMode || atlasMode) {
+    ui.map.dispatchEvent(new CustomEvent('atlas-house-selected', {detail: {map, point, cell, id: feature?.[0], title}}));
   }
   if (citation < 0) {
     review ??= json(new URL('../tools/data/house_year_review.json?v=20261122-house-tap', import.meta.url)).catch(() => null);
@@ -136,7 +138,7 @@ function showCard(feature, title, districtId, point) {
   }
 }
 
-async function openResult(result) {
+async function openResult(result, focus = true) {
   const request = ++sequence;
   const {name, number, hit} = result;
   const [lat, lon, districtId, cell, featureId] = hit;
@@ -147,7 +149,7 @@ async function openResult(result) {
     try {
       feature = (await getTile(cell)).find(row => row[0] === featureId);
     } catch {
-      if (!neighborhoodMode) {
+      if (!neighborhoodMode && !atlasMode) {
         if (request === sequence) ui.status.textContent = 'Не удалось загрузить контур. Повторите поиск.';
         return;
       }
@@ -156,8 +158,8 @@ async function openResult(result) {
   if (request !== sequence) return;
   ui.status.textContent = '';
   ui.address.value = label(name, number);
-  map.setView([lat, lon], 18, {animate: false});
-  showCard(feature, ui.address.value, districtId, [lat, lon]);
+  if (focus) map.setView([lat, lon], atlasMode ? 17 : 18, {animate: false});
+  showCard(feature, ui.address.value, districtId, [lat, lon], cell);
 }
 
 function choices(results, message = 'Найдено несколько совпадений. Выберите адрес.') {
@@ -187,8 +189,8 @@ function choices(results, message = 'Найдено несколько совп�
   ui.matches.querySelector('button').focus({preventScroll: true});
 }
 
-async function search(event) {
-  event.preventDefault();
+async function search(event, restorePoint) {
+  event?.preventDefault();
   if (!info) return;
   const request = ++sequence;
   clearSelection();
@@ -209,6 +211,7 @@ async function search(event) {
     const variants = new Map();
     const collect = (target, name, number, hits) => {
       for (const hit of hits) {
+        if (atlasMode && !info.districts[hit[2]]?.[0]) continue;
         const id = hit[4] || hit.slice(0, 2).join(',');
         if (!target.has(id)) target.set(id, {name, number, hit});
       }
@@ -226,7 +229,12 @@ async function search(event) {
       }
     }
     const results = [...found.values()];
-    if (results.length === 1) openResult(results[0]);
+    if (restorePoint) {
+      const match = results.find(result => map.distance(restorePoint, result.hit.slice(0, 2)) < 4);
+      ui.status.textContent = match ? '' : 'Сохранённый адрес больше не найден.';
+      if (match) await openResult(match, false);
+    }
+    else if (results.length === 1) await openResult(results[0]);
     else if (results.length) choices(results);
     else if (variants.size) {
       const ordered = [...variants.values()].sort((a, b) => a.number.localeCompare(b.number, 'ru', {numeric: true}));
@@ -256,30 +264,34 @@ async function drawVisible() {
   for (let x = left; x <= right; x++) {
     for (let y = top; y <= bottom; y++) {
       const cell = x + '-' + y;
-      if (available.has(cell)) cells.push(getTile(cell));
+      if (available.has(cell)) cells.push({cell, request: getTile(cell)});
     }
   }
-  const responses = await Promise.allSettled(cells);
+  const responses = await Promise.allSettled(cells.map(entry => entry.request));
   if (run !== visibleRun) return;
   const features = new Map();
-  for (const result of responses) {
-    if (result.status === 'fulfilled') for (const row of result.value) features.set(row[0], row);
+  for (const [i, result] of responses.entries()) {
+    if (result.status === 'fulfilled') for (const row of result.value) {
+      if (!atlasMode || info.districts[row[6]]?.[0]) features.set(row[0], {row, cell: cells[i].cell});
+    }
   }
   for (const [id, polygon] of nearby) {
     if (features.has(id)) continue;
     layer.removeLayer(polygon);
     nearby.delete(id);
   }
-  for (const [id, row] of features) {
+  for (const [id, {row, cell}] of features) {
     if (nearby.has(id)) continue;
-    const color = row[2] ? periods.find(period => row[2] <= period[0])[2] : unknown;
-    const polygon = houseShape(row, {color: '#263656', weight: 1, fillColor: color, fillOpacity: .78});
-    polygon.on('click', () => {
+    const ageColor = row[2] ? periods.find(period => row[2] <= period[0])[2] : unknown;
+    const polygon = houseShape(row, {color: '#263656', weight: 1, fillColor: ageColors ? ageColor : '#72839b', fillOpacity: ageColors ? .78 : .22});
+    polygon.on('click', event => {
       sequence++;
       clearChoices();
       ui.status.textContent = '';
       const names = row[5].map(([name, number]) => label(name, number));
-      showCard(row, names.join(' · ') || 'Дом на карте', row[6]);
+      const point = atlasMode ? [event.latlng.lat, event.latlng.lng] : undefined;
+      if (atlasMode) ui.address.value = names[0] || '';
+      showCard(row, names.join(' · ') || 'Дом на карте', row[6], point, cell);
     });
     layer.addLayer(polygon);
     nearby.set(id, polygon);
@@ -300,9 +312,10 @@ function legend() {
 function init(index) {
   info = index;
   available = new Set(info.tiles);
-  map = L.map(ui.map, {zoomControl: false, scrollWheelZoom: false, touchZoom: true, zoomAnimation: false, minZoom: 8, maxZoom: 20});
+  map = L.map(ui.map, {zoomControl: false, scrollWheelZoom: false, touchZoom: true, zoomAnimation: false,
+    minZoom: 8, maxZoom: 20, zoomSnap: atlasMode ? .25 : 1});
   L.control.zoom({zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить'}).addTo(map);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  if (!atlasMode) L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     maxNativeZoom: 19, maxZoom: 20
   }).addTo(map);
@@ -310,14 +323,16 @@ function init(index) {
   const selectionPane = map.createPane('house-selection');
   selectionPane.style.zIndex = '450';
   selectionPane.style.pointerEvents = 'none';
-  const boundary = L.geoJSON(info.boundary, {color: '#9ab4eb', weight: 2, fillOpacity: 0, interactive: false}).addTo(map);
+  const bounds = atlasMode ? L.latLngBounds([55.48, 37.13], [56.025, 37.97])
+    : L.geoJSON(info.boundary, {color: '#9ab4eb', weight: 2, fillOpacity: 0, interactive: false}).addTo(map).getBounds();
   layer = L.layerGroup().addTo(map);
   map.options.renderer = L.canvas({padding: .25});
   highlight = L.layerGroup().addTo(map);
   choiceMarkers = L.layerGroup().addTo(map);
-  ui.close.onclick = clearSelection;
-  ui.card.addEventListener('keydown', event => { if (event.key === 'Escape') clearSelection(); });
-  const reset = () => map.fitBounds(boundary.getBounds(), {padding: [14, 14], animate: false});
+  const closeCard = atlasMode ? () => { ui.card.hidden = true; } : clearSelection;
+  ui.close.onclick = closeCard;
+  ui.card.addEventListener('keydown', event => { if (event.key === 'Escape') closeCard(); });
+  const reset = () => map.fitBounds(bounds, {padding: [14, 14], animate: false});
   reset();
   if (!neighborhoodMode) map.on('moveend', drawVisible);
   ui.reset.disabled = false;
@@ -337,6 +352,38 @@ function init(index) {
     ui.status.textContent = '';
   });
   if (!neighborhoodMode) legend();
+  if (atlasMode) {
+    const setAgeColors = enabled => {
+      if (ageColors === enabled) return;
+      ageColors = enabled;
+      layer.clearLayers();
+      nearby.clear();
+      drawVisible();
+    };
+    const restore = async ({id, cell, point, address}) => {
+      const request = ++sequence;
+      clearChoices();
+      clearSelection();
+      ui.address.value = '';
+      ui.status.textContent = '';
+      if (!point) return;
+      if (id && available.has(cell)) {
+        const row = (await getTile(cell)).find(feature => feature[0] === id);
+        if (request !== sequence) return;
+        if (row && info.districts[row[6]]?.[0] && houseShape(row).getBounds().pad(.1).contains(point)) {
+          const names = row[5].map(([name, number]) => label(name, number));
+          ui.address.value = names[0] || '';
+          showCard(row, names.join(' · ') || 'Дом на карте', row[6], point, cell);
+          return;
+        }
+      }
+      if (address) {
+        ui.address.value = address;
+        await search(null, point);
+      }
+    };
+    ui.map.dispatchEvent(new CustomEvent('atlas-map-ready', {detail: {map, setAgeColors, restore}}));
+  }
 }
 
 ui.search.addEventListener('submit', event => event.preventDefault());

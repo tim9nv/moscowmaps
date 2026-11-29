@@ -37,7 +37,10 @@ for path in sorted((ROOT / "assets/places").glob("*.json")):
 
 sitemap = ROOT / "sitemap.xml"
 document = sitemap.read_text(encoding="utf-8")
-url = "https://www.mskatlas.ru/nearby-home.html"
-if f"<loc>{url}</loc>" not in document:
-    sitemap.write_text(document.replace("</urlset>", f"  <url><loc>{url}</loc></url>\n</urlset>"),
-                       encoding="utf-8", newline="\n")
+updated = document
+for page in ("nearby-home.html", "atlas-map.html"):
+    url = "https://www.mskatlas.ru/" + page
+    if f"<loc>{url}</loc>" not in updated:
+        updated = updated.replace("</urlset>", f"  <url><loc>{url}</loc></url>\n</urlset>")
+if updated != document:
+    sitemap.write_text(updated, encoding="utf-8", newline="\n")
