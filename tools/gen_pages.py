@@ -1,9 +1,13 @@
-import json, re, os, math, html
+import json, re, os, math, html, sys
+from pathlib import Path
+
+from district_environment import relief_section
 from shapely.geometry import shape
 
 import os as _os
 TOOLS=_os.path.dirname(_os.path.abspath(__file__)); DATA=_os.path.join(TOOLS,'data'); ROOT=_os.path.dirname(TOOLS)
 REPO = ROOT
+ENVIRONMENT_ONLY = sys.argv[1:] == ['--environment-only']
 BASE = 'https://www.mskatlas.ru'
 s = open(f'{REPO}/index.html', encoding='utf-8').read()
 js = open(f'{REPO}/assets/atlas.js', encoding='utf-8').read()
@@ -40,7 +44,6 @@ tr_rank = sorted(tr_F, key=lambda f: -P(f)['tr']['score'])
 sp_F = [f for f in F if P(f).get('sp') and P(f)['sp'].get('s') is not None]
 sp_rank = sorted(sp_F, key=lambda f: -P(f)['sp']['s'])
 N = len(F)
-import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import proscons
 zhit = proscons.zhit; pl = proscons.pl; minut_rod = proscons.minut_rod
 GREEN = proscons.load_green(REPO)
@@ -204,7 +207,7 @@ def page(f):
     # ecology
     fac = [f'<div><span>База: EcoStandard и замеры воздуха<span class="note">EcoStandard {fmt(p["a"])} · замеры {p["b"]}</span></span><b>{fmt(0.6*p["a"]+0.4*p["b"])}</b></div>']
     if p.get('rb'): fac.append(f'<div><span>Москва-река или Яуза у берега</span><b>+{fmt(p["rb"])}</b></div>')
-    if p.get('pb'): fac.append('<div><span>Объекты в радиусе 3 км<span class="note">' + '; '.join(E(x[1]) + (f' — {fmt(x[2])} км' if x[2] else ' — в районе') for x in p['s']) + f'</span></span><b>+{fmt(p["pb"])}</b></div>')
+    if p.get('pb'): fac.append('<div><span>Учтённые объекты в радиусе 3 км<span class="note">' + '; '.join(E(x[1]) + (f' — {fmt(x[2])} км' if x[2] else ' — в районе') for x in p['s']) + f'</span></span><b>+{fmt(p["pb"])}</b></div>')
     if p.get('tb'): fac.append(f'<div><span>Загруженные магистрали<span class="note">{E(", ".join(p["r"]))}</span></span><b>+{fmt(p["tb"])}</b></div>')
     if p.get('wb'): fac.append(f'<div><span>Подветренная сторона города</span><b>+{fmt(p["wb"])}</b></div>')
     sec.append(f'<section><h2>Экология района {E(n)}</h2><div class="facts">{"".join(fac)}</div>' + (f'<p class="small" style="margin-top:10px">{E(p["t"])}</p>' if p.get('t') else '') +
@@ -217,16 +220,7 @@ def page(f):
         sec.append(f'<section><h2>Спорт и жизнь вокруг</h2><div class="stats">{stat("Бассейны",q["pool"],q["pp"],q["p10"])}{stat("Спортзалы и клубы",q["halls"],q["hp"],q["h10"])}{stat("Площадки и воркауты",q["grounds"],q["gp"],q["g10"])}'
                    f'<div class="stat"><div class="l">Оживлённость</div><div class="v">{LV[lv["l"]]}</div><div class="s">{num(lv["f"])} кафе и ресторанов · {num(lv["h"])} {pl(lv["h"],"магазин","магазина","магазинов")} · {num(lv["d"])} на км²</div></div></div>'
                    f'<p class="small" style="margin-top:10px">Спорт {fmt(q["s"])} из 10 · <a href="../../sport.html">карта спорта по районам</a>. Оживлённость — кафе, рестораны, бары и магазины на квадратный километр; это характеристика, а не оценка.</p></section>')
-    if p.get('cl'):
-        c = p['cl']
-        st = [f'<div class="stat"><div class="l">Средняя высота</div><div class="v">{round(c["h"])} м</div><div class="s">{"+" if c["rel"]>=0 else ""}{round(c["rel"])} м к середине города · перепад {round(c["rng"])} м</div></div>']
-        if c.get('uhi') is not None:
-            st.append(f'<div class="stat"><div class="l">Теплее за год</div><div class="v">+{fmt(c["uhi"])} °C</div><div class="s">к Подмосковью · ясной зимней ночью разница до +{fmt(c["night"])} °C</div></div>')
-            st.append(f'<div class="stat"><div class="l">Влажность и ветер</div><div class="v">{fmt(76.6+c["rh"])} %</div><div class="s">{fmt(c["rh"])} % к Подмосковью · ветер {fmt(c["wind"])} м/с</div></div>')
-        st.append(f'<div class="stat"><div class="l">Сырость и туманы</div><div class="v">{fmt(c["damp"])}</div><div class="s">из 10 · {round(c["low"])}% территории ниже 135 м</div></div>')
-        t = ("Район на возвышенности: лучше продувается, туманы и холодный воздух не застаиваются." if c['rel'] >= 25 else
-             "Район в низине: ночью сюда стекает холодный воздух, чаще туманы и сырость, в безветрие дольше держатся выбросы." if c['rel'] <= -20 else "По высоте район средний для Москвы: не возвышенность и не низина.")
-        sec.append(f'<section><h2>Рельеф и микроклимат</h2><div class="stats">{"".join(st)}</div><p class="small" style="margin-top:10px">{t}</p></section>')
+    sec.append(relief_section(p, fmt))
     ranks = {'er': er, 'soc_r': soc_rank.index(f)+1 if f in soc_F else None, 'soc_n': len(soc_F),
              'green_r': green_rank.index(f)+1 if f in green_F else None, 'green_n': len(green_F)}
     pros, cons, faq = proscons.build(p, ranks, GREEN, N)
@@ -251,7 +245,7 @@ def page(f):
             f'<h1>Район {E(n)}</h1></div></div><p class="lead">{E(lead)}</p>' + (f'<p class="hist">{E(p["hist"])}</p>' if p.get('hist') else '') + '</header>\n'
             f'<section class="scores">{"".join(tiles)}</section>\n' + pc + '\n'
             f'<section class="map" style="position:relative"><div class="zb" id="zb"><button data-z="in" aria-label="Приблизить">+</button><button data-z="out" aria-label="Отдалить">−</button><button data-z="reset" aria-label="Сбросить масштаб">⟲</button></div><svg id="dm" viewBox="0 0 600 460" role="img" aria-label="Карта района {E(n)}: улицы, станции, рельеф и источники загрязнения рядом"></svg><div class="small" style="padding:0 14px 8px">Приближайте двумя пальцами или колесом с Ctrl. Клик по соседнему району откроет его страницу.</div><div class="legend" id="dlg"></div></section>\n'
-            + '\n'.join(sec) + f'\n{foot(2)}\n</main>\n<script>window.ATLAS_ROOT="../../";window.ATLAS_DISTRICT="{sl}";(function(){{var done=0;function go(){{if(done)return;done=1;var a=document.createElement("script");a.src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js";a.onload=function(){{var b=document.createElement("script");b.src="../../assets/atlas.js?v=20261122-park-contours";document.body.appendChild(b)}};document.body.appendChild(a)}}var el=document.getElementById("dm");if("IntersectionObserver" in window&&el){{new IntersectionObserver(function(e,o){{if(e.some(function(x){{return x.isIntersecting}})){{o.disconnect();go()}}}},{{rootMargin:"600px"}}).observe(el)}}else go()}})();</script>\n<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]}, ensure_ascii=False)}</script>\n</body>\n</html>\n')
+            + '\n'.join(sec) + f'\n{foot(2)}\n</main>\n<script src="../../assets/city-relief.js?v=20261123"></script>\n<script>window.ATLAS_ROOT="../../";window.ATLAS_DISTRICT="{sl}";(function(){{var done=0;function go(){{if(done)return;done=1;var a=document.createElement("script");a.src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js";a.onload=function(){{var b=document.createElement("script");b.src="../../assets/atlas.js?v=20261129-environment";document.body.appendChild(b)}};document.body.appendChild(a)}}var el=document.getElementById("dm");if("IntersectionObserver" in window&&el){{new IntersectionObserver(function(e,o){{if(e.some(function(x){{return x.isIntersecting}})){{o.disconnect();go()}}}},{{rootMargin:"600px"}}).observe(el)}}else go()}})();</script>\n<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]}, ensure_ascii=False)}</script>\n</body>\n</html>\n')
     return head(title, desc, canon, 2, f'{BASE}/rayon/gerb/{sl}.png' if local_arms(sl) else None) + body
 
 def index_page():
@@ -269,23 +263,24 @@ def index_page():
             f'Сравнить районы на карте можно <a href="../index.html">на главной</a>.</p></header>\n' + '\n'.join(blocks) + f'\n{foot(1)}\n</main>\n</body>\n</html>\n')
     return head(title, desc, f'{BASE}/rayon/', 1) + body
 
-os.makedirs(f'{REPO}/rayon', exist_ok=True)
-for f in F:
-    d = f'{REPO}/rayon/{P(f)["slug"]}'; os.makedirs(d, exist_ok=True)
-    open(f'{d}/index.html', 'w', encoding='utf-8').write(page(f))
-open(f'{REPO}/rayon/index.html', 'w', encoding='utf-8').write(index_page())
-json.dump([[P(f)['slug'], P(f)['n'], P(f)['o']] for f in F], open(_os.path.join(DATA,'districts_list.json'), 'w'), ensure_ascii=False)
-print('pages', len(F), 'okrugs', sorted({P(f)['o'] for f in F}))
+if not ENVIRONMENT_ONLY:
+    os.makedirs(f'{REPO}/rayon', exist_ok=True)
+    for f in F:
+        d = f'{REPO}/rayon/{P(f)["slug"]}'; os.makedirs(d, exist_ok=True)
+        open(f'{d}/index.html', 'w', encoding='utf-8').write(page(f))
+    open(f'{REPO}/rayon/index.html', 'w', encoding='utf-8').write(index_page())
+    json.dump([[P(f)['slug'], P(f)['n'], P(f)['o']] for f in F], open(_os.path.join(DATA,'districts_list.json'), 'w'), ensure_ascii=False)
+    print('pages', len(F), 'okrugs', sorted({P(f)['o'] for f in F}))
 
-from datetime import date
-urls=[f'{BASE}/','f'][:1]
-pages=['index.html','housing.html','house-map.html','nearby-home.html','atlas-map.html','ecology.html','climate.html','transport.html','social.html','parks.html','sport.html','new-moscow.html']
-locs=[f'{BASE}/']+[f'{BASE}/{x}' for x in pages[1:]]+[f'{BASE}/rayon/']+[f'{BASE}/rayon/{P(f)["slug"]}/' for f in F]
-today=date.today().isoformat()
-sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n' for u in locs)+'</urlset>\n'
-open(f'{REPO}/sitemap.xml','w').write(sm)
-open(f'{REPO}/robots.txt','w').write(f'User-agent: *\nAllow: /\nClean-param: v\n\nHost: {BASE}\nSitemap: {BASE}/sitemap.xml\n')
-print('sitemap urls',len(locs))
+    from datetime import date
+    urls=[f'{BASE}/','f'][:1]
+    pages=['index.html','housing.html','house-map.html','nearby-home.html','atlas-map.html','ecology.html','climate.html','transport.html','social.html','parks.html','sport.html','new-moscow.html']
+    locs=[f'{BASE}/']+[f'{BASE}/{x}' for x in pages[1:]]+[f'{BASE}/rayon/']+[f'{BASE}/rayon/{P(f)["slug"]}/' for f in F]
+    today=date.today().isoformat()
+    sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n' for u in locs)+'</urlset>\n'
+    open(f'{REPO}/sitemap.xml','w').write(sm)
+    open(f'{REPO}/robots.txt','w').write(f'User-agent: *\nAllow: /\nClean-param: v\n\nHost: {BASE}\nSitemap: {BASE}/sitemap.xml\n')
+    print('sitemap urls',len(locs))
 
 # ================= rating landing pages =================
 # Шкалы 0–10 по настоящим значениям, а не по месту среди районов (с 12.11.2026):
@@ -452,6 +447,11 @@ _js = open(f'{REPO}/assets/atlas.js', encoding='utf-8').read()
 _line = 'const LIFE = ' + json.dumps(_life, ensure_ascii=False, separators=(',', ':')) + ';'
 _js = re.sub(r'^const LIFE = .*$', lambda m: _line, _js, count=1, flags=re.M) if re.search(r'^const LIFE = ', _js, flags=re.M) else _js.replace('const F = DATA.features', _line + '\nconst F = DATA.features', 1)
 open(f'{REPO}/assets/atlas.js', 'w', encoding='utf-8').write(_js)
+if ENVIRONMENT_ONLY:
+    from district_environment import refresh_pages
+    refresh_pages(F, eco_rank, page, fmt)
+    sys.exit()
+
 os.makedirs(f'{REPO}/reyting', exist_ok=True)
 open(f'{REPO}/reyting/index.html', 'w', encoding='utf-8').write(rating_hub())
 for R in RATINGS:

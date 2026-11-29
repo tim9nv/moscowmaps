@@ -34,7 +34,7 @@ async function json(name) {
 
 function loadPlaces() {
   request ??= Promise.all([
-    json('./nearby-home.json?v=20261123'),
+    json('./nearby-home.json?v=20261129-environment'),
     json('./district-parks.json?v=20261122')
   ]).catch(error => {
     request = undefined;

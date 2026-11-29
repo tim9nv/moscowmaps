@@ -22,7 +22,7 @@ let dataPromise;
 let surfacePromise;
 
 function getData() {
-  if (!dataPromise) dataPromise = fetch(new URL('atlas-layers.json', import.meta.url)).then(response => {
+  if (!dataPromise) dataPromise = fetch(new URL('atlas-layers.json?v=20261129-environment', import.meta.url)).then(response => {
     if (!response.ok) throw new Error('Не удалось загрузить данные карты');
     return response.json();
   }).catch(error => { dataPromise = null; throw error; });

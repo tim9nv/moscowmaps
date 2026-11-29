@@ -101,7 +101,7 @@ async function render() {
       await import('./atlas-profile.js?v=1');
       api = window.AtlasProfile;
     } else {
-      await import('./atlas-layers.js?v=1');
+      await import('./atlas-layers.js?v=20261129-environment');
       api = window.AtlasLayers;
     }
     if (active()) await api.show(context);
