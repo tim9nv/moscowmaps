@@ -91,11 +91,11 @@ async function render() {
     panel.append(message);
     return;
   }
-  const context = {mode, map, group, point: selected?.point || null, panel, active};
+  const context = {mode, map, group, point: selected?.point || null, outline: selected?.outline, panel, active};
   try {
     let api;
     if (mode === 'walk') {
-      await import('./atlas-walk.js?v=2');
+      await import('./atlas-walk.js?v=3');
       api = window.AtlasWalk;
     } else if (mode === 'profile') {
       await import('./atlas-profile.js?v=1');

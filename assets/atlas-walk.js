@@ -1,11 +1,16 @@
 (() => {
   'use strict';
 
-  const source = new URL('atlas-walk.json', import.meta.url);
+  const source = new URL('atlas-walk-data/', import.meta.url);
+  const version = '?v=20261129';
   const metersPerMinute = 75;
+  const maxSnap = 85;
+  const maxWalk = 15 * metersPerMinute;
+  const parkWalk = 3000;
   const bands = [[15, '#a095db'], [10, '#57aceb'], [5, '#2fdbad']];
   const generations = new WeakMap();
   let pending;
+  const tileCache = new Map();
 
   function meters(a, b) {
     return Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 62550);
@@ -15,39 +20,99 @@
     return [a[0] + (b[0] - a[0]) * ratio, a[1] + (b[1] - a[1]) * ratio];
   }
 
-  function prepare(raw) {
-    const coords = [];
-    const adjacent = [];
-    for (let i = 0; i < raw.nodes.length; i += 2) {
-      coords.push([raw.origin[0] + raw.nodes[i] / 1e6, raw.origin[1] + raw.nodes[i + 1] / 1e6]);
-      adjacent.push([]);
-    }
-    const edges = [];
-    for (let i = 0; i < raw.edges.length; i += 3) {
-      const a = raw.edges[i], b = raw.edges[i + 1], flags = raw.edges[i + 2];
-      const length = meters(coords[a], coords[b]);
-      if (!length) continue;
-      const edge = {a, b, flags, length};
-      if (flags & 1) adjacent[a].push([b, length]);
-      if (flags & 2) adjacent[b].push([a, length]);
-      edges.push(edge);
-    }
-    return {coords, adjacent, edges, targets: raw.targets, pilot: raw.pilot, timestamp: raw.timestamp};
+  async function read(name) {
+    const response = await fetch(new URL(name + '.json' + version, source));
+    if (!response.ok) throw Error('Walking network unavailable');
+    return response.json();
   }
 
-  function load() {
-    if (!pending) {
-      pending = fetch(source).then(response => {
-        if (!response.ok) throw Error('Walking network unavailable');
-        return response.json();
-      }).then(prepare).catch(error => { pending = null; throw error; });
+  function prepare(meta, tiles, park) {
+    const coords = [];
+    const adjacent = [];
+    const ids = new Map();
+    const seen = new Set();
+    const edges = [];
+    const walls = [];
+    for (const tile of tiles) {
+      const localNodes = [];
+      for (let i = 0; i < tile.nodes.length; i += 3) {
+        const [id, lat, lon] = [tile.nodes[i], tile.nodes[i + 1], tile.nodes[i + 2]];
+        if (!ids.has(id)) {
+          ids.set(id, coords.length);
+          coords.push([lat / 1e6, lon / 1e6]);
+          adjacent.push([]);
+        }
+        localNodes.push(ids.get(id));
+      }
+      for (let i = 0; i < tile.edges.length; i += 3) {
+        const a = localNodes[tile.edges[i]], b = localNodes[tile.edges[i + 1]], flags = tile.edges[i + 2];
+        const key = a * 2 ** 25 + b;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const length = meters(coords[a], coords[b]);
+        if (!length) continue;
+        if (flags & 1) adjacent[a].push([b, length]);
+        if (flags & 2) adjacent[b].push([a, length]);
+        edges.push({a, b, flags, length});
+      }
+      for (let i = 0; i < tile.walls.length; i += 4) {
+        walls.push([[tile.walls[i] / 1e6, tile.walls[i + 1] / 1e6],
+          [tile.walls[i + 2] / 1e6, tile.walls[i + 3] / 1e6]]);
+      }
     }
-    return pending;
+    const targets = park ? meta.targets.filter(([id]) => ids.has(id)).map(([id, way]) => [ids.get(id), way]) : [];
+    return {coords, adjacent, edges, walls, targets, park, timestamp: meta.timestamp};
+  }
+
+  function getTile(key) {
+    const tile = tileCache.get(key) || read(key).catch(error => {
+      tileCache.delete(key);
+      throw error;
+    });
+    tileCache.delete(key);
+    tileCache.set(key, tile);
+    if (tileCache.size > 54) tileCache.delete(tileCache.keys().next().value);
+    return tile;
+  }
+
+  async function load(point, outline) {
+    pending ??= read('index').then(data => ({...data, available: new Set(data.tiles)}))
+      .catch(error => { pending = null; throw error; });
+    const meta = await pending;
+    const [lat, lon] = point;
+    const [west, south, east, north] = meta.area;
+    const park = lon >= west && lon <= east && lat >= south && lat <= north;
+    const buildingRadius = outline ? Math.max(...outline.flat().map(vertex => meters(point, vertex))) : 0;
+    const radius = (park ? parkWalk : maxWalk) + maxSnap + Math.min(buildingRadius, 400) + 12;
+    const [latScale, lonScale] = meta.scales;
+    const [x, y] = [lon * lonScale, lat * latScale];
+    const coord = distance => Math.floor(distance / meta.cell);
+    const requests = [];
+    for (let col = coord(x - radius); col <= coord(x + radius); col++) {
+      for (let row = coord(y - radius); row <= coord(y + radius); row++) {
+        const key = col + '-' + row;
+        if (meta.available.has(key)) requests.push(getTile(key));
+      }
+    }
+    return prepare(meta, await Promise.all(requests), park);
+  }
+
+  function cross(a, b, c) {
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  }
+
+  function crossesBarrier(a, b, [c, d]) {
+    if (Math.max(a[0], b[0]) < Math.min(c[0], d[0]) || Math.max(c[0], d[0]) < Math.min(a[0], b[0]) ||
+        Math.max(a[1], b[1]) < Math.min(c[1], d[1]) || Math.max(c[1], d[1]) < Math.min(a[1], b[1])) return false;
+    return cross(a, b, c) * cross(a, b, d) <= 0 && cross(c, d, a) * cross(c, d, b) < 0;
   }
 
   function snap(net, point) {
     let best = null;
-    let nearest = 100;
+    let nearest = maxSnap;
+    const barriers = net.walls.filter(([a, b]) => point[0] >= Math.min(a[0], b[0]) - .001 &&
+      point[0] <= Math.max(a[0], b[0]) + .001 && point[1] >= Math.min(a[1], b[1]) - .002 &&
+      point[1] <= Math.max(a[1], b[1]) + .002);
     for (const edge of net.edges) {
       if (edge.flags & (4 | 8)) continue;
       const a = net.coords[edge.a], b = net.coords[edge.b];
@@ -57,12 +122,32 @@
       const px = (point[1] - a[1]) * 62550, py = (point[0] - a[0]) * 111320;
       const ratio = Math.max(0, Math.min(1, (px * dx + py * dy) / (edge.length ** 2)));
       const xy = interpolate(a, b, ratio), distance = meters(point, xy);
-      if (distance < nearest) {
+      if (distance < nearest && !barriers.some(wall => crossesBarrier(point, xy, wall))) {
         nearest = distance;
         best = {edge, xy, ratio, offset: distance};
       }
     }
     return best;
+  }
+
+  function snapHouse(net, point, outline) {
+    const atPoint = snap(net, point);
+    if (atPoint || !outline) return atPoint;
+    // An address inside a large building may be much farther from the sidewalk
+    // than its perimeter. Try that perimeter only if the address itself has no safe connection.
+    let best = null;
+    for (const ring of outline) {
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length];
+        if (meters(point, a) > 400 && meters(point, b) > 400) continue;
+        const count = Math.min(16, Math.max(1, Math.ceil(meters(a, b) / 15)));
+        for (let j = 0; j < count; j++) {
+          const candidate = snap(net, interpolate(a, b, j / count));
+          if (candidate && (!best || candidate.offset < best.offset)) best = candidate;
+        }
+      }
+    }
+    return best && {...best, fromOutline: true};
   }
 
   // Ordered by network distance. Stale entries are skipped when popped.
@@ -103,10 +188,11 @@
     if ((edge.flags & 1) || ratio === 1) seed(edge.b, (1 - ratio) * edge.length);
     while (queue.length) {
       const [cost, node] = pop(queue);
+      if (cost > (net.park ? parkWalk : maxWalk)) break;
       if (cost !== distances[node]) continue;
       for (const [next, length] of net.adjacent[node]) {
         const value = cost + length;
-        if (value >= distances[next]) continue;
+        if (value > (net.park ? parkWalk : maxWalk) || value >= distances[next]) continue;
         distances[next] = value;
         previous[next] = node;
         push(queue, [value, next]);
@@ -122,7 +208,7 @@
       const fromA = (flags & 1) ? Math.min(1, (limit - distances[a]) / length) : 0;
       const fromB = (flags & 2) ? Math.min(1, (limit - distances[b]) / length) : 0;
       const pa = net.coords[a], pb = net.coords[b];
-      if (fromA + Math.max(0, fromB) >= 1 || fromB >= 1) {
+      if (Math.max(0, fromA) + Math.max(0, fromB) >= 1) {
         lines.push([pa, pb]);
       } else {
         if (fromA > 0) lines.push([pa, interpolate(pa, pb, fromA)]);
@@ -178,9 +264,9 @@
         ' по прямой до той же точки.');
       top.append(summary);
     } else {
-      const text = document.createElement('p');
-      text.textContent = 'От выбранного места связного пути к парку в данных нет.';
-      top.append(text);
+      const title = document.createElement('h2');
+      title.textContent = 'Пешком от дома';
+      top.append(title);
     }
     const controls = document.createElement('div');
     controls.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem';
@@ -215,18 +301,19 @@
     details.innerHTML = '<summary>Откуда путь и время</summary>';
     const notes = document.createElement('p');
     notes.textContent = 'Начало расчёта — ближайший нанесённый путь, в ' + Math.round(start.offset) +
-      ' м от выбранной точки по прямой. Выход из подъезда и ожидание светофоров в расчёт не входят. Скорость — 4,5 км/ч. Возможны лестницы и временные перекрытия.';
+      (start.fromOutline ? ' м от контура здания по прямой.' : ' м от выбранной точки по прямой.') +
+      ' Скорость — 4,5 км/ч. Время выхода из подъезда, светофоры и временные перекрытия не учтены. На пути могут быть лестницы.';
     details.append(notes);
     const footnote = document.createElement('p');
-    footnote.append('Цель — ближайшая по сети из ' + net.targets.length +
-      ' отмеченных дорожек, пересекающих контур долины Чермянки. Границу взяли из карты Атласа, проходы — из ');
+    if (target) footnote.append('Подход к долине Чермянки рассчитан до дорожки, пересекающей контур парка. ');
+    footnote.append('Тротуары, переходы, мосты и проходы — по данным ');
     const osm = document.createElement('a');
     osm.href = 'https://www.openstreetmap.org/copyright';
     osm.textContent = '© OpenStreetMap (ODbL)';
     footnote.append(osm, ' на ' + net.timestamp.slice(0,10).split('-').reverse().join('.') + '. ');
     if (target) {
       const targetMap = document.createElement('a');
-      targetMap.href = 'https://www.openstreetmap.org/way/' + target[2];
+      targetMap.href = 'https://www.openstreetmap.org/way/' + target[1];
       targetMap.textContent = 'Дорожка на исходной карте';
       footnote.append(targetMap);
     }
@@ -236,26 +323,21 @@
   }
 
   async function show(options) {
-    const {point, panel, active} = options;
+    const {point, outline, panel, active} = options;
     const generation = (generations.get(panel) || 0) + 1;
     generations.set(panel, generation);
     const current = () => generations.get(panel) === generation && active();
     if (!point) {
-      panel.textContent = 'Выберите адрес в Отрадном или у долины Чермянки, чтобы увидеть дорожки на 5, 10 и 15 минут.';
+      panel.textContent = 'Введите адрес или приблизьте карту и нажмите на дом. Цвет покажет, по каким дорожкам можно пройти за 5, 10 и 15 минут.';
       return;
     }
     panel.textContent = 'Загружаем пешеходные пути…';
     try {
-      const net = await load();
+      const net = await load(point, outline);
       if (!current()) return;
-      const [west, south, east, north] = net.pilot;
-      if (point[0] < south || point[0] > north || point[1] < west || point[1] > east) {
-        panel.textContent = 'Пеший расчёт пока доступен в Отрадном и соседних кварталах у долины Чермянки.';
-        return;
-      }
-      const start = snap(net, point);
+      const start = snapHouse(net, point, outline);
       if (!start) {
-        panel.textContent = 'В пределах 100 м от этой точки нет связного пешеходного пути в данных.';
+        panel.textContent = 'Рядом с этим домом не нашли доступной дорожки в данных. Попробуйте выбрать соседний дом или другой адрес.';
         return;
       }
       draw(options, net, start);

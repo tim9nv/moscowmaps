@@ -123,7 +123,9 @@ function showCard(feature, title, districtId, point, cell) {
     : L.circleMarker(point, {pane: 'house-selection', radius: 10, color: '#fff', weight: 3, fillColor: '#ffd86b', fillOpacity: 1, interactive: false});
   highlight.addLayer(shape);
   if (neighborhoodMode || atlasMode) {
-    ui.map.dispatchEvent(new CustomEvent('atlas-house-selected', {detail: {map, point, cell, id: feature?.[0], title}}));
+    const outline = atlasMode && feature ? shape.getLatLngs().map(polygon =>
+      polygon[0].map(vertex => [vertex.lat, vertex.lng])) : undefined;
+    ui.map.dispatchEvent(new CustomEvent('atlas-house-selected', {detail: {map, point, cell, id: feature?.[0], title, outline}}));
   }
   if (citation < 0) {
     review ??= json(new URL('../tools/data/house_year_review.json?v=20261122-house-tap', import.meta.url)).catch(() => null);
