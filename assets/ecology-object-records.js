@@ -1,4 +1,100 @@
 /* Dated evidence for the ecological map. Keys match the map inventory. */
+const ECO_POWER_YEAR = 2023;
+const powerAnnex = "https://www.mos.ru/upload/documents/files/2413/Tom1Kniga11PrilojenieA.pdf";
+const otherPowerTable = page => ["Схема теплоснабжения Москвы, приложение В", "https://www.mos.ru/upload/documents/files/3093/Tom1Kniga11PrilojenieV.pdf#page=" + page];
+const powerTable = page => ["Схема теплоснабжения Москвы, таблица А.9.1", powerAnnex + "#page=" + page];
+const powerEmissions = (total, nox, co) => ({ year: ECO_POWER_YEAR, total, nox, co });
+const ECO_POWER_STATIONS = (() => {
+  const unscored = "Для расчёта вклада в жилых кварталах нужны сопоставимые данные о приземных концентрациях с выделением вклада станции.";
+  const bioGas = ["Мосводоканал: мини-ТЭС на биогазе", "https://www.mosvodokanal.ru/press/smi/17553/"];
+  const stations = [
+    {
+      n: "ТЭЦ-27 (Мытищи)", lat: 55.91625, lon: 37.68787, overview: true,
+      scoreExcluded: unscored,
+      record: {
+        status: "Действующая газовая станция «Мосэнерго» в городском округе Мытищи, рядом с Челобитьевом.",
+        emissions: powerEmissions(1002.950, 1002.147),
+        check: "После пожара 11 июля 2019 года Роспотребнадзор взял пробы воздуха в жилой застройке СВАО. По исследованным веществам нормы в этих пробах соблюдались. Проверка относилась к одному эпизоду.",
+        links: [powerTable(206), ["Паспорт ТЭЦ-27", "https://www.mosenergo.ru/about/present/branch/hpp-27/"], ["Роспотребнадзор: пробы после пожара", "https://77.rospotrebnadzor.ru/index.php/press-centr/186-press-centr/7310-o-rezultatakh-issledovanij-prob-atmosfernogo-vozdukha-na-territorii-severo-vostochnogo-administrativnogo-okruga-goroda-moskvy"]]
+      }
+    },
+    {
+      n: "ГЭС-1 им. П. Г. Смидовича", lat: 55.74778, lon: 37.63083,
+      scoreExcluded: unscored,
+      record: {
+        status: "Действующая газовая теплоэлектростанция «Мосэнерго» на Садовнической ул., 11. ГЭС в её названии означает «Государственная электрическая станция».",
+        emissions: powerEmissions(475.687, 464.889),
+        links: [powerTable(204), ["Паспорт ГЭС-1", "https://www.mosenergo.ru/about/present/branch/hpp-1/"]]
+      }
+    },
+    {
+      n: "ТЭС «Международная»", lat: 55.76044, lon: 37.52897,
+      scoreExcluded: unscored,
+      record: {
+        status: "Действующая газовая ТЭС на 2-й Магистральной ул., 5А. НИУ «МЭИ» посетил станцию в ноябре 2026 года.",
+        emissions: powerEmissions(671.608, 619.538, 37.973),
+        links: [otherPowerTable(43), ["НИУ «МЭИ»: посещение станции", "https://mpei.ru/news/Pages/newsItem.aspx?newsID=5417"]]
+      }
+    },
+    {
+      n: "ГТЭС «Коломенское»", lat: 55.64851, lon: 37.64062,
+      scoreExcluded: unscored,
+      record: {
+        status: "Газотурбинная станция в Москворечье-Сабурове. МОСГАЗ подтвердил газоснабжение станции в марте 2026 года.",
+        emissions: powerEmissions(303.859, 252.691, 51.168),
+        links: [otherPowerTable(43), ["МОСГАЗ, март 2026", "https://www.mos-gaz.ru/press-service/publications/2026/03/26/7567"], ["Контур площадки на OpenStreetMap", "https://www.openstreetmap.org/way/846200938"]]
+      }
+    },
+    {
+      n: "ТЭС «Терешково»", lat: 55.65944, lon: 37.40194,
+      scoreExcluded: "Расчёт рассеивания опубликован в 2014 году. Для надбавки нужны данные, отражающие сегодняшнюю работу станции и окружающую застройку.",
+      record: {
+        status: "Парогазовая станция в Солнцеве. Указана в городской программе покупки тепла на 2026–2028 годы. Соседняя РТС «Терешково» — отдельный объект.",
+        emissions: powerEmissions(2267.968, 316.078, 1949.654),
+        check: "Модель 2014 года показала соблюдение ПДК в жилой зоне при рассмотренных сценариях. Это расчёт по условиям того времени.",
+        links: [otherPowerTable(43), ["Городской документ о покупке тепла", "https://www.mos.ru/upload/documents/files/523/ProtokolDPR-P-1512-1_25.pdf"], ["РУДН: расчёт рассеивания, 2014", "https://repository.rudn.ru/ru/records/article/record/63453/"]]
+      }
+    },
+    {
+      n: "ТЭЦ МЭИ", lat: 55.75576, lon: 37.70922,
+      scoreExcluded: "В 2023 году станция была на реконструкции. Возобновление штатной выработки и новые объёмы выбросов пока не подтверждены.",
+      record: {
+        status: "Учебно-экспериментальная станция в Лефортове, Красноказарменная ул., 17, стр. 5. Приказ НИУ «МЭИ» от 26.11.2026 касается изменений проекта реконструкции.",
+        emissions: powerEmissions(0),
+        links: [otherPowerTable(43), ["Приказ НИУ «МЭИ» от 26.11.2026", "https://mpei.ru/AboutUniverse/OficialInfo/Orders2026/MPEI-26-1215.pdf"], ["Контур станции на OpenStreetMap", "https://www.openstreetmap.org/way/56070460"]]
+      }
+    },
+    {
+      n: "ГТЭС «Внуково»", lat: 55.61003, lon: 37.26261,
+      scoreExcluded: "Возобновление выработки по открытым документам не подтверждено.",
+      record: {
+        status: "Советская ул., 17, стр. 1. Городская схема указывает простой в 2023 году и план возврата оборудования в работу в 2028 году.",
+        emissions: { year: ECO_POWER_YEAR, note: "В 2023 году станция не эксплуатировалась. Отдельного численного итога по ней в таблице нет." },
+        links: [otherPowerTable(44), ["Городская схема, план ввода", "https://www.mos.ru/upload/documents/files/2413/Tom2Kniga21.pdf"]]
+      }
+    },
+    {
+      n: "Мини-ТЭС Курьяново", siteName: "Курьяновские очистные",
+      scoreExcluded: "Площадка очистных уже учтена в индексе. Для отдельной надбавки нужны данные о дополнительном вкладе мини-ТЭС в воздух жилой зоны.",
+      record: {
+        status: "Биогазовая мини-ТЭС на территории Курьяновских очистных, 1-й Курьяновский проезд, 15, стр. 214. Метка показывает общую площадку очистных.",
+        emissions: powerEmissions(261.118, 115.152, 140.695),
+        links: [otherPowerTable(43), bioGas]
+      }
+    },
+    {
+      n: "Мини-ТЭС Люберцы", siteName: "Люберецкие очистные",
+      scoreExcluded: "Площадка очистных уже учтена в индексе. Для отдельной надбавки нужны данные о дополнительном вкладе мини-ТЭС в воздух жилой зоны.",
+      record: {
+        status: "Биогазовая мини-ТЭС на территории Люберецких очистных, 2-я Вольская ул., 30, стр. 305. Метка показывает общую площадку очистных.",
+        emissions: powerEmissions(261.586, 106.383, 153.544),
+        links: [otherPowerTable(44), bioGas]
+      }
+    }
+  ];
+  return stations.map(station => ({ ...station, t: "tec", record: { date: "30.11.2026", ...station.record } }));
+})();
+
 const ECO_AUDIT_2026_11 = (() => {
   const report2025 = "https://www.mos.ru/upload/content/files/248ecbcc9d2ae0277156b7b813939385/DokladosostoyaniiokryjausheisredivgorodeMoskvev2025gody.pdf";
   const asphaltReport = ["Доклад Москвы за 2021 год, с. 169", "https://www.mos.ru/upload/documents/files/8511/2022_all.pdf"];
@@ -10,11 +106,18 @@ const ECO_AUDIT_2026_11 = (() => {
   const radon = ["ФГУП «Радон», мониторинг Москвы", "https://www.radon.nichost.ru/monitoring/radiological-situation/regions/moskva/"];
   const techRegistry = ["Реестр технопарков Москвы от 02.11.2026", "https://www.mos.ru/upload/content/files/5e8c88017d2108e82f057c7c45db9203/Reestr_specializirovannih_territorii_na_02_11_2026.pdf"];
   const districtMonitoring = "По данным ФГУП «Радон», в 2016–2025 годах основные показатели радиационной обстановки в Щукине оставались в допустимых пределах. Это данные районной сети наблюдений.";
-  const stations = Object.fromEntries([8, 9, 11, 12, 16, 20, 21, 22, 23, 25, 26].map(number => {
+  const stations = Object.fromEntries([
+    [8, 875.292, 825.432, 204], [9, 365.876, 352.096, 204], [11, 721.471, 663.068, 204],
+    [12, 1413.090, 1348.528, 205], [16, 725.522, 669.219, 205], [20, 2310.375, 2281.120, 205],
+    [21, 5136.926, 4920.117, 205], [22, 8469.398, 6968.457, 206], [23, 2919.826, 2892.549, 205],
+    [25, 3247.473, 3196.343, 205], [26, 4785.955, 4129.079, 205]
+  ].map(([number, total, nox, page]) => {
     const branch = ["Карточка станции у Мосэнерго", "https://www.mosenergo.ru/about/present/branch/hpp-" + number + "/"];
     const record = {
       status: "Станция входит в перечень филиалов «Мосэнерго». В отчёте за 2024 год подтверждена выработка электроэнергии и отпуск тепла.",
-      links: [branch, powerReport]
+      date: "30.11.2026",
+      emissions: powerEmissions(total, nox),
+      links: [powerTable(page), branch, powerReport]
     };
     if ([16, 20, 23, 25, 26].includes(number)) {
       record.appeal = "В 2016 году город зафиксировал обращения о шуме от этой ТЭЦ. Обращения направляли в Роспотребнадзор. Свежего опубликованного результата по этой станции в проверенных материалах нет.";
@@ -134,6 +237,104 @@ const ECO_AUDIT_2026_11 = (() => {
 })();
 
 /* Additional sites and their dated source records. */
+const ECO_INDUSTRY_SITES = (() => {
+  const milling = ["Доклад Москвы за 2025 год, с. 128", "https://www.mos.ru/upload/content/files/248ecbcc9d2ae0277156b7b813939385/DokladosostoyaniiokryjausheisredivgorodeMoskvev2025gody.pdf#page=129"];
+  const millingContext = "Городской доклад за 2025 год описывает улавливание частиц на мукомольных предприятиях в целом. Отдельные выбросы и замеры у жилых домов для этой площадки в докладе не приведены.";
+  const wasteInventory = ["Городская схема: координаты и мощности", "https://www.mos.ru/upload/documents/files/3506/Prilojenie10Svodnayainformaciyaobobektahobrasheniyasothodami.pdf"];
+  const wasteProgram = ["Городская производственная программа «МСК-НТ»", "https://www.mos.ru/upload/documents/files/1537/ProtokolDPR-P-1812-3_25.pdf"];
+  return [
+    {
+      n: "Мельничный комбинат № 3", t: "mill", lat: 55.77031, lon: 37.52274,
+      scoreExcluded: "Подтверждена производственная площадка. Сопоставимых данных о её вкладе в воздух жилой зоны нет.",
+      record: {
+        date: "30.11.2026",
+        status: "Мукомольное производство в Хорошёвском районе, 1-я Магистральная ул., 14, стр. 9. Адрес и профиль подтверждены комбинатом.",
+        check: millingContext,
+        links: [["Контакты комбината", "https://www.melkombinat3.ru/ru/contacts"], ["Промышленность Москвы: профиль предприятия", "https://prommoscow.info/factories/melkombinat3"], milling]
+      }
+    },
+    {
+      n: "Мельничный комбинат в Сокольниках", t: "mill", lat: 55.78371, lon: 37.68329,
+      scoreExcluded: "Подтверждена производственная площадка. Сопоставимых данных о её вкладе в воздух жилой зоны нет.",
+      record: {
+        date: "30.11.2026",
+        status: "Цех производства муки на ул. Жебрунова, 6, стр. 22. МЧС зарегистрировало декларацию на цех в мае 2026 года. Метка показывает территорию комбината.",
+        check: millingContext,
+        links: [["МЧС: декларация на производственный цех", "https://digital.mchs.gov.ru/fgpn/declaration/77-08-2026-007878"], ["Контур комбината на OpenStreetMap", "https://www.openstreetmap.org/relation/3368705"], milling]
+      }
+    },
+    {
+      n: "Бетонстрой (проезд Добролюбова)", t: "concrete", lat: 55.81079, lon: 37.60154,
+      scoreExcluded: "Опубликованный результат относится к шуму в квартирах. Для оценки загрязнения воздуха нужны отдельные замеры.",
+      record: {
+        date: "30.11.2026",
+        status: "Бетонная площадка в Бутырском районе, проезд Добролюбова, 8А, стр. 3 и 5. Оператор указывает этот адрес. Режим работы после приостановки по независимым данным не подтверждён.",
+        appeal: "По сообщению Роспотребнадзора, в июле 2025 года поступило более 30 обращений об ухудшении условий проживания рядом с заводом.",
+        check: "Проверка выявила превышение допустимого эквивалентного уровня ночного шума на 6,1 дБА. В октябре 2025 года ведомство сообщило о приостановке производства судом на 70 суток.",
+        links: [["Роспотребнадзор, 02.10.2025", "https://77.rospotrebnadzor.ru/index.php/press-centr/press-relizy/14697-po-materialam-upravleniya-rospotrebnadzora-po-g-moskve-sud-priostanovil-deyatelnost-betonnogo-zavoda-na-70-sutok-02-10-2025"], ["Сайт оператора", "https://bstroy.org/"], ["Городской реестр: адрес и координаты", "https://www.mos.ru/upload/documents/files/1430/5_Prilojenie5.pdf"]]
+      }
+    },
+    {
+      n: "БАВ БЕТОН (Нагатинская набережная)", t: "concrete", lat: 55.68746, lon: 37.62806,
+      scoreExcluded: "Проверка подтвердила превышение по шуму. Числа о загрязнении воздуха возле жилых домов в сообщении отсутствуют.",
+      record: {
+        date: "30.11.2026",
+        status: "Площадка бывшего бетонного завода «Варшавский» у ЖК «Роттердам». Оператор указывает адрес Нагатинская набережная, 4. Режим работы после приостановки по независимым данным не подтверждён.",
+        appeal: "В Роспотребнадзор поступили коллективные обращения жителей ЖК «Роттердам» о соседстве жилых домов с заводом.",
+        check: "Проверка выявила превышение допустимого дневного шума в квартирах и на жилой территории, открытое хранение инертных материалов и нарушения требований к контролю воздуха. В марте 2026 года ведомство сообщило о решении суда приостановить деятельность на 90 суток.",
+        links: [["Роспотребнадзор, 31.03.2026", "https://77.rospotrebnadzor.ru/index.php/press-centr/186-press-centr/15262-territorialnyj-otdel-upravleniya-rospotrebnadzora-po-g-moskve-v-yuao-pomog-priostanovit-deyatelnost-betonnogo-zavoda-ooo-bav-beton-na-90-sutok31-03-2026"], ["Площадки оператора", "https://bavbeton.ru/"]]
+      }
+    },
+    {
+      n: "АБЗ «Промасфальт» (Рябиновая)", t: "abz", lat: 55.70894, lon: 37.42339,
+      scoreExcluded: "Подтверждена производственная площадка. Сопоставимых замеров для оценки вклада в воздух жилой зоны нет.",
+      record: {
+        date: "30.11.2026",
+        status: "Асфальтобетонный завод на ул. Рябиновой, 17, корп. 1. Оператор указывает производство по этому адресу. Метка ориентировочная.",
+        check: "Городской реестр экологического контроля указывает код объекта 45-0277-003035-П и II категорию воздействия. В записи нет результатов замеров у домов.",
+        links: [["Городской реестр экологического контроля, запись 3836", "https://www.mos.ru/upload/content/files/ed9f3bffcacfef8e3bf66ad1d54a37d2/Prilojeniereestrobektovekologicheskogokontrolyariski2023.pdf"], ["Оператор: производство и адрес", "https://pasfalt.ru/"]]
+      }
+    },
+    {
+      n: "Бетонная площадка «ЗиЛ» (Мосбетон)", t: "concrete", lat: 55.69462, lon: 37.65141,
+      scoreExcluded: "Санитарное заключение описывает источники и проектные нормативы. Для вклада в балл нужны данные о загрязнении воздуха в жилой зоне.",
+      record: {
+        date: "30.11.2026",
+        status: "Площадка ООО «ТД МОСБЕТОН», Автозаводская ул., вл. 23, стр. 781. Компания включена в городской перечень производства бетона на 30.06.2025.",
+        check: "В санитарном заключении 2025 года описаны 20 источников, в том числе оборудование с фильтрами. 15,796 т/год — проектная величина выбросов по заключению.",
+        links: [["Копия санитарного заключения № 77.01.10.000.Т.005950.12.25", "https://e-ecolog.ru/crc/77.01.10.000.%D0%A2.005950.12.25"], ["Городской перечень производства бетона", "https://www.mos.ru/upload/documents/files/8265/Perechenpredpriyatiivsfereproizvodstvabetona%281polygodie2025%29.pdf"]]
+      }
+    },
+    {
+      n: "Сортировка «Остаповский проезд»", t: "waste", lat: 55.717021, lon: 37.710602,
+      scoreExcluded: "Производственная программа подтверждает работу с отходами. Для оценки вклада в воздух жилых кварталов нужны данные контроля на месте.",
+      record: {
+        date: "30.11.2026",
+        status: "Сортировка и перегрузка отходов, Остаповский проезд, 6А. Город учёл для площадки 415,16 тыс. т отходов в производственной программе «МСК-НТ» на 2026–2030 годы. Это объём обработки отходов.",
+        links: [wasteProgram, wasteInventory]
+      }
+    },
+    {
+      n: "Мусоросортировочная станция «МПК-3» (Зеленоград)", t: "waste", lat: 55.982469, lon: 37.259866, overview: true,
+      scoreExcluded: "Производственная программа подтверждает работу с отходами. Для оценки вклада в воздух жилых кварталов нужны данные контроля на месте.",
+      record: {
+        date: "30.11.2026",
+        status: "Сортировка и перегрузка отходов, проектируемый проезд № 4921, 1, стр. 5. Город учёл для площадки 175 тыс. т отходов в производственной программе «МСК-НТ» на 2026–2030 годы. Это объём обработки отходов.",
+        links: [wasteProgram, wasteInventory]
+      }
+    },
+    {
+      n: "Сортировка «Вагоноремонтная» (вл. 4А)", t: "waste", lat: 55.903861, lon: 37.527915,
+      scoreExcluded: "Промзона уже учтена в индексе. Для отдельной надбавки нужны данные о дополнительном вкладе площадки.",
+      record: {
+        date: "30.11.2026",
+        status: "Сортировка и перегрузка отходов, ул. Вагоноремонтная, вл. 4А. В городской схеме для неё указана мощность 1,06 млн т отходов в год.",
+        links: [wasteInventory, ["Территориальная схема Москвы, таблица 12", "https://base.garant.ru/411401953/53f89421bbdaf741eb2d1ecc4ddb4c33/"]]
+      }
+    }
+  ];
+})();
+
 const ECO_ADDITIONAL_SITES = (() => {
   const scheme = ["Городская схема теплоснабжения, книга 7.3", "https://www.mos.ru/upload/documents/files/9640/Tom7Kniga73.pdf"];
   const report = ["Доклад Москвы за 2025 год, стр. 196", "https://www.mos.ru/upload/content/files/248ecbcc9d2ae0277156b7b813939385/DokladosostoyaniiokryjausheisredivgorodeMoskvev2025gody.pdf#page=197"];
@@ -234,11 +435,14 @@ const oldAppeal="18–19 ноября 2023 года жители юга и юг�
 const neva={n:"КПО «Нева»",t:"waste",lon:36.996930,lat:56.048468,overview:true};
 const objectRecords={
   ...ECO_AUDIT_2026_11,
+  ...Object.fromEntries(ECO_POWER_STATIONS.map(site=>[site.n,site.record])),
+  ...Object.fromEntries(ECO_INDUSTRY_SITES.map(site=>[site.n,site.record])),
   ...Object.fromEntries(ECO_ADDITIONAL_SITES.map(site=>[site.n,site.record])),
   "Московский НПЗ (Газпромнефть)":{
-    status:"Нефтеперерабатывающий завод в Капотне.",
+    status:"Действующий нефтеперерабатывающий завод в Капотне. В 2025 году завод модернизировал резервуарный парк и участок смешения топлива.",
     appeal:oldAppeal+" Роспотребнадзор рассматривал НПЗ и Курьяновские сооружения как возможные источники.",
-    links:[["Роспотребнадзор, 19.11.2023",archiveCheck]]
+    check:"Городской доклад за 2025 год описывает контроль на восьми трубах предприятия, круглосуточные замеры на городских постах «Люблино», «Марьино» и «Жулебино» и два дополнительных поста предприятия в Капотне и Люблине.",
+    links:[["Доклад Москвы за 2025 год, с. 130–131",ecoReport+"#page=131"],["Роспотребнадзор, 19.11.2023",archiveCheck]]
   },
   "МСЗ №3 (ГК «СЭТ»)":{
     status:"Действовал в 2025 году. Улица Подольских Курсантов, 22а.",
