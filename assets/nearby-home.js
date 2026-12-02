@@ -1,5 +1,6 @@
 const svgMap = document.getElementById('house-map');
 const results = document.getElementById('nearby-results');
+const heading = document.getElementById('nearby-heading');
 const list = document.getElementById('nearby-list');
 const status = document.getElementById('nearby-status');
 const filters = document.getElementById('nearby-filters');
@@ -24,6 +25,7 @@ let request;
 let serviceRequest;
 let renderSequence = 0;
 let selected;
+let pendingSelection;
 let mapLayers;
 
 async function json(name) {
@@ -274,7 +276,15 @@ setLegend(category.value);
 
 svgMap.addEventListener('atlas-house-selected', event => {
   selected = event.detail;
-  render();
+  heading.textContent = 'Рядом: ' + selected.title;
+  pendingSelection = render();
+});
+svgMap.addEventListener('atlas-house-restored', async () => {
+  const home = selected;
+  await pendingSelection;
+  if (!home || home !== selected) return;
+  heading.focus({preventScroll: true});
+  results.scrollIntoView({block: 'start'});
 });
 svgMap.addEventListener('atlas-house-cleared', () => {
   selected = null;

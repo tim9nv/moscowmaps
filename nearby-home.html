@@ -7,21 +7,19 @@
   <meta name="description" content="Введите улицу и номер дома. Посмотрите на карте ближайшие станции, парки, школы, детские сады, клиники и площадки экокарты Москвы.">
   <link rel="canonical" href="https://www.mskatlas.ru/nearby-home.html">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="assets/leaflet/leaflet.css">
   <link rel="stylesheet" href="assets/house-map.css?v=20261122-touch">
   <link rel="stylesheet" href="assets/nearby-home.css?v=20261123-services">
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script defer src="assets/leaflet/leaflet.js"></script>
   <script defer src="assets/ecology-object-records.js?v=20261129-environment"></script>
-  <script type="module" src="assets/nearby-home.js?v=20261129-environment"></script>
-  <script type="module" src="assets/house-map.js?v=20261123-address-variants"></script>
+  <script type="module" src="assets/nearby-home.js?v=20261202-house-links"></script>
+  <script type="module" src="assets/house-map.js?v=20261202-house-links"></script>
 </head>
 <body class="nearby-home">
   <header class="house-header">
     <div>
       <a class="brand" href="./"><img src="assets/logo.svg" width="30" height="30" alt=""> Атлас Москвы</a>
-      <nav aria-label="Разделы"><a href="./">Районы</a><a href="house-map.html">Годы постройки</a></nav>
+      <nav aria-label="Разделы"><a href="./">Районы</a><a href="house-map.html" data-house-link>Годы постройки</a></nav>
     </div>
   </header>
   <main>
@@ -51,6 +49,7 @@
           <a id="house-source" hidden></a>
           <a id="house-district" hidden>Открыть район →</a>
           <a href="#nearby-results">Объекты рядом ↓</a>
+          <a href="house-map.html" data-house-link>Год постройки →</a>
         </article>
         <div class="nearby-filters" id="nearby-filters" hidden>
           <div>
@@ -75,7 +74,7 @@
         <div id="house-legend"></div>
       </section>
       <section id="nearby-results" aria-labelledby="nearby-heading" hidden>
-        <h2 id="nearby-heading">Объекты рядом</h2>
+        <h2 id="nearby-heading" tabindex="-1">Объекты рядом</h2>
         <p class="house-note" id="nearby-method"></p>
         <p id="nearby-status" role="status"></p>
         <div id="nearby-list"></div>

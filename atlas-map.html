@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="assets/atlas-profile.css?v=1">
   <script defer src="assets/leaflet/leaflet.js"></script>
   <script type="module" src="assets/atlas-map.js?v=20261129-environment"></script>
-  <script type="module" src="assets/house-map.js?v=20261129-walk"></script>
+  <script type="module" src="assets/house-map.js?v=20261202-house-links"></script>
 </head>
 <body class="unified-atlas">
   <header class="house-header"><div>
@@ -57,6 +57,7 @@
             <div aria-live="polite"><h2 id="house-title"></h2><p id="house-year"></p></div>
             <p id="house-detail"></p>
             <a id="house-source" hidden></a><a id="house-district" hidden>Открыть район →</a>
+            <a href="nearby-home.html" data-house-link>Что рядом →</a>
           </article>
         </div>
         <div class="atlas-map-footer">
@@ -72,7 +73,7 @@
       </section>
     </div>
     <footer class="atlas-foot">
-      <a href="house-map.html">Карта годов постройки</a><a href="nearby-home.html">Что вокруг моего дома?</a>
+      <a href="house-map.html" data-house-link>Карта годов постройки</a><a href="nearby-home.html" data-house-link>Что вокруг моего дома?</a>
       <a href="transport.html">Транспорт</a><a href="climate.html">Климат и рельеф</a><a href="./">Все разделы</a>
       <p>Пеший режим охватывает 125 районов, включая Зеленоград. Улицы и дорожки идут из <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
     </footer>

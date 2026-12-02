@@ -5,6 +5,8 @@ const ui = Object.fromEntries(['search', 'address', 'status', 'matches', 'card',
   [name, document.getElementById('house-' + name)]));
 const neighborhoodMode = ui.map.hasAttribute('data-neighborhood');
 const atlasMode = ui.map.hasAttribute('data-atlas');
+const houseLinks = Array.from(document.querySelectorAll('a[data-house-link]'), link =>
+  [link, link.getAttribute('href')]);
 const periods = [[1956, 'до 1957', '#b08cff'], [1968, '1957–1968', '#f2a65a'],
   [1980, '1969–1980', '#e8e08a'], [1991, '1981–1991', '#9fd8a0'],
   [2010, '1992–2010', '#5cc8d6'], [Infinity, 'с 2011', '#ff7fb0']];
@@ -86,10 +88,15 @@ function houseShape(feature, options) {
   return L.polygon(decode(feature[1]), options);
 }
 
+function updateHouseLinks(hash = '') {
+  for (const [link, url] of houseLinks) link.setAttribute('href', url + hash);
+}
+
 function clearSelection() {
   selected = null;
   highlight.clearLayers();
   ui.card.hidden = true;
+  updateHouseLinks();
   if (neighborhoodMode || atlasMode) ui.map.dispatchEvent(new Event('atlas-house-cleared'));
 }
 
@@ -99,7 +106,7 @@ function clearChoices() {
   choiceMarkers.clearLayers();
 }
 
-function showCard(feature, title, districtId, point, cell) {
+function showCard(feature, title, districtId, point, cell, address = title) {
   const current = {};
   selected = current;
   highlight.clearLayers();
@@ -116,6 +123,15 @@ function showCard(feature, title, districtId, point, cell) {
   ui.source.href = citation ? 'https://dom.mingkh.ru/moskva/' : 'https://www.openstreetmap.org/copyright';
   ui.district.hidden = !slug;
   if (slug) ui.district.href = 'rayon/' + slug + '/#dm';
+  if (houseLinks.length) {
+    const params = new URLSearchParams({p: point.map(value => value.toFixed(6)).join(',')});
+    if (feature && cell) {
+      params.set('id', feature[0]);
+      params.set('cell', cell);
+    }
+    if (address) params.set('address', address);
+    updateHouseLinks('#' + params);
+  }
   ui.card.hidden = false;
   map.invalidateSize({pan: false});
   const shape = feature
@@ -234,7 +250,7 @@ async function search(event, restorePoint) {
     if (restorePoint) {
       const match = results.find(result => map.distance(restorePoint, result.hit.slice(0, 2)) < 4);
       ui.status.textContent = match ? '' : 'Сохранённый адрес больше не найден.';
-      if (match) await openResult(match, false);
+      if (match) await openResult(match, !atlasMode);
     }
     else if (results.length === 1) await openResult(results[0]);
     else if (results.length) choices(results);
@@ -291,9 +307,9 @@ async function drawVisible() {
       clearChoices();
       ui.status.textContent = '';
       const names = row[5].map(([name, number]) => label(name, number));
-      const point = atlasMode ? [event.latlng.lat, event.latlng.lng] : undefined;
+      const point = [event.latlng.lat, event.latlng.lng];
       if (atlasMode) ui.address.value = names[0] || '';
-      showCard(row, names.join(' · ') || 'Дом на карте', row[6], point, cell);
+      showCard(row, names.join(' · ') || 'Дом на карте', row[6], point, cell, names[0] || '');
     });
     layer.addLayer(polygon);
     nearby.set(id, polygon);
@@ -309,6 +325,37 @@ function legend() {
     item.append(swatch, title);
     ui.legend.append(item);
   }
+}
+
+async function restore({id, cell, point, address}) {
+  const request = ++sequence;
+  clearChoices();
+  clearSelection();
+  ui.address.value = '';
+  ui.status.textContent = '';
+  if (!point) return;
+  if (id && available.has(cell)) {
+    let rows;
+    try {
+      rows = await getTile(cell);
+    } catch (error) {
+      if (atlasMode) throw error;
+    }
+    if (request !== sequence) return;
+    const row = rows?.find(feature => feature[0] === id);
+    if (row && (!atlasMode || info.districts[row[6]]?.[0]) && houseShape(row).getBounds().pad(.1).contains(point)) {
+      const names = row[5].map(([name, number]) => label(name, number));
+      ui.address.value = names.includes(address) ? address : names[0] || '';
+      if (!atlasMode) map.setView(point, 18, {animate: false});
+      const title = atlasMode ? names.join(' · ') : ui.address.value;
+      showCard(row, title || 'Дом на карте', row[6], point, cell, ui.address.value);
+      return;
+    }
+  }
+  if (address) {
+    ui.address.value = address;
+    await search(null, point);
+  } else if (!atlasMode) ui.status.textContent = 'Дом по ссылке больше не найден. Введите адрес.';
 }
 
 function init(index) {
@@ -362,29 +409,19 @@ function init(index) {
       nearby.clear();
       drawVisible();
     };
-    const restore = async ({id, cell, point, address}) => {
-      const request = ++sequence;
-      clearChoices();
-      clearSelection();
-      ui.address.value = '';
-      ui.status.textContent = '';
-      if (!point) return;
-      if (id && available.has(cell)) {
-        const row = (await getTile(cell)).find(feature => feature[0] === id);
-        if (request !== sequence) return;
-        if (row && info.districts[row[6]]?.[0] && houseShape(row).getBounds().pad(.1).contains(point)) {
-          const names = row[5].map(([name, number]) => label(name, number));
-          ui.address.value = names[0] || '';
-          showCard(row, names.join(' · ') || 'Дом на карте', row[6], point, cell);
-          return;
-        }
-      }
-      if (address) {
-        ui.address.value = address;
-        await search(null, point);
-      }
-    };
     ui.map.dispatchEvent(new CustomEvent('atlas-map-ready', {detail: {map, setAgeColors, restore}}));
+  } else {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const coordinates = params.get('p');
+    if (!coordinates || !/^\d{2}\.\d{1,7},\d{2}\.\d{1,7}$/.test(coordinates)) return;
+    const point = coordinates.split(',').map(Number);
+    if (!bounds.contains(point)) return;
+    restore({point, id: params.get('id'), cell: params.get('cell'), address: params.get('address')?.slice(0, 180)})
+      .then(() => {
+        if (neighborhoodMode && !ui.card.hidden) {
+          ui.map.dispatchEvent(new Event('atlas-house-restored'));
+        }
+      });
   }
 }
 
