@@ -334,6 +334,23 @@ async function restore({id, cell, point, address}) {
   ui.address.value = '';
   ui.status.textContent = '';
   if (!point) return;
+  const districtId = info.districts.findIndex(([slug]) => slug && slug === cell);
+  if (/^district-\d+$/.test(id) && districtId >= 0) {
+    const district = await json(new URL('../assets/dmap/' + cell + '.json', import.meta.url)).catch(() => null);
+    if (request !== sequence || !district) return;
+    const candidates = district.b.filter(building => building[3] && id === 'district-' +
+      building[0].reduce((hash, value) => (Math.imul(hash, 31) + value) >>> 0, 0));
+    for (const [outline, floors, year, , , source] of candidates) {
+      const ring = outline.slice();
+      ring[0] += Math.round(district.o[0] * 100000);
+      ring[1] += Math.round(district.o[1] * 100000);
+      const feature = [id, [[ring]], year, floors, source, [], districtId];
+      if (!houseShape(feature).getBounds().pad(.01).contains(point)) continue;
+      if (!atlasMode) map.setView(point, 18, {animate: false});
+      showCard(feature, 'Дом на карте', districtId, point, cell, '');
+      return;
+    }
+  }
   if (id && available.has(cell)) {
     let rows;
     try {

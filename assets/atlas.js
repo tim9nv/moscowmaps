@@ -382,12 +382,13 @@ async function drawDMap(f){
         .district-park-outlines path{fill:none;stroke:#80bda6;stroke-width:1.15;opacity:.82}
         .district-park-outlines path.is-active{fill:#63b28c;fill-opacity:.24;stroke:#bff7da;stroke-width:3;opacity:1}
         .district-park-targets a{cursor:pointer}
-        .dmg.is-age path.h{cursor:pointer}
+        .dmg path.h{cursor:pointer}
+        .house-info a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);text-decoration:underline}
         .dmg path.h.is-selected{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
         .house-info{position:absolute;z-index:3;right:10px;width:min(270px,calc(100% - 65px));
           padding:12px 48px 12px 14px;box-sizing:border-box;border:1px solid #5266a0;
           border-radius:4px;background:var(--surface);color:var(--fg);box-shadow:0 4px 14px #0006}
-        .house-info[hidden]{display:none}
+        .house-info[hidden],.house-info a[hidden]{display:none}
         .house-info strong{display:block;font:600 19px/1.2 var(--body,system-ui)}
         .house-info p{margin:4px 0 0;color:var(--muted);font-size:13px}
         .house-info button{position:absolute;top:3px;right:3px;width:40px;height:40px;
@@ -414,7 +415,7 @@ async function drawDMap(f){
     const info=document.createElement("aside");
     info.className="house-info";
     info.hidden=true;
-    info.innerHTML='<div role="status"><strong></strong><p></p></div><button type="button" aria-label="Закрыть сведения о доме">×</button>';
+    info.innerHTML='<div role="status"><strong></strong><p></p></div><a hidden>Что рядом →</a><button type="button" aria-label="Закрыть сведения о доме">×</button>';
     const mobileCard=matchMedia("(max-width:760px),(pointer:coarse)");
     function placeHouseCard(){
       if(mobileCard.matches)document.body.append(info);
@@ -423,6 +424,34 @@ async function drawDMap(f){
     placeHouseCard();
     mobileCard.addEventListener("change",placeHouseCard);
     const infoTitle=info.querySelector("strong"), infoDetails=info.querySelector("p");
+    const nearbyLink=info.querySelector("a");
+    const houseTiles=new Map();
+    function vertices(encoded,x=0,y=0){
+      const points=[];
+      for(let i=0;i<encoded.length;i+=2){
+        x+=encoded[i]; y+=encoded[i+1]; points.push([x,y]);
+      }
+      return points;
+    }
+    async function findHouse(building,point){
+      const [lon,lat]=point;
+      const n=2**15;
+      const cell=Math.floor((lon+180)/360*n)+"-"+Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n);
+      if(!houseTiles.has(cell)){
+        houseTiles.set(cell,fetch(ATLAS_ROOT+"assets/house-map/t"+cell+".json")
+          .then(response=>{if(!response.ok)throw Error();return response.json()})
+          .catch(error=>{houseTiles.delete(cell);throw error}));
+      }
+      const outline=vertices(building[0],...data.o.map(value=>Math.round(value*1e5)));
+      const same=(a,b)=>Math.abs(a[0]-b[0])<=1&&Math.abs(a[1]-b[1])<=1;
+      const rows=await houseTiles.get(cell);
+      const matches=rows.filter(row=>row[1].some(polygon=>{
+        const ring=vertices(polygon[0]);
+        return ring.some(v=>same(v,outline[0])) &&
+          outline.every(v=>ring.some(w=>same(v,w))) && ring.every(v=>outline.some(w=>same(v,w)));
+      }));
+      return matches.length===1?{row:matches[0],cell}:null;
+    }
     let selectedHouse=null, reviewData=null;
     function closeHouse(){
       selectedHouse?.classList.remove("is-selected");
@@ -448,7 +477,7 @@ async function drawDMap(f){
       dmG.append("path").attr("d",data.b.filter(b=>!b[3]).map(b=>ring(b[0])).join("")).style("fill",OTH).style("pointer-events","none");
       const hs=dmG.selectAll("path.h").data(data.b.filter(b=>b[3])).join("path").attr("class","h").attr("d",b=>ring(b[0]));
       hs.on("click",(event,b)=>{
-        if(mode!=="age"||event.defaultPrevented)return;
+        if(event.defaultPrevented)return;
         selectedHouse?.classList.remove("is-selected");
         selectedHouse=event.currentTarget;
         selectedHouse.classList.add("is-selected");
@@ -458,6 +487,27 @@ async function drawDMap(f){
         infoTitle.textContent=b[2]?"Год постройки "+b[2]:"Год постройки неизвестен";
         infoDetails.textContent=details.join(" · ");
         infoDetails.hidden=!details.length;
+        nearbyLink.hidden=true;
+        nearbyLink.removeAttribute("href");
+        const house=selectedHouse;
+        const point=proj.invert(d3.pointer(event,dmG.node()));
+        const signature=b[0].reduce((hash,value)=>(Math.imul(hash,31)+value)>>>0,0);
+        const params=new URLSearchParams({p:point.slice().reverse().map(v=>v.toFixed(6)).join(","),id:"district-"+signature,cell:p.slug});
+        findHouse(b,point).catch(()=>null).then(match=>{
+          if(selectedHouse!==house)return;
+          if(match){
+            const {row,cell}=match;
+            const name=row[5][0];
+            params.set("id",row[0]);
+            params.set("cell",cell);
+            if(name){
+              const address=name[0]+", "+name[1].replace(/(\d)(вл|к|с)(?=\d)/g,"$1 $2. ");
+              params.set("address",address);
+            }
+          }
+          nearbyLink.href=ATLAS_ROOT+"nearby-home.html#"+params;
+          nearbyLink.hidden=false;
+        });
         const clickY=event.clientY-sv.getBoundingClientRect().top;
         const maxTop=Math.max(10,sv.clientHeight-info.offsetHeight-10);
         const nextTop=clickY>sv.clientHeight/2?clickY-info.offsetHeight-12:clickY+12;
