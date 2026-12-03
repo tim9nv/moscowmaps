@@ -1,4 +1,4 @@
-import {normalize, splitAddress, streetType} from './street-search.js?v=20261122-house-map';
+import {addressMatches, bucket, displayAddress, label} from './house-address.js';
 
 const ui = Object.fromEntries(['search', 'address', 'status', 'matches', 'card', 'title', 'year',
   'detail', 'source', 'district', 'map', 'reset', 'legend', 'close'].map(name =>
@@ -45,29 +45,6 @@ function getTile(cell) {
   tileCache.set(cell, request);
   if (tileCache.size > 80) tileCache.delete(tileCache.keys().next().value);
   return request;
-}
-
-function sortedWords(street) {
-  return normalize(street).split(' ').sort().join(' ');
-}
-
-function bucket(street) {
-  let hash = 0;
-  for (const char of sortedWords(street)) hash = (hash * 31 + char.charCodeAt(0)) % 128;
-  return hash;
-}
-
-function formatNumber(number) {
-  return number.replace(/(\d)(вл|к|с)(?=\d)/g, '$1 $2. ');
-}
-
-function label(name, number) {
-  return name + ', ' + formatNumber(number);
-}
-
-function displayAddress(raw) {
-  const query = raw.replace(/(зеленоград[ ,]+)(?:корпус|корп|к)\.?\s*(?=\d)/i, '$1');
-  return splitAddress(query);
 }
 
 function decode(encoded) {
@@ -223,30 +200,7 @@ async function search(event, restorePoint) {
   try {
     const rows = await data('a' + bucket(address.street));
     if (request !== sequence) return;
-    const key = sortedWords(address.street);
-    const type = streetType(address.street);
-    const found = new Map();
-    const variants = new Map();
-    const collect = (target, name, number, hits) => {
-      for (const hit of hits) {
-        if (atlasMode && !info.districts[hit[2]]?.[0]) continue;
-        const id = hit[4] || hit.slice(0, 2).join(',');
-        if (!target.has(id)) target.set(id, {name, number, hit});
-      }
-    };
-    for (const [name, alias, numbers] of rows) {
-      const kind = streetType(alias) || streetType(name);
-      if (sortedWords(alias) !== key || (type && kind && type !== kind)) continue;
-      collect(found, name, address.number, numbers[address.number] || []);
-      if (/^\d+$/.test(address.number)) {
-        for (const [number, hits] of Object.entries(numbers)) {
-          if (number.startsWith(address.number) && /^[а-я]/.test(number.slice(address.number.length))) {
-            collect(variants, name, number, hits);
-          }
-        }
-      }
-    }
-    const results = [...found.values()];
+    const {results, variants} = addressMatches(rows, address, hit => !atlasMode || info.districts[hit[2]]?.[0]);
     if (restorePoint) {
       const match = results.find(result => map.distance(restorePoint, result.hit.slice(0, 2)) < 4);
       ui.status.textContent = match ? '' : 'Сохранённый адрес больше не найден.';

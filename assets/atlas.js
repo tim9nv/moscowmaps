@@ -383,6 +383,14 @@ async function drawDMap(f){
         .district-park-outlines path.is-active{fill:#63b28c;fill-opacity:.24;stroke:#bff7da;stroke-width:3;opacity:1}
         .district-park-targets a{cursor:pointer}
         .dmg path.h{cursor:pointer}
+        .district-house-search{padding:12px;color:var(--fg)}
+        .district-house-search label{display:block;font-weight:600;margin-bottom:6px}
+        .district-house-search div{display:flex;gap:6px}
+        .district-house-search input,.district-house-search button{font:inherit;font-size:16px;min-height:44px;border:1px solid #5266a0;border-radius:4px;padding:6px 10px}
+        .district-house-search input{min-width:0;flex:1;color:var(--fg);background:var(--surface)}
+        .district-house-search button{color:#101930;background:#ffd86b;cursor:pointer}
+        .district-house-search output:not(:empty){display:block;margin-top:6px}
+        .district-choices{flex-wrap:wrap}
         .house-info a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);text-decoration:underline}
         .dmg path.h.is-selected{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
         .house-info{position:absolute;z-index:3;right:10px;width:min(270px,calc(100% - 65px));
@@ -453,7 +461,43 @@ async function drawDMap(f){
       return matches.length===1?{row:matches[0],cell}:null;
     }
     let selectedHouse=null, reviewData=null;
+    const searchForm=document.createElement("form");
+    searchForm.className="district-house-search";
+    searchForm.setAttribute("role","search");
+    searchForm.innerHTML='<label for="district-house-address">Найти дом в районе</label><div><input id="district-house-address" type="search" placeholder="Улица, дом, корпус" required><button>Найти</button></div><output aria-live="polite"></output><div class="district-choices"></div>';
+    searchForm.hidden=true;
+    bar.node().before(searchForm);
+    const foundHouse=geo.append("g").attr("pointer-events","none");
+    let cancelSearch=()=>{};
+    function showResult(title,hit,feature){
+      closeHouse();
+      if(mode==="relief"){selectedMode="age";set("age")}
+      const point=[hit[1],hit[0]], [x,y]=proj(point);
+      const scale=8;
+      svg.interrupt().call(zoom.transform,d3.zoomIdentity.translate(W/2,H*.43).scale(scale).translate(-x,-y));
+      if(feature){
+        const shape=feature[1].flatMap(poly=>poly.map(ring=>vertices(ring).map(([lon,lat],i)=>
+          (i?"L":"M")+proj([lon/1e5,lat/1e5]).join(",")).join("")+"Z")).join("");
+        foundHouse.append("path").attr("d",shape).attr("fill-rule","evenodd");
+      }else foundHouse.append("circle").attr("cx",x).attr("cy",y).attr("r",1);
+      const params=new URLSearchParams({p:hit.slice(0,2).map(v=>v.toFixed(6)).join(","),address:title});
+      if(feature){params.set("id",feature[0]);params.set("cell",hit[3])}
+      infoTitle.textContent=title;
+      infoDetails.textContent=[feature?.[2]?"Год постройки "+feature[2]:"Год постройки неизвестен",
+        feature?.[3]?"Этажей: "+feature[3]:null,feature?null:"Адресная точка"].filter(Boolean).join(" · ");
+      infoDetails.hidden=false;
+      nearbyLink.href=ATLAS_ROOT+"nearby-home.html#"+params;
+      nearbyLink.hidden=false;
+      info.hidden=false;
+      info.style.top=sv.offsetTop+12+"px";
+      sv.scrollIntoView({block:"center"});
+    }
+    foundHouse.attr("fill","#ffd86b").attr("stroke","#fff").attr("stroke-width",.35);
+    import(new URL(ATLAS_ROOT+"assets/district-house-search.js",document.baseURI).href)
+      .then(module=>{cancelSearch=module.mount(searchForm,p.slug,closeHouse,showResult);searchForm.hidden=false})
+      .catch(()=>{searchForm.hidden=true});
     function closeHouse(){
+      foundHouse.selectAll("*").remove();
       selectedHouse?.classList.remove("is-selected");
       selectedHouse=null;
       info.hidden=true;
@@ -466,7 +510,9 @@ async function drawDMap(f){
     });
     bar.append("b").text("На карте");
     const btn={}; [["floors","Этажность домов"],["age","Возраст домов"],["noise","Шум"],["relief","Рельеф"]].forEach(([k,t])=>{btn[k]=bar.append("button").attr("type","button").attr("aria-pressed","false").text(t).on("click",()=>{selectedMode=k;set(k)})});
-    new ResizeObserver(placeZoomButtons).observe(bar.node());
+    const controlsObserver=new ResizeObserver(placeZoomButtons);
+    controlsObserver.observe(searchForm);
+    controlsObserver.observe(bar.node());
     placeZoomButtons();
     const relief=geo.select("g.relief");
     function draw(){
@@ -478,6 +524,8 @@ async function drawDMap(f){
       const hs=dmG.selectAll("path.h").data(data.b.filter(b=>b[3])).join("path").attr("class","h").attr("d",b=>ring(b[0]));
       hs.on("click",(event,b)=>{
         if(event.defaultPrevented)return;
+        cancelSearch();
+        closeHouse();
         selectedHouse?.classList.remove("is-selected");
         selectedHouse=event.currentTarget;
         selectedHouse.classList.add("is-selected");

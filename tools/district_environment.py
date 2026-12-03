@@ -133,7 +133,7 @@ def refresh_pages(features, eco_rank, page, fmt):
                         f"{rank}-е место", output)
         output = re.sub(r'((?:Экологический балл|Индекс загрязнения) )\d+(?:,\d+)?(?= из 10)',
                         lambda m: m[1] + fmt(properties["i"]), output)
-        output = re.sub(r'assets/atlas\.js\?v=[\w-]+', 'assets/atlas.js?v=20261203-district', output)
+        output = re.sub(r'assets/atlas\.js\?v=[\w-]+', 'assets/atlas.js?v=20261203-address', output)
         script = '<script src="../../assets/city-relief.js?v=20261123"></script>'
         if script not in output:
             output = output.replace("<script>window.ATLAS_ROOT=", script + "\n<script>window.ATLAS_ROOT=", 1)
