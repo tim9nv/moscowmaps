@@ -1,0 +1,25 @@
+/* Narrow headers keep the same section links as the desktop navigation. */
+.topbar .atlas-nav-toggle { display:none }
+.topbar.atlas-nav-compact { overflow:visible }
+.topbar.atlas-nav-compact .in {
+  display:flex!important; flex-flow:row nowrap!important; align-items:center!important;
+  justify-content:flex-start; min-width:0; gap:6px; position:relative; overflow:visible;
+}
+.topbar.atlas-nav-compact .brand { flex:1 1 auto; min-width:0; margin:0 }
+.topbar.atlas-nav-compact .atlas-nav-toggle {
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  min-height:44px; padding:5px 10px; border:1px solid #56668c; border-radius:4px;
+  background:#101c3c; color:#f1f5ff; font:600 15px/1.2 system-ui,sans-serif; cursor:pointer;
+}
+.topbar.atlas-nav-compact .atlas-nav-toggle:focus-visible,
+.topbar.atlas-nav-compact .tabs a:focus-visible { outline:2px solid #ffd86b; outline-offset:-3px }
+.topbar.atlas-nav-compact .tabs {
+  display:none!important; position:absolute; top:100%; left:0; right:0; z-index:30;
+  margin:0; padding:6px 12px; border-bottom:1px solid #526389; background:#101b37;
+  max-height:70vh; max-height:70dvh; overflow:auto; overscroll-behavior:contain;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:2px;
+}
+.topbar.atlas-nav-compact .atlas-nav-toggle[aria-expanded="true"] + .tabs {display:grid!important}
+.topbar.atlas-nav-compact .tabs a {
+  display:flex; align-items:center; min-height:44px; box-sizing:border-box; white-space:normal;
+}

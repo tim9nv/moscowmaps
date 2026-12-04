@@ -356,6 +356,34 @@ async function drawDMap(f){
       // Hit areas sit under house polygons so residential houses keep their taps.
       const targets = geo.insert("g", ".dmg").attr("class", "district-park-targets");
       const outlines = geo.append("g").attr("class", "district-park-outlines").style("pointer-events", "none");
+      // Chrome can retarget a finger tap inside a park to a nearby small house.
+      // Keep native links, drags and pinch gestures; correct only a mismatched tap.
+      const surface=svg.node();
+      let parkTouch=null, parkTap=null;
+      const parkAt=(x,y)=>document.elementFromPoint(x,y)?.closest(".district-park-targets a");
+      surface.addEventListener("pointerdown",event=>{
+        parkTap=null;
+        parkTouch=null;
+        if(event.pointerType!=="touch"||!event.isPrimary)return;
+        const park=parkAt(event.clientX,event.clientY);
+        if(park)parkTouch={park,x:event.clientX,y:event.clientY};
+      },true);
+      surface.addEventListener("pointermove",event=>{
+        if(parkTouch&&Math.hypot(event.clientX-parkTouch.x,event.clientY-parkTouch.y)>6)parkTouch=null;
+      },true);
+      surface.addEventListener("pointercancel",()=>{parkTouch=null;parkTap=null},true);
+      surface.addEventListener("pointerup",event=>{
+        if(parkTouch&&parkAt(event.clientX,event.clientY)===parkTouch.park)parkTap=parkTouch.park;
+        parkTouch=null;
+      },true);
+      surface.addEventListener("click",event=>{
+        const park=parkTap;
+        parkTap=null;
+        if(!park||!event.detail||event.defaultPrevented||event.target.closest("a")===park)return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        location.assign(park.getAttribute("href"));
+      },true);
       const parkPath = d3.line().x(point => point[0]).y(point => point[1]);
       local.forEach(([name, url, , rings]) => {
         const href = ATLAS_ROOT + "parks/" + url;

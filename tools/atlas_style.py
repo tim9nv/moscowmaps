@@ -133,6 +133,14 @@ TG = ('<!--TG--><a class="tg" href="https://t.me/mskatlas_ru" target="_blank" re
       '<path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 13.1l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.6 2.8c.9-.3 1.6.2 1.3 1.5z"/></svg></a><!--TG-END-->')
 
 
+def section_menu(document, prefix):
+    if '<header class="topbar">' not in document or 'assets/site-navigation.js' in document:
+        return document
+    assets = (f'<link rel="stylesheet" href="{prefix}assets/site-navigation.css">'
+              f'<script defer src="{prefix}assets/site-navigation.js"></script>')
+    return document.replace('</head>', assets + '</head>', 1)
+
+
 def main():
     n = 0
     files = sorted(set(glob.glob('*.html') + glob.glob('*/index.html') + glob.glob('*/*/index.html')))
@@ -156,6 +164,7 @@ def main():
         if f == 'zagorod/index.html':
             s = s.replace('<body>', '<body class="zg-hub">', 1) if '<body>' in s else s
             s = re.sub(r'(<header class="hero[^"]*">.*?</header>)', lambda m: m.group(1) + where('../', 'out'), s, count=1, flags=re.S)
+        s = section_menu(s, pre)
         if s != s0:
             open(f, 'w', encoding='utf-8').write(s)
             n += 1

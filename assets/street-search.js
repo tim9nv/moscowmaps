@@ -78,7 +78,7 @@ export function findMappedAddresses(index, address) {
 
 export function mount({input, results, features, onFilter, urlForDistrict}) {
   const css = document.createElement('link');
-  css.rel = 'stylesheet'; css.href = new URL('./street-search.css?v=20261116', import.meta.url).href;
+  css.rel = 'stylesheet'; css.href = new URL('./street-search.css?v=20261204', import.meta.url).href;
   if (!document.querySelector('link[data-street-search]')) { css.dataset.streetSearch = ''; document.head.append(css); }
   const controller = new AbortController();
   const districts = features.map(f => f.properties);
