@@ -5,7 +5,8 @@
 - шрифты (свои файлы в assets/fonts, кириллица + латиница): Literata — заголовки, IBM Plex Sans — текст,
   Fira Sans Extra Condensed — подписи, ярлыки, меню; цифры табличные;
 - без «таблеток» и прыгающих карточек: скругления 0–4 px, ховер — жёлтое подчёркивание;
-- списки-указатели вместо плашек; карта в рамке листа с колофоном.
+- списки-указатели вместо плашек; карта в рамке листа с колофоном, инфо-карточкой наведения и врезкой ЗелАО;
+- сетка картографических инструментов по адресу, сортировка районов и панель сравнения районов.
 Плюс переключатель «В Москве / За городом» на главной и в хабе «За город» (блок <!--WHERE-->).
 Цвета «ночного неба» не меняются.
 """
@@ -33,6 +34,8 @@ def face(pre):
 
 CSS = r'''
 :root{--display:"Literata",Georgia,"Times New Roman",serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--label:"Fira Sans Extra Condensed","Arial Narrow",sans-serif;--gold:#FFD86B}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 html body{font-family:var(--body)!important;font-feature-settings:"kern"}
 body h1,body h2,body h3,.hero h1,.wrap>header>h1{font-family:var(--display)!important;font-weight:400!important;letter-spacing:-.015em!important}
 body h1{line-height:1!important}
@@ -46,7 +49,7 @@ table,td,th,.v,.top6 b,.zg-facts,.meta,.stat .v{font-variant-numeric:tabular-num
 .topbar .tabs a:hover{background:transparent!important;color:var(--gold)!important}
 .topbar .tabs a[aria-current="page"]{background:transparent!important;color:var(--gold)!important;border-bottom-color:var(--gold)}
 .topbar .tg{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;margin-left:8px;border:1px solid rgba(255,216,107,.5);border-radius:3px;color:#FFD86B}.topbar .tg:hover{background:rgba(255,216,107,.12)}.topbar .go-out{border-radius:3px!important;font:600 14.5px/1 var(--label)!important;text-transform:uppercase;letter-spacing:.07em}
-@media (max-width:600px){.topbar .tg{width:30px;height:30px;margin-left:6px}.topbar .in,.topbar .tabs{min-width:0}.topbar .tabs{overflow-x:auto;flex:1 1 auto}.topbar .go-out{letter-spacing:.02em!important;padding:7px 9px!important}.topbar .brand{flex:none}}
+@media (max-width:600px){.topbar .tg{width:34px;height:34px;margin-left:4px}.topbar .in,.topbar .tabs{min-width:0}.topbar .tabs{overflow-x:auto;flex:1 1 auto}.topbar .go-out{letter-spacing:.03em!important;padding:7px 9px!important;align-self:center!important}}
 /* ярлыки над заголовками и подписи к цифрам */
 .eyebrow,.stat .l,.tile .l,.hsearch label,.legend b,.zg-note b{font-family:var(--label)!important;font-weight:500!important;text-transform:uppercase;letter-spacing:.12em;font-size:13px!important}
 /* без таблеток и прыгающих карточек */
@@ -54,24 +57,77 @@ table,td,th,.v,.top6 b,.zg-facts,.meta,.stat .v{font-variant-numeric:tabular-num
 .top6 b{border-radius:2px!important}
 .hero,.card,.zg-card,.zg-promo,.top6 a,#park-list a,.stat,.tile,.nb,.scores>*,section.map,.leaflet-container,#zgmap,.pc>div,.faq details{border-radius:2px!important}
 .zg-card:hover,.top6 a:hover,.nb:hover,#park-list a:hover{transform:none!important}
-@media (hover:hover){.zg-card:hover h3,.nb:hover b,.top6 a:hover .nm,.top6 a:hover span:first-of-type{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px;text-decoration-thickness:2px}}
-/* «Лучшие для жизни» — указатель, а не стопка плашек */
+@media (hover:hover){.zg-card:hover h3,.nb:hover b,.top6 a:hover .nm,.top6 a:hover .tnm{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px;text-decoration-thickness:2px}}
+/* сетка картографических инструментов под поиском на главной */
+.home-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.home-tools .home-house-map{display:flex;flex-direction:column;gap:2px;margin:0;padding:8px 10px;border:1px solid #2b3c70;border-radius:3px;background:rgba(15,26,60,.65);color:var(--fg,#F2F5FF);text-decoration:none;transition:border-color .15s ease,background .15s ease}
+.home-tools .home-house-map b{font:500 14px/1.15 var(--label);letter-spacing:.05em;text-transform:uppercase;color:var(--gold)}
+.home-tools .home-house-map span{font-size:12px;line-height:1.25;color:var(--muted)}
+.home-tools .home-house-map:hover{border-color:var(--gold);background:rgba(255,216,107,.08)}
+@media (max-width:340px){.home-tools{grid-template-columns:minmax(0,1fr)}}
+/* «Лучшие для жизни» — указатель с ценой и метро */
 .top6 ol{gap:0!important}
-.top6 a{background:transparent!important;border:0!important;border-bottom:1px dotted var(--line,#27376B)!important;min-height:54px!important;padding:0 2px!important}
-.top6 a>*:nth-child(2){font-family:var(--display);font-weight:400;font-size:19px}
+.top6 a{background:transparent!important;border:0!important;border-bottom:1px dotted var(--line,#27376B)!important;min-height:56px!important;padding:6px 2px!important}
+.top6 a .tnm{font-family:var(--display);font-weight:400;font-size:18.5px;display:flex;flex-direction:column;gap:1px;line-height:1.15}
+.top6 a .tsub{font:400 12px/1.25 var(--body);color:var(--muted);text-decoration:none!important}
 .top6 a>*:first-child{font-family:var(--label);font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 .top6 h2{font-size:22px!important}
 .allr,.top6 .allr{background:transparent!important;color:var(--gold)!important;border:1px solid var(--gold)!important;font:600 14.5px/1 var(--label)!important;text-transform:uppercase;letter-spacing:.08em}
 .zg-promo{background:transparent!important;border:1px solid var(--gold)!important}
-/* карта — лист атласа: двойная рамка и колофон */
+/* карта — лист атласа: двойная рамка, читаемый колофон, врезка ЗелАО и живой паспорт района */
 section.map{border:1px solid #3a4a80!important;outline:1px solid #27376B;outline-offset:5px;position:relative;overflow:hidden}
-.atlas-home section.map::after{content:"Данные: OpenStreetMap, Росстат, Циан · ноябрь 2026";position:absolute;right:14px;top:10px;font:500 12px/1 var(--label);letter-spacing:.08em;text-transform:uppercase;color:#7f8fbf;pointer-events:none}
+.atlas-home section.map::after{content:"Данные: OpenStreetMap, Росстат, Циан · ноябрь 2026";position:absolute;right:10px;top:10px;padding:4px 8px;background:rgba(7,13,34,.86);border:1px solid #27376B;border-radius:2px;font:500 11.5px/1 var(--label);letter-spacing:.07em;text-transform:uppercase;color:#9eb0de;pointer-events:none;z-index:2}
+.zel-inset{position:absolute;left:10px;top:10px;z-index:2;display:inline-flex;flex-direction:column;gap:2px;padding:5px 9px;background:rgba(10,18,48,.88);border:1px solid #3a4a80;border-radius:2px;color:var(--fg,#F2F5FF);text-decoration:none}
+.zel-inset b{font:600 13px/1 var(--label);letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
+.zel-inset span{font-size:11.5px;line-height:1.15;color:var(--muted)}
+.zel-inset:hover{border-color:var(--gold)}
+@media (max-width:560px){.atlas-home section.map::after{font-size:10px;right:6px;top:6px;padding:3px 6px}.zel-inset{left:6px;top:6px;padding:4px 7px}.zel-inset span{display:none}}
+.hm-hover{padding:9px 14px;border-top:1px solid #223160;background:rgba(10,18,48,.75);min-height:52px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.hm-hint{font-size:13px;color:var(--muted);line-height:1.35}
+.hm-hv-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px}
+.hm-hv-sc{padding:2px 7px;border-radius:2px;color:#0B1330;font:700 13.5px/1.15 var(--body);font-variant-numeric:tabular-nums}
+.hm-hv-row strong{font:400 17.5px/1.15 var(--display);color:#F2F5FF}
+.hm-hv-okr{font:500 12.5px/1 var(--label);letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
+.hm-hv-facts{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 svg .lbl{font-family:var(--label)!important}
 svg .lbl.okr{font-weight:600!important;font-size:13px!important;text-transform:uppercase}
 section.map svg{overflow:hidden}
+/* указатель всех 125 районов с сортировкой и метаданными */
+.dl-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:10px}
+.dl-head h2{margin:0!important}
+.dl-sort{display:flex;flex-wrap:wrap;gap:6px}
+.dl-sort button{min-height:34px;padding:0 11px;border:1px solid #3a4a80;border-radius:3px;background:#0b1430;color:var(--fg,#F2F5FF);font:500 13.5px/1 var(--label);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.dl-sort button:hover{border-color:var(--gold);color:var(--gold)}
+.dl-sort button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#0B1330;font-weight:600}
+.hl{grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr))!important;gap:8px!important}
+.dcard{display:flex;align-items:stretch;border:1px solid #27376B;border-radius:3px;background:var(--surface,#0F1A3C);overflow:hidden;transition:border-color .15s ease}
+.dcard:hover{border-color:#4b61a3}
+.dcard-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:9px 11px!important;border:0!important;background:transparent!important;color:var(--fg,#F2F5FF)!important;text-decoration:none}
+.dcard-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dcard-nm{font:400 16px/1.2 var(--display);overflow:hidden;text-overflow:ellipsis}
+.dcard-main:hover .dcard-nm{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
+.dcard-top b{flex:none;font:700 12.5px/1.2 var(--body);padding:2px 7px;border-radius:2px!important;color:#0B1330;font-variant-numeric:tabular-nums}
+.dcard-meta{font-size:12px;color:var(--muted);line-height:1.25;font-variant-numeric:tabular-nums}
+.dcard .cmp-toggle{border:0;border-left:1px solid #223160;border-radius:0;background:rgba(7,13,34,.45);min-width:36px;min-height:auto;padding:0}
+.dcard .cmp-toggle[aria-pressed="true"]{background:var(--gold);color:#0B1330}
+/* штамп балла жизни и быстрые переходы в шапке района */
+.life-stamp{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0 4px;padding:11px 14px;border:1px solid #3a4a80;border-radius:3px;background:rgba(15,26,60,.72)}
+.ls-score{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg,#F2F5FF);margin-right:auto}
+.ls-score>b{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:40px;padding:0 8px;border-radius:2px;color:#0B1330;font:600 21px/1 var(--display);font-variant-numeric:tabular-nums}
+.ls-score span{display:flex;flex-direction:column;gap:2px}
+.ls-score span b{font:600 13.5px/1 var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.ls-score span small{font-size:12.5px;color:var(--muted)}
+.ls-jumps{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;padding-top:8px;border-top:1px dotted #27376B}
+.ls-jumps a{font:500 13.5px/1.2 var(--label);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:3px 0}
+.ls-jumps a:hover{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+/* мобильная и десктопная раскладка главной */
 .atlas-home .wrap>header>.where,.atlas-home .wrap>.where{grid-column:1}
-
-/* карта не «едет» при прокрутке — ни на главной, ни на вкладках (владелец, 12.11.2026). Главная на компьютере: сверху заголовок и крупный переключатель, ниже поиск и рейтинг слева, карта справа */
+@media (max-width:999px){
+.atlas-home .wrap>header>h1{text-align:left!important;white-space:normal!important;font-size:clamp(34px,9vw,48px)!important;order:-5}
+.atlas-home .wrap>header>.lede{order:-4;margin:4px 0 2px!important;font-size:15.5px}
+.atlas-home .wrap>.hsearch{order:-3;margin-bottom:2px}
+.atlas-home .wrap>.map{order:-2}
+}
 @media (min-width:1000px){
 .wrap>.map{position:relative!important;top:auto!important}
 .atlas-home .wrap>header>h1{grid-column:1;grid-row:1;margin-bottom:12px!important}
@@ -87,10 +143,11 @@ section.map svg{overflow:hidden}
 .where .wsg{display:grid;grid-template-columns:1fr 1fr;border:1px solid #3a4a80;border-radius:2px;overflow:hidden}
 .where .wsg a{display:block;padding:18px 20px 16px;color:var(--fg,#F2F5FF);text-decoration:none;min-height:44px}
 .where .wsg a+a{border-left:1px solid #3a4a80}
-.where .wsg b{display:block;font:400 clamp(26px,3vw,38px)/1.05 var(--display);letter-spacing:-.015em}
+.where .wsg b{display:block;font:400 clamp(24px,3vw,38px)/1.05 var(--display);letter-spacing:-.015em}
 .where .wsg span{display:block;margin-top:8px;font:500 12.5px/1 var(--label);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
 .where .wsg a[aria-current]{background:var(--gold);color:#0B1330}
 .where .wsg a[aria-current] span{color:#3d3a26}
+@media (max-width:560px){.where .wsg a{padding:13px 12px 12px}.where .wsg b{font-size:clamp(19px,5.2vw,25px);white-space:nowrap}.where .wsg span{font-size:11.5px;letter-spacing:.08em}}
 @media (hover:hover){.where .wsg a:not([aria-current]):hover b{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px;text-decoration-thickness:2px}}
 .zg-hub .hero .eyebrow{display:none}
 .zg-hub .where{max-width:480px;margin-top:22px}
@@ -110,8 +167,6 @@ def where(pre, here):
             '</div></nav><!--WHERE-END-->')
 
 
-# Порядок вкладок (владелец, 12.11.2026): районы и рейтинги — главное; климат рядом с экологией;
-# Новая Москва открывается отдельной картой из основного меню.
 NAV_ORDER = ['Районы', 'Рейтинги', 'Цены', 'Экология', 'Климат и рельеф', 'Транспорт', 'Школы и поликлиники', 'Парки и прогулки', 'Новая Москва']
 
 
@@ -133,17 +188,23 @@ TG = ('<!--TG--><a class="tg" href="https://t.me/mskatlas_ru" target="_blank" re
       '<path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 13.1l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.6 2.8c.9-.3 1.6.2 1.3 1.5z"/></svg></a><!--TG-END-->')
 
 
-def section_menu(document, prefix):
-    if '<header class="topbar">' not in document or 'assets/site-navigation.js' in document:
+def shared_widgets(document, prefix):
+    if '<header class="topbar">' not in document:
         return document
-    assets = (f'<link rel="stylesheet" href="{prefix}assets/site-navigation.css">'
-              f'<script defer src="{prefix}assets/site-navigation.js"></script>')
-    return document.replace('</head>', assets + '</head>', 1)
+    document = re.sub(r'<link rel="stylesheet" href="[^"]*assets/site-navigation\.css(?:\?[^"]*)?">', '', document)
+    document = re.sub(r'<script defer src="[^"]*assets/site-navigation\.js(?:\?[^"]*)?"></script>', '', document)
+    document = re.sub(r'<!--ATLAS-COMPARE-->.*?<!--ATLAS-COMPARE-END-->', '', document, flags=re.S)
+    nav_assets = (f'<link rel="stylesheet" href="{prefix}assets/site-navigation.css?v=20261204">'
+                  f'<script defer src="{prefix}assets/site-navigation.js?v=20261204"></script>')
+    cmp_assets = (f'<!--ATLAS-COMPARE--><link rel="stylesheet" href="{prefix}assets/compare.css?v=20261204">'
+                  f'<script defer src="{prefix}assets/compare.js?v=20261204"></script><!--ATLAS-COMPARE-END-->')
+    return document.replace('</head>', nav_assets + cmp_assets + '</head>', 1)
 
 
 def main():
     n = 0
-    files = sorted(set(glob.glob('*.html') + glob.glob('*/index.html') + glob.glob('*/*/index.html')))
+    raw_files = glob.glob('*.html') + glob.glob('*/index.html') + glob.glob('*/*/index.html')
+    files = sorted({p.replace('\\', '/') for p in raw_files})
     for f in files:
         if os.path.basename(f).startswith(('yandex_', 'google')):
             continue
@@ -153,20 +214,24 @@ def main():
         pre = '../' * f.count('/')
         s = nav_fix(s, pre, f)
         s = re.sub(r'<!--ATLAS-STYLE-->.*?<!--ATLAS-STYLE-END-->', '', s, flags=re.S)
-        # старые шрифты больше не грузим
-        s = re.sub(r'<link[^>]*fonts\.googleapis\.com/css2\?family=Unbounded[^>]*>\s*', '', s)
+        # старые шрифты и preconnect к Google Fonts больше не грузим
+        s = re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>\s*', '', s)
+        s = re.sub(r'<link[^>]*fonts\.gstatic\.com[^>]*>\s*', '', s)
+        # обновляем cache-buster у atlas.js и street-search.js
+        s = re.sub(r'assets/atlas\.js\?v=[A-Za-z0-9_-]+', 'assets/atlas.js?v=20261204-ux', s)
+        s = re.sub(r'assets/street-search\.js\?v=[A-Za-z0-9_-]+', 'assets/street-search.js?v=20261204-ux', s)
         s = s.replace('</head>', block(pre).replace('<!--ATLAS-STYLE-END-->', f'<link rel="icon" type="image/svg+xml" href="{pre}assets/logo.svg?v=2"><!--ATLAS-STYLE-END-->') + '</head>', 1)
         s = re.sub(r'<!--WHERE-->.*?<!--WHERE-END-->', '', s, flags=re.S)
         # ссылка на Telegram-канал справа от «За город» (с 14.11.2026)
         s = re.sub(r'<!--TG-->.*?<!--TG-END-->', '', s, flags=re.S)
         s = re.sub(r'(<a class="go-out"[^>]*>.*?</a>)', lambda m: m.group(1) + TG, s, count=1, flags=re.S)
-        # на главной переключатель стоит в шаблоне assets/atlas.js (класс .where)
         if f == 'zagorod/index.html':
             s = s.replace('<body>', '<body class="zg-hub">', 1) if '<body>' in s else s
             s = re.sub(r'(<header class="hero[^"]*">.*?</header>)', lambda m: m.group(1) + where('../', 'out'), s, count=1, flags=re.S)
-        s = section_menu(s, pre)
+        s = shared_widgets(s, pre)
         if s != s0:
-            open(f, 'w', encoding='utf-8').write(s)
+            with open(f, 'w', encoding='utf-8', newline='\n') as out_f:
+                out_f.write(s)
             n += 1
     print('atlas_style: страниц', n)
 

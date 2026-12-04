@@ -254,11 +254,17 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const results = document.createElement('div'); results.id = 'district-search-results';
     results.className = 'district-search-results'; results.setAttribute('aria-label', 'Результаты поиска'); results.hidden = true;
     input.after(help, results);
-    const districtLinks = [...document.querySelectorAll('#dl .hl a')];
-    const supported = new Set(districtLinks.map(a => new URL(a.href).pathname.split('/').filter(Boolean).pop()));
+    const initialCards = [...document.querySelectorAll('#dl [data-district], #dl .hl a')];
+    const supported = new Set(initialCards.map(el => el.dataset.district || new URL(el.href).pathname.split('/').filter(Boolean).pop()));
     const onFilter = slugs => {
+      if (typeof window.__atlasSetFilter === 'function') {
+        window.__atlasSetFilter(slugs);
+        const cards = document.querySelectorAll('#dl [data-district]');
+        document.getElementById('list-count').textContent = input.value.trim() ? cards.length ? `Найдено районов: ${cards.length}` : 'Районы не найдены — проверьте название' : '';
+        return;
+      }
       let count = 0;
-      for (const a of districtLinks) {
+      for (const a of document.querySelectorAll('#dl .hl a')) {
         const slug = new URL(a.href).pathname.split('/').filter(Boolean).pop();
         a.hidden = slugs !== null && !slugs.has(slug);
         if (!a.hidden) count++;

@@ -84,28 +84,45 @@ function sw(c,w,cw){return `<svg class="sw" width="26" height="14" viewBox="0 0 
 function roadLegend(detail){return detail?`<span>${sw(1,6,2.4)}Магистрали, МКАД, хорды</span><span>${sw(2,4.5,2)}Крупные улицы</span><span>${sw(3,3,1.6)}Районные улицы</span><span>${sw(4,1.8,1.2)}Местные улицы</span>`:`<span><svg width="22" height="14" viewBox="0 0 22 14"><path d="M1 7H21" style="stroke:var(--road);stroke-width:3"/></svg>Магистрали, МКАД</span><span><svg width="22" height="14" viewBox="0 0 22 14"><path d="M1 7H21" style="stroke:var(--roadmin);stroke-width:1.6"/></svg>Крупные улицы</span>`}
 function home(){
   document.title="Атлас Москвы: все 125 районов на карте — где лучше жить";
-  const OKR=[["ЦАО","Центральный"],["САО","Северный"],["СВАО","Северо-Восточный"],["ВАО","Восточный"],["ЮВАО","Юго-Восточный"],["ЮАО","Южный"],["ЮЗАО","Юго-Западный"],["ЗАО","Западный"],["СЗАО","Северо-Западный"],["ЗелАО","Зеленоград"]];
+  const OKR=[["ЦАО","Центральный","tsao"],["САО","Северный","sao"],["СВАО","Северо-Восточный","svao"],["ВАО","Восточный","vao"],["ЮВАО","Юго-Восточный","yuvao"],["ЮАО","Южный","yuao"],["ЮЗАО","Юго-Западный","yuzao"],["ЗАО","Западный","zao"],["СЗАО","Северо-Западный","szao"],["ЗелАО","Зеленоград","zelao"]];
   const Q=[[1,25,"места 1–25 · лучше"],[26,50,"26–50"],[51,75,"51–75"],[76,100,"76–100"],[101,125,"101–125 · хуже"]];
   const lf=f=>LIFE[f.properties.slug]||null;
   const col=f=>{const v=lf(f);return v?`var(--s${5-Math.min(4,Math.floor((v[1]-1)/25))})`:"var(--nodata)"};
-  const tip=f=>{const v=lf(f);return f.properties.n+(v?` — ${fmt(v[0])} из 10, ${v[1]}-е место из 125`:"")};
-  const top=Object.entries(LIFE).sort((x,y)=>x[1][1]-y[1][1]).slice(0,6).map(([sl,v])=>{const f=F.find(g=>g.properties.slug===sl);return f?`<li><a href="${dUrl(sl)}"><span class="tn">${v[1]}</span><span class="tnm">${f.properties.n}</span><span class="to">${f.properties.o}</span><b style="background:${col(f)}">${fmt(v[0])}</b></a></li>`:""}).join("");
+  const priceTxt=p=>p.hp?`~${Math.round(p.hp/1000)} тыс. ₽/м²`:"цена не указана";
+  const trTxt=p=>p.tr&&p.tr.tmed?`${p.tr.tmed} мин до центра`:"";
+  const walkTxt=p=>p.tr&&p.tr.walk!=null?(p.tr.walk>25?`до станции пешком далеко (${p.tr.walk} мин)`:`${p.tr.walk} мин пешком до станции`):"";
+  const tip=f=>{const p=f.properties,v=lf(f);return p.n+(v?` — ${fmt(v[0])} из 10 (${v[1]}-е место)`:``)+(p.hp?`, ${priceTxt(p)}`:``)};
+  const top=Object.entries(LIFE).sort((x,y)=>x[1][1]-y[1][1]).slice(0,6).map(([sl,v])=>{const f=F.find(g=>g.properties.slug===sl);if(!f)return "";const p=f.properties;const sub=[p.o,p.hp?`~${Math.round(p.hp/1000)}к/м²`:null,p.tr?.tmed?`${p.tr.tmed} мин`:null].filter(Boolean).join(" · ");return `<li><a href="${dUrl(sl)}"><span class="tn">${v[1]}</span><span class="tnm">${p.n}<small class="tsub">${sub}</small></span><b style="background:${col(f)}">${fmt(v[0])}</b></a></li>`}).join("");
   app.innerHTML=`
   <header><h1>Атлас Москвы</h1>
   <p class="lede">Все 125 районов на одной карте. Чем зеленее район, тем лучше в нём жить. Выбирайте, где хотите жить и гулять: нажмите на район, чтобы увидеть цены, парки, школы и поликлиники рядом.</p></header>
   <nav class="L where" aria-label="Где остаёмся"><p class="q">Где остаёмся?</p><div class="wsg"><a aria-current="page" href="./"><b>В Москве</b><span>125 районов: цены, экология, школы</span></a><a href="zagorod/"><b>За городом</b><span>63 места на день и выходные</span></a></div></nav>
-  <div class="L hsearch"><label for="q">Найти район</label><input class="search" id="q" type="search" placeholder="Например, Марьино" autocomplete="off"><a class="home-house-map" href="${ATLAS_ROOT}atlas-map.html">Москва крупным планом →</a> <a class="home-house-map" href="${ATLAS_ROOT}house-map.html">Год постройки дома по адресу →</a> <a class="home-house-map" href="${ATLAS_ROOT}nearby-home.html">Что вокруг моего дома? →</a> <a class="home-house-map" href="${ATLAS_ROOT}new-moscow.html">Карта Новой Москвы →</a></div>
-  <section class="L top6" aria-labelledby="top6-h"><h2 id="top6-h">Лучшие для жизни</h2><ol>${top}</ol><a class="allr" href="reyting/">Весь рейтинг районов</a></section><a class="L zg-promo" href="zagorod/"><svg viewBox="0 0 120 70" aria-hidden="true" fill="none"><circle cx="88" cy="20" r="11" fill="#e6bc71"/><path d="M2 62c20-18 38-18 56-6 16-12 38-14 60 6M30 62l10-28 10 28M40 34v-8m-3 3h6" stroke="#e7dcb9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>За город на выходные</b><small>Сергиев Посад, Коломна, усадьбы: как доехать и что посмотреть за день</small></span><i aria-hidden="true">→</i></a>
+  <div class="L hsearch"><label for="q">Найти район</label><input class="search" id="q" type="search" placeholder="Например, Марьино" autocomplete="off"><nav class="home-tools" aria-label="Карты по адресу и сервисы"><a class="home-house-map" href="${ATLAS_ROOT}atlas-map.html"><b>Москва крупным планом</b><span>улицы, парки и дома</span></a><a class="home-house-map" href="${ATLAS_ROOT}house-map.html"><b>Возраст дома</b><span>год постройки по адресу</span></a><a class="home-house-map" href="${ATLAS_ROOT}nearby-home.html"><b>Что вокруг дома</b><span>школы, сады и пешком 15 мин</span></a><a class="home-house-map" href="${ATLAS_ROOT}new-moscow.html"><b>Новая Москва</b><span>поселения ТиНАО на карте</span></a></nav></div>
+  <section class="L top6" aria-labelledby="top6-h"><h2 id="top6-h">Лучшие для жизни</h2><ol>${top}</ol><a class="allr" href="reyting/">Настроить рейтинг под себя</a></section><a class="L zg-promo" href="zagorod/"><svg viewBox="0 0 120 70" aria-hidden="true" fill="none"><circle cx="88" cy="20" r="11" fill="#e6bc71"/><path d="M2 62c20-18 38-18 56-6 16-12 38-14 60 6M30 62l10-28 10 28M40 34v-8m-3 3h6" stroke="#e7dcb9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>За город на выходные</b><small>Сергиев Посад, Коломна, усадьбы: как доехать и что посмотреть за день</small></span><i aria-hidden="true">→</i></a>
   <section class="map" aria-label="Карта районов Москвы">
+    <a class="zel-inset" href="#okr-zelao" title="Перейти к 5 районам Зеленограда в указателе"><b>ЗелАО</b><span>Зеленоград · 5 районов ↓</span></a>
     <svg id="hm" viewBox="0 0 600 620" role="img" aria-label="Карта районов Москвы: чем зеленее, тем лучше для жизни"></svg>
+    <div class="hm-hover" id="hm-hover" aria-live="polite"><span class="hm-hint">Наведите курсор на район, чтобы увидеть балл, цену метра и время до центра — нажмите, чтобы открыть страницу района.</span></div>
     <div class="legend" id="lg"></div>
   </section>
-  <p class="L small" style="margin:0">Балл «для жизни»: на метро 20 %, на автомобиле 5 %, экология 20 %, школы, сады и поликлиники 15 %, зелень и парки рядом 15 %, тишина 10 %, высотность 5 %, кафе и магазины 5 %, спорт 5 %. Цена жилья в балл не входит. Зеленоград на карту не поместился — его районы в списке ниже.</p>
-  <section><h2 id="district-list-heading">Районы по округам</h2><p class="small" id="list-count" aria-live="polite" style="margin:0 0 8px"></p><div id="dl"></div></section>`;
-  const svg=d3.select("#hm"); const proj=d3.geoMercator().fitExtent([[10,10],[590,610]],inner); const path=d3.geoPath(proj);
+  <p class="L small" style="margin:0">Балл «для жизни»: на метро 20 %, на автомобиле 5 %, экология 20 %, школы, сады и поликлиники 15 %, зелень и парки рядом 15 %, тишина 10 %, высотность 5 %, кафе и магазины 5 %, спорт 5 %. Цена жилья в балл не входит. Зеленоград вынесен в указатель округов ниже.</p>
+  <section class="dl-sec"><div class="dl-head"><h2 id="district-list-heading">Все 125 районов Москвы</h2><div class="dl-sort" role="group" aria-label="Сортировка районов"><button type="button" data-sort="okr" aria-pressed="true">По округам</button><button type="button" data-sort="score" aria-pressed="false">По баллу</button><button type="button" data-sort="price" aria-pressed="false">Дешевле м²</button><button type="button" data-sort="center" aria-pressed="false">Ближе к центру</button></div></div><p class="small" id="list-count" aria-live="polite" style="margin:0 0 8px"></p><div id="dl"></div></section>`;
+  const hoverBox=document.getElementById("hm-hover");
+  const defaultHover=hoverBox.innerHTML;
+  function showHover(f){
+    if(!f){hoverBox.innerHTML=defaultHover;return}
+    const p=f.properties,v=lf(f),eco=p.i!=null?fmt(10-p.i)+"/10":null;
+    const facts=[priceTxt(p),trTxt(p),walkTxt(p),eco?`чистота ${eco}`:null].filter(Boolean).join(" · ");
+    hoverBox.innerHTML=`<div class="hm-hv-row">${v?`<b class="hm-hv-sc" style="background:${col(f)}">${fmt(v[0])}</b>`:""}<strong>${p.n}</strong><span class="hm-hv-okr">${p.o}${v?` · ${v[1]}-е место из 125`:""}</span></div><div class="hm-hv-facts">${facts}</div>`;
+  }
+  const svg=d3.select("#hm"); const proj=d3.geoMercator().fitExtent([[10,18],[590,612]],inner); const path=d3.geoPath(proj);
   svg.append("clipPath").attr("id","hc").append("rect").attr("width",600).attr("height",620);
   const sel=svg.append("g").attr("clip-path","url(#hc)").selectAll("path").data(inner.features).join("path").attr("class","d").attr("d",path)
     .attr("tabindex",0).attr("role","link").attr("aria-label",tip).style("fill",col)
+    .on("pointerenter",(e,d)=>showHover(d))
+    .on("focus",(e,d)=>showHover(d))
+    .on("pointerleave",()=>showHover(null))
+    .on("blur",()=>showHover(null))
     .on("click",(e,d)=>goD(d.properties.slug))
     .on("keydown",(e,d)=>{if(e.key==="Enter"){goD(d.properties.slug)}});
   sel.append("title").text(tip);
@@ -113,18 +130,44 @@ function home(){
   OKR.forEach(([o])=>{const fs=inner.features.filter(f=>f.properties.o===o);if(!fs.length)return;const c=proj(d3.geoCentroid({type:"FeatureCollection",features:fs}));
     ov.append("text").attr("class","lbl okr").attr("x",c[0]).attr("y",c[1]).attr("text-anchor","middle").text(o)});
   document.getElementById("lg").innerHTML=`<span><b>Для жизни:</b></span>`+Q.map((q,k)=>`<span><i class="sq" style="background:var(--s${5-k})"></i>${q[2]}</span>`).join("");
-  const dl=document.getElementById("dl"), cnt=document.getElementById("list-count"), q=document.getElementById("q");
+  const dl=document.getElementById("dl"), cnt=document.getElementById("list-count");
+  let sortMode="okr", activeSlugs=null;
+  window.__atlasSetFilter=slugs=>{activeSlugs=slugs;list()};
   const norm=t=>t.toLowerCase().replace(/ё/g,"е").trim();
+  function cardHtml(f,showOkr){
+    const p=f.properties,v=lf(f);
+    const meta=[showOkr?p.o:null,p.hp?`~${Math.round(p.hp/1000)} тыс./м²`:null,p.tr?.tmed?`${p.tr.tmed} мин`:null,v?`#${v[1]}`:null].filter(Boolean).join(" · ");
+    return `<div class="dcard" data-district="${p.slug}"><a class="dcard-main" href="${dUrl(p.slug)}"><span class="dcard-top"><span class="dcard-nm">${p.n}</span>${v?`<b style="background:${col(f)}" title="${v[1]}-е место из 125">${fmt(v[0])}</b>`:""}</span><small class="dcard-meta">${meta}</small></a><button type="button" class="cmp-toggle" data-compare="${p.slug}" aria-label="Сравнить район ${p.n}" title="Добавить к сравнению">⇄</button></div>`;
+  }
   function list(){
-    const t=norm(q.value); const hit=f=>!t||norm(f.properties.n).includes(t);
+    const qEl=document.getElementById("q");
+    const t=norm(qEl?qEl.value:"");
+    const hit=f=>activeSlugs!==null?activeSlugs.has(f.properties.slug):(!t||norm(f.properties.n).includes(t));
     const found=F.filter(f=>OKR.some(o=>o[0]===f.properties.o)&&hit(f));
-    cnt.textContent=t?(found.length?`Найдено: ${found.length}`:"Такого района нет — проверьте название"):"";
-    dl.innerHTML=OKR.map(([o,name])=>{const fs=found.filter(f=>f.properties.o===o).sort((x,y)=>x.properties.n.localeCompare(y.properties.n,"ru"));
-      return fs.length?`<h3 class="okh">${name}${o==="ЗелАО"?"":" округ"} <span>${o}</span></h3><div class="hl">${fs.map(f=>{const v=lf(f);return `<a href="${dUrl(f.properties.slug)}"><span>${f.properties.n}</span>${v?`<b style="background:${col(f)}" title="${v[1]}-е место из 125">${fmt(v[0])}</b>`:""}</a>`}).join("")}</div>`:""}).join("");
+    if(activeSlugs===null)cnt.textContent=t?(found.length?`Найдено: ${found.length}`:"Такого района нет — проверьте название"):"";
+    if(sortMode==="okr"){
+      dl.innerHTML=OKR.map(([o,name,id])=>{const fs=found.filter(f=>f.properties.o===o).sort((x,y)=>x.properties.n.localeCompare(y.properties.n,"ru"));
+        return fs.length?`<h3 class="okh" id="okr-${id}">${name}${o==="ЗелАО"?"":" округ"} <span>${o} · ${fs.length}</span></h3><div class="hl">${fs.map(f=>cardHtml(f,false)).join("")}</div>`:""}).join("");
+    }else{
+      const sorted=found.slice().sort((a,b)=>{
+        if(sortMode==="score")return ((lf(b)?.[0])??-1)-((lf(a)?.[0])??-1)||(a.properties.n.localeCompare(b.properties.n,"ru"));
+        if(sortMode==="price")return (a.properties.hp||9e9)-(b.properties.hp||9e9);
+        if(sortMode==="center")return (a.properties.tr?.tmed||999)-(b.properties.tr?.tmed||999);
+        return 0;
+      });
+      dl.innerHTML=sorted.length?`<div class="hl">${sorted.map(f=>cardHtml(f,true)).join("")}</div>`:"";
+    }
     sel.style("opacity",f=>hit(f)?1:.18);
+    window.AtlasCompare?.syncButtons(dl);
     return found}
-  q.addEventListener("input",list);
-  q.addEventListener("keydown",e=>{if(e.key==="Enter"){const r=list();if(r.length===1)goD(r[0].properties.slug)}});
+  document.querySelectorAll(".dl-sort button").forEach(b=>b.addEventListener("click",()=>{
+    sortMode=b.dataset.sort;
+    document.querySelectorAll(".dl-sort button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    list();
+  }));
+  const q0=document.getElementById("q");
+  q0.addEventListener("input",list);
+  q0.addEventListener("keydown",e=>{if(e.key==="Enter"){const r=list();if(r.length===1)goD(r[0].properties.slug)}});
   list();
 }
 function district(f){
@@ -411,14 +454,17 @@ async function drawDMap(f){
         .district-park-outlines path.is-active{fill:#63b28c;fill-opacity:.24;stroke:#bff7da;stroke-width:3;opacity:1}
         .district-park-targets a{cursor:pointer}
         .dmg path.h{cursor:pointer}
-        .district-house-search{padding:12px;color:var(--fg)}
-        .district-house-search label{display:block;font-weight:600;margin-bottom:6px}
+        .district-house-search{padding:12px 12px 8px;color:var(--fg);border-bottom:1px solid #223160}
+        .district-house-search label{display:block;font:500 13px/1 var(--label,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
         .district-house-search div{display:flex;gap:6px}
-        .district-house-search input,.district-house-search button{font:inherit;font-size:16px;min-height:44px;border:1px solid #5266a0;border-radius:4px;padding:6px 10px}
-        .district-house-search input{min-width:0;flex:1;color:var(--fg);background:var(--surface)}
-        .district-house-search button{color:#101930;background:#ffd86b;cursor:pointer}
-        .district-house-search output:not(:empty){display:block;margin-top:6px}
+        .district-house-search input{font:inherit;font-size:15.5px;min-height:40px;border:1px solid #3a4a80;border-radius:3px;padding:6px 12px;min-width:0;flex:1;color:var(--fg);background:#0a122e}
+        .district-house-search button{min-height:40px;padding:0 16px;border:1px solid #ffd86b;border-radius:3px;color:#0B1330;background:#ffd86b;font:600 14px/1 var(--label,sans-serif);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+        .district-house-search output:not(:empty){display:block;margin-top:6px;font-size:13.5px;color:var(--muted)}
         .district-choices{flex-wrap:wrap}
+        .dmode-strip{display:flex;flex-wrap:wrap;gap:5px 12px;padding:0 12px 9px;font-size:12.5px;color:var(--muted);border-bottom:1px solid #223160}
+        .dmode-strip[hidden]{display:none}
+        .dmode-strip span{display:inline-flex;align-items:center;gap:5px}
+        .dmode-strip i{width:11px;height:11px;border-radius:2px;display:inline-block;flex:none}
         .house-info a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);text-decoration:underline}
         .dmg path.h.is-selected{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
         .house-info{position:absolute;z-index:3;right:10px;width:min(270px,calc(100% - 65px));
@@ -445,9 +491,10 @@ async function drawDMap(f){
     const UNK="#56618a", OTH="#333d66", pick=(T,v)=>v?T.find(t=>v<=t[0])[2]:UNK;
     const sv=document.getElementById("dm");
     if(!document.getElementById("dmode")){const d=document.createElement("div");d.className="dmode";d.id="dmode";d.setAttribute("role","group");d.setAttribute("aria-label","Что показать на карте");sv.parentNode.insertBefore(d,sv)}
+    if(!document.getElementById("dmode-strip")){const d=document.createElement("div");d.className="dmode-strip";d.id="dmode-strip";d.hidden=true;sv.parentNode.insertBefore(d,sv)}
     if(!document.getElementById("dml")){const d=document.createElement("div");d.className="legend";d.id="dml";d.hidden=true;const l=document.getElementById("dlg");l.parentNode.insertBefore(d,l)}
     d3.select("#dmode").html("");
-    const bar=d3.select("#dmode"), leg=d3.select("#dml"); let data=null, drawn=false, mode="floors", selectedMode="floors";
+    const bar=d3.select("#dmode"), strip=d3.select("#dmode-strip"), leg=d3.select("#dml"); let data=null, drawn=false, mode="floors", selectedMode="floors";
     const info=document.createElement("aside");
     info.className="house-info";
     info.hidden=true;
@@ -541,6 +588,7 @@ async function drawDMap(f){
     const controlsObserver=new ResizeObserver(placeZoomButtons);
     controlsObserver.observe(searchForm);
     controlsObserver.observe(bar.node());
+    controlsObserver.observe(strip.node());
     placeZoomButtons();
     const relief=geo.select("g.relief");
     function draw(){
@@ -616,16 +664,18 @@ async function drawDMap(f){
       dmG.style("display",houses&&data?null:"none"); relief.style("display",houses&&data?"none":null);
       leg.attr("hidden",k==="relief"||data?null:"");
       if(k==="relief"){
+        strip.attr("hidden",relInfo?null:"").html(relInfo?`<span><i style="background:${relInfo.tint(relInfo.lo)}"></i>ниже (${relInfo.lo} м)</span><span><i style="background:${relInfo.tint(relInfo.hi)}"></i>выше (${relInfo.hi} м) · горизонтали через 20 м</span>`:"");
         leg.html(relInfo
           ? `<span><b>Высота поверхности</b></span><span><i style="background:${relInfo.tint(relInfo.lo)}"></i>${relInfo.lo} м</span><span><i style="background:${relInfo.tint(relInfo.hi)}"></i>${relInfo.hi} м</span><span class="nt">Горизонтали через 20 м. Copernicus DEM GLO‑30, сетка около 110 м, геоид EGM2008. <a href="${ATLAS_ROOT}climate.html#geo-method">Точность и методика</a>.</span>`
           : "<span>Данные высот временно недоступны.</span>");
         return;
       }
-      if(!houses||!data)return;
+      if(!houses||!data){strip.attr("hidden","");return}
       const res=data.b.filter(b=>b[3]);
       if(k==="noise"){
         dmG.selectAll("path.h").style("fill",b=>b[4]!=null?NZ[b[4]][2]:UNK);
         const n=[0,0,0,0]; res.forEach(b=>{if(b[4]!=null)n[b[4]]++});
+        strip.attr("hidden",null).html(NZ.map(t=>`<span><i style="background:${t[2]}"></i>${t[1]} (${n[t[0]]})</span>`).join("")+`<span><i style="background:#1d5a3a"></i>парки</span>`);
         leg.html("<span><b>Жилые дома: близость к шумным дорогам и станциям</b></span>"+NZ.map(t=>'<span><i style="background:'+t[2]+'"></i>'+t[1]+" · "+n[t[0]]+"</span>").join("")
           +(res.some(b=>b[4]==null)?'<span><i style="background:'+UNK+'"></i>нет данных</span>':"")
           +'<span><i style="background:'+OTH+'"></i>нежилые здания</span><span><i style="background:#1d5a3a"></i>парки и лес</span>'
@@ -638,6 +688,7 @@ async function drawDMap(f){
         ? ' Сверено с <a href="https://dom.mingkh.ru/moskva/">Дом.МинЖКХ</a>: '+verifiedCount+' ('+data.age_checked.split("-").reverse().join(".")+').'
         : "";
       dmG.selectAll("path.h").style("fill",b=>pick(T,b[idx]));
+      strip.attr("hidden",null).html(T.map(t=>`<span><i style="background:${t[2]}"></i>${t[1]}</span>`).join("")+`<span><i style="background:#1d5a3a"></i>парки</span>`+(k==="age"?`<span>· нажмите на дом</span>`:""));
       leg.html("<span><b>"+(k==="floors"?"Жилые дома по этажности":"Жилые дома по году постройки")+"</b></span>"+T.map(t=>'<span><i style="background:'+t[2]+'"></i>'+t[1]+"</span>").join("")
         +'<span><i style="background:'+UNK+'"></i>нет данных</span><span><i style="background:'+OTH+'"></i>нежилые здания</span><span><i style="background:#1d5a3a"></i>парки и лес</span><span><i style="background:#5b4a63"></i>промзоны и железная дорога</span><span><i style="background:#8a6d1f"></i>стройки</span><span><i style="background:#454063"></i>гаражи</span>'
         +'<span class="nt">Жилых домов на карте с окрестностями: '+res.length+", "+(k==="floors"?"этажность известна":"год известен")+" у "+known+". OpenStreetMap, выгрузка "+data.date.split("-").reverse().join(".")+"."+ageSource+(reviewedCount?" Поадресно сверено: "+reviewedCount+".":"")+(k==="age"?" Нажмите на дом, чтобы увидеть год.":"")+"</span>");

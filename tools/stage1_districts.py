@@ -209,11 +209,13 @@ def district_navigation(text, name):
             text = text[:match.start()] + tag[:-1] + f' id="{anchor}">' + text[match.end():]
         links.append(f'<a href="#{anchor}">{label}</a>')
     text = re.sub(r'<!--DISTRICT-NAV-->.*?<!--DISTRICT-NAV-END-->', '', text, flags=re.S)
+    if '<!--LIFE-STAMP-->' in text:
+        return text
     nav = ('<!--DISTRICT-NAV--><style>.district-nav{display:flex;flex-wrap:wrap;gap:0 1em;margin:.5em 0}'
            '.district-nav a{display:inline-flex;align-items:center;min-height:44px}'
            'main section[id]{scroll-margin-top:4.5rem}</style>'
            '<nav class="district-nav" aria-label="На странице района">' + ''.join(links) + '</nav><!--DISTRICT-NAV-END-->')
-    return replace_checked(text, '</header><!--LIFE-SCORE-->', '</header>' + nav + '<!--LIFE-SCORE-->')
+    return replace_checked(text, '<!--LIFE-SCORE-->', nav + '<!--LIFE-SCORE-->')
 
 
 def main():
