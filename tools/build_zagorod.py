@@ -635,7 +635,7 @@ def head(title, desc, url, pre):
 def map_js(points, numbered, places=''):
     pts = ','.join('[%s,%s,%s,%s,%s,%s]' % (q[1], q[2], js(q[0]), js(q[3]), js(q[4] if len(q) > 4 else ''), js(q[5] if len(q) > 5 else '')) for q in points)
     pre = '' if not numbered else '../'
-    return f'<script>window.ZG={{points:[{pts}],numbered:{"true" if numbered else "false"},places:{js(places)}}}</script><script defer src="{pre}zg.js?v={V}"></script>'
+    return f'<script>window.ZG={{points:[{pts}],numbered:{"true" if numbered else "false"},places:{js(places)}}}</script><script defer src="{pre}zg.js?v=20261205-attribution"></script>'
 def js(s): return '"' + str(s).replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 import json as _json
