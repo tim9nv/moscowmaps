@@ -1,6 +1,6 @@
 .interactive-map{position:relative}
 .atlas-zoom{position:absolute;z-index:2;top:12px;left:12px;display:flex;gap:5px}
-.atlas-zoom button{width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--fg);font:500 22px var(--body);cursor:pointer;box-shadow:0 2px 7px rgb(0 0 0 / 8%)}
+.atlas-zoom button{width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--fg);font:500 22px var(--body);cursor:pointer}
 .atlas-zoom button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .atlas-map-labels{pointer-events:none}
 .atlas-label{font-family:var(--body);font-weight:550;fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round;letter-spacing:.01em}

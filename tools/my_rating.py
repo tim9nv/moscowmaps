@@ -71,7 +71,7 @@ data = json.dumps({
 }, ensure_ascii=False, separators=(',', ':')).replace('<', r'<')
 
 BLOCK = f"""<!--MY-RATING-->
-<link rel="stylesheet" href="../assets/my-rating.css?v=20261205">
+<link rel="stylesheet" href="../assets/my-rating.css?v=20261205h">
 <section class="L myr-controls" id="myr" aria-label="Настройка критериев рейтинга">
   <div class="myr-presets" role="group" aria-label="Быстрые сценарии приоритетов">
     <span class="myr-presets-lbl">Сценарий</span>
@@ -108,7 +108,7 @@ BLOCK = f"""<!--MY-RATING-->
   <script>window.ATLAS_DATA_ONLY=true;window.ATLAS_ROOT="../";</script>
   <script defer src="../assets/d3/d3-7.8.5.min.js"></script>
   <script defer src="../assets/atlas.js?v=20261205"></script>
-  <script defer src="../assets/my-rating.js?v=20261205"></script>
+  <script defer src="../assets/my-rating.js?v=20261205h"></script>
 </section>
 <!--MY-RATING-END-->"""
 

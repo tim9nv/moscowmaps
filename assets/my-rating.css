@@ -147,8 +147,9 @@
   background: var(--surface, #0f1a3c);
 }
 .myr-map-sec .hm-zoom {
-  top: 10px;
-  right: 10px;
+  top: 12px;
+  right: 12px;
+  flex-direction: row;
 }
 #myr-map {
   display: block;
@@ -176,6 +177,9 @@
 #myr-map .rd {
   fill: none;
   pointer-events: none;
+  stroke: #DCE6FF !important;
+  stroke-opacity: 0.34 !important;
+  vector-effect: non-scaling-stroke;
 }
 
 /* Живая врезка Зеленограда в левом верхнем углу карты */

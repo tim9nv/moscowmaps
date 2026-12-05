@@ -73,10 +73,12 @@ function mainPart(f){const g=f.geometry;if(g.type!=="MultiPolygon")return f;
   const keep=ps.filter(x=>d3.geoDistance(x.c,big.c)*6371<8).map(x=>x.p);
   return {type:"Feature",properties:f.properties,geometry:{type:"MultiPolygon",coordinates:keep}}}
 function lineGeo(c){return {type:"LineString",coordinates:c}}
-function drawBase(g,path,detail){
+function drawBase(g,path,detail,roadClip){
   drawWater(g,path.projection(),detail?WATER_F:WATER_C,{lw:detail?[1.2,2.2,3]:[0.5,1,1.4]});
   const rs=LAY.roads.filter(r=>detail||r[0]<=2).sort((a,b)=>b[0]-a[0]);
-  g.append("g").selectAll("path").data(rs).join("path").attr("class","rd").attr("d",r=>path(lineGeo(r[2])))
+  const rg=g.append("g");
+  if(roadClip)rg.attr("clip-path",roadClip);
+  rg.selectAll("path").data(rs).join("path").attr("class","rd").attr("d",r=>path(lineGeo(r[2])))
     .style("stroke",r=>r[0]===1?"var(--road)":"var(--roadmin)")
     .attr("stroke-width",r=>detail?(r[0]===1?3:r[0]===2?1.8:0.9):(r[0]===1?1.3:0.5)).attr("opacity",r=>detail?(r[0]===3?.55:.8):(r[0]===1?.75:.45));
 }

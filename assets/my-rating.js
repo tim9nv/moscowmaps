@@ -439,6 +439,7 @@
     const proj = d3.geoMercator().fitExtent([[10, 18], [590, 612]], base.inner);
     const path = d3.geoPath(proj);
     svg.append("clipPath").attr("id", "myr-clip").append("rect").attr("width", 600).attr("height", 620);
+    svg.append("clipPath").attr("id", "myr-city-clip").selectAll("path").data(base.inner.features).join("path").attr("d", path);
     const clipG = svg.append("g").attr("clip-path", "url(#myr-clip)");
     const world = clipG.append("g").attr("class", "myr-world");
 
@@ -485,7 +486,7 @@
       });
 
     const ov = world.append("g").style("pointer-events", "none");
-    base.drawBase(ov, path, false);
+    base.drawBase(ov, path, false, "url(#myr-city-clip)");
 
     const OKR_INNER = ["ЦАО", "САО", "СВАО", "ВАО", "ЮВАО", "ЮАО", "ЮЗАО", "ЗАО", "СЗАО"];
     const okrLabels = [];

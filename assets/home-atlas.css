@@ -26,7 +26,7 @@
 
 .home-head h1 {
   margin: 0 0 10px;
-  font-size: clamp(36px, 4vw, 54px) !important;
+  font-size: clamp(36px, 3.8vw, 52px) !important;
   line-height: 1 !important;
   text-align: left;
 }
@@ -259,15 +259,17 @@
 
 .home-layers button {
   flex: 1 1 calc(33.33% - 6px);
-  min-height: 40px;
+  min-height: 38px;
   padding: 6px 8px;
   border: 1px solid #334474;
   border-radius: 3px;
   background: #101b39;
   color: var(--fg);
-  font: 500 13.5px/1.15 var(--body);
+  font: 500 13px/1.15 var(--label);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: border-color .15s ease, background .15s ease;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
 }
 
 .home-layers button:hover {

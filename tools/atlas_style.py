@@ -55,7 +55,22 @@ table,td,th,.v,.top6 b,.zg-facts,.meta,.stat .v{font-variant-numeric:tabular-num
 /* без таблеток и прыгающих карточек */
 .allr,.top6 .allr,.chips a,.chip,.chips button,.filters button,.park-links a,.zg-facts li,.hsearch .search,.search,input[type=search]{border-radius:3px!important}
 .top6 b{border-radius:2px!important}
-.hero,.card,.zg-card,.zg-promo,.top6 a,#park-list a,.stat,.tile,.nb,.scores>*,section.map,.leaflet-container,#zgmap,.pc>div,.faq details{border-radius:2px!important}
+.hero,.card,.zg-card,.zg-promo,.top6 a,#park-list a,.stat,.tile,.nb,.scores>*,section.map,.leaflet-container,#zgmap,.pc>div,.faq details,.filt,.geo-controls,.L,.eco-object,.eco-object-tools{border-radius:2px!important}
+.filt,.geo-controls,.eco-object{border-color:#27376B!important}
+/* единые переключатели режимов, кнопки и фильтры на всех вкладках */
+.seg{display:flex!important;flex-wrap:wrap;gap:6px!important;border:0!important;padding:0!important;background:transparent!important;border-radius:0!important;overflow:visible!important}
+.seg button,.geo-areas button,.togg{font:500 13px/1 var(--label)!important;letter-spacing:.05em!important;text-transform:uppercase!important;padding:8px 11px!important;min-height:36px;border:1px solid var(--line,#27376B)!important;border-radius:3px!important;background:var(--surface,#0F1A3C)!important;color:var(--fg,#F2F5FF)!important;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.seg button:hover,.geo-areas button:hover,.togg:hover{border-color:var(--gold)!important;color:var(--gold)!important}
+.seg button[aria-pressed="true"],.geo-areas button[aria-pressed="true"],.togg[aria-pressed="true"]{background:var(--gold)!important;border-color:var(--gold)!important;color:#0B1330!important;font-weight:600!important}
+.geo-modes{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:0!important}
+.chip:hover{border-color:var(--gold)!important}
+.chip[aria-pressed="true"]{background:var(--gold)!important;border-color:var(--gold)!important;color:#0B1330!important;font-weight:600!important}
+.golink{border-radius:3px!important;background:var(--gold)!important;color:#0B1330!important;font:600 13.5px/1.2 var(--label)!important;letter-spacing:.06em;text-transform:uppercase}
+.wrap select{border:1px solid #3a4a80!important;border-radius:3px!important;background:#070D22!important;color:var(--fg,#F2F5FF)!important}
+.wtr{opacity:.72}
+.ovl .ov-okr{stroke:#070D22;stroke-width:1.25;stroke-opacity:.62}
+body:not(.tab-auto) .ovl .ov-r1{stroke:#DCE6FF;stroke-opacity:.36;vector-effect:non-scaling-stroke}
+body:not(.tab-auto) .ovl .ov-r2{stroke:#DCE6FF;stroke-opacity:.16;vector-effect:non-scaling-stroke}
 .zg-card:hover,.top6 a:hover,.nb:hover,#park-list a:hover{transform:none!important}
 @media (hover:hover){.zg-card:hover h3,.nb:hover b,.top6 a:hover .nm,.top6 a:hover .tnm{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px;text-decoration-thickness:2px}}
 /* сетка картографических инструментов под поиском на главной */
@@ -218,15 +233,18 @@ def main():
         s = re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>\s*', '', s)
         s = re.sub(r'<link[^>]*fonts\.gstatic\.com[^>]*>\s*', '', s)
         # обновляем cache-buster у общих скриптов и стилей карт
-        s = re.sub(r'assets/atlas\.js\?v=[A-Za-z0-9_-]+', 'assets/atlas.js?v=20261205c', s)
+        s = re.sub(r'assets/atlas\.js\?v=[A-Za-z0-9_-]+', 'assets/atlas.js?v=20261205h', s)
         s = re.sub(r'assets/street-search\.js\?v=[A-Za-z0-9_-]+', 'assets/street-search.js?v=20261205c', s)
+        s = re.sub(r'assets/map-controls\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/map-controls.css?v=20261205h', s)
         s = re.sub(r'assets/map-controls\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/map-controls.js?v=20261205g', s)
+        s = re.sub(r'assets/my-rating\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/my-rating.css?v=20261205h', s)
+        s = re.sub(r'assets/my-rating\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/my-rating.js?v=20261205h', s)
         s = re.sub(r'assets/house-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.js?v=20261205f', s)
         s = re.sub(r'assets/house-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.css?v=20261205f', s)
         s = re.sub(r'assets/atlas-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.js?v=20261205f', s)
         s = re.sub(r'assets/atlas-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.css?v=20261205c', s)
         s = re.sub(r'assets/home-atlas\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.js?v=20261205f', s)
-        s = re.sub(r'assets/home-atlas\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.css?v=20261205f', s)
+        s = re.sub(r'assets/home-atlas\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.css?v=20261205h', s)
         s = re.sub(r'assets/nearby-home\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/nearby-home.js?v=20261205c', s)
         s = re.sub(r'assets/leaflet/leaflet\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/leaflet/leaflet.js?v=20261205b', s)
         s = s.replace('</head>', block(pre).replace('<!--ATLAS-STYLE-END-->', f'<link rel="icon" type="image/svg+xml" href="{pre}assets/logo.svg?v=2"><!--ATLAS-STYLE-END-->') + '</head>', 1)
