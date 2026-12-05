@@ -5,4 +5,10 @@
 .al-legend i { display: inline-block; width: .95rem; height: .6rem; border-radius: 2px; border: 1px solid rgb(255 255 255 / .3); background: var(--swatch); }
 .al-layer p, .al-card p { margin: .4rem 0; }
 .al-note { color: var(--muted,#b4c1e4); font-size: .9rem; line-height: 1.45; }
-.al-card strong { display: block; }
+.al-card { padding: 11px 13px; border: 1px solid #2b3c70; border-radius: 3px; background: rgba(15,26,60,.82); }
+.al-card strong { display: block; font-size: 16px; color: var(--fg,#f2f5ff); }
+.al-card .al-sub { font-size: 13px; color: var(--muted,#b4c1e4); }
+.al-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 8px; }
+.al-card-actions a { color: var(--gold,#ffd86b); font-weight: 500; text-decoration: none; }
+.al-card-actions a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.al-card-actions .cmp-toggle { min-height: 32px; padding: 0 10px; font-size: 13px; }

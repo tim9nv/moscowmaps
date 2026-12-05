@@ -1,0 +1,735 @@
+/* Главная страница: единая векторная карта, 5 слоёв и поиск районов, улиц и домов */
+.wrap.home-v2 {
+  max-width: 1240px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 28px;
+}
+
+.home-stage {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(300px, 368px) minmax(0, 1fr);
+  gap: 18px 34px;
+  align-items: start;
+}
+
+.home-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.home-head h1 {
+  margin: 0 0 10px;
+  font-size: clamp(36px, 4vw, 54px) !important;
+  line-height: 1 !important;
+  text-align: left;
+}
+
+.home-lede {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 16.5px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
+.home-search {
+  position: relative;
+}
+
+.home-search label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--label);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.house-field {
+  display: flex;
+  gap: 7px;
+}
+
+.house-field input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 11px;
+  background: var(--surface, #0f1a3c);
+  color: var(--fg, #f2f5ff);
+  border: 1px solid #334476;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 15px;
+}
+
+.house-field input::placeholder {
+  color: var(--muted, #b4c1e4);
+  opacity: .85;
+}
+
+.house-field button {
+  padding: 8px 15px;
+  min-height: 44px;
+  border: 1px solid var(--gold, #ffd86b);
+  border-radius: 3px;
+  background: var(--gold, #ffd86b);
+  color: #0b1330;
+  font-family: var(--label);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.house-field button:hover {
+  filter: brightness(1.06);
+}
+
+.home-suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 650;
+  max-height: 360px;
+  overflow: auto;
+  padding: 6px;
+  background: #0a1230;
+  border: 1px solid #3a4a80;
+  border-radius: 3px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .55);
+}
+
+.hs-group {
+  margin: 6px 6px 4px;
+  font-family: var(--label);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.hs-group:first-child {
+  margin-top: 2px;
+}
+
+.hs-list {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hs-btn,
+.hs-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: rgba(15, 26, 60, .65);
+  color: var(--fg);
+  text-align: left;
+  text-decoration: none;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.hs-btn:hover,
+.hs-link:hover {
+  border-color: var(--gold);
+  background: rgba(255, 216, 107, .09);
+}
+
+.hs-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hs-sc {
+  padding: 2px 6px;
+  border-radius: 2px;
+  color: #0b1330;
+  font-weight: 700;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hs-street {
+  padding: 6px 8px;
+  border-radius: 3px;
+  background: rgba(15, 26, 60, .5);
+}
+
+.hs-street > strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.hs-street-dists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.hs-street-dists a {
+  font-size: 12.5px;
+  color: var(--gold);
+  text-decoration: none;
+}
+
+.hs-street-dists a:hover {
+  text-decoration: underline;
+}
+
+.hs-hint {
+  margin: 4px 6px 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+#house-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#house-status:empty {
+  display: none;
+}
+
+#house-matches {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 195px;
+  overflow: auto;
+}
+
+#house-matches li + li {
+  margin-top: 5px;
+}
+
+#house-matches button {
+  text-align: left;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 10px;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+#house-matches small {
+  display: block;
+  color: var(--muted);
+}
+
+.home-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.home-layers button {
+  flex: 1 1 calc(33.33% - 6px);
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 1px solid #334474;
+  border-radius: 3px;
+  background: #101b39;
+  color: var(--fg);
+  font: 500 13.5px/1.15 var(--body);
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.home-layers button:hover {
+  border-color: var(--gold);
+}
+
+.home-layers button[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0b1330;
+  font-weight: 600;
+}
+
+.home-reading {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 14.5px;
+  overflow-wrap: break-word;
+}
+
+.home-reading h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 20px !important;
+  margin: 0 0 8px;
+}
+
+.home-reading p {
+  margin: 6px 0;
+  color: var(--muted);
+}
+
+#house-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 9px 11px;
+  border: 1px solid #27376b;
+  border-radius: 3px;
+  background: rgba(15, 26, 60, .65);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+#house-legend span {
+  white-space: nowrap;
+}
+
+#house-legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  background: var(--swatch);
+  margin-right: 5px;
+  border-radius: 2px;
+}
+
+.home-map-col {
+  width: 100%;
+  min-width: 0;
+  position: sticky;
+  top: 76px;
+}
+
+.home-map-col .house-map-frame {
+  position: relative;
+  border: 1px solid #3a4a80;
+  outline: 1px solid #27376b;
+  outline-offset: 4px;
+  padding: 4px;
+  background: #0f1a3c;
+  border-radius: 2px;
+}
+
+.home-map-col #house-map {
+  height: clamp(500px, 72vh, 760px);
+  isolation: isolate;
+  background: #0c1928;
+  color: #f2f5ff;
+  touch-action: none;
+}
+
+.home-map-col .leaflet-control-zoom a {
+  width: 38px;
+  height: 38px;
+  line-height: 38px;
+  background: #101b39;
+  color: #f2f5ff;
+  border-color: #334476;
+}
+
+.home-map-col .leaflet-control-zoom a:hover {
+  background: #30426c;
+}
+
+.home-map-col .leaflet-control-scale-line {
+  background: #101b39d9;
+  border-color: #9db1ca;
+  color: #eef4ff;
+  text-shadow: none;
+}
+
+.home-map-col .leaflet-control-attribution {
+  background: #101b39e6;
+  color: #c8d7ee;
+}
+
+.home-map-col .leaflet-control-attribution a {
+  color: #e3ebfa;
+}
+
+.atlas-label {
+  white-space: nowrap;
+  color: #f4f1de;
+  font: 600 13px/20px var(--body);
+  text-align: center;
+  text-shadow: 0 1px 3px #061423, 1px 0 2px #061423, -1px 0 2px #061423;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.atlas-label.street {
+  color: #f2e8d5;
+  font-size: 12px;
+}
+
+.house-choice-marker {
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #0b1330;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.house-reset {
+  position: absolute;
+  z-index: 450;
+  top: 14px;
+  right: 14px;
+  min-height: 38px;
+  padding: 5px 12px;
+  border: 1px solid #3a4a80;
+  border-radius: 3px;
+  color: var(--fg);
+  background: rgba(11, 20, 48, .92);
+  font-family: var(--label);
+  font-weight: 500;
+  font-size: 13.5px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.house-reset:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.house-reset:disabled {
+  visibility: hidden;
+}
+
+.house-card {
+  position: absolute;
+  inset: auto auto 28px 14px;
+  z-index: 500;
+  width: min(340px, calc(100% - 28px));
+  margin: 0;
+  padding: 13px 46px 13px 15px;
+  max-height: 46%;
+  overflow: auto;
+  background: rgba(15, 26, 60, .96);
+  border: 1px solid #3a4a80;
+  border-radius: 3px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .55);
+}
+
+.house-close {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.house-card h2 {
+  font-size: 17px !important;
+  line-height: 1.28;
+  margin: 0 0 3px;
+  overflow-wrap: anywhere;
+}
+
+#house-year {
+  margin: 0;
+  color: var(--gold);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+#house-detail {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+#house-detail:empty {
+  display: none;
+}
+
+.house-card a {
+  display: inline-block;
+  margin: 6px 12px 0 0;
+  font-size: 13.5px;
+  color: var(--gold);
+}
+
+.atlas-map-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.atlas-map-footer > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.atlas-map-footer button {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 6px 12px;
+  min-height: 36px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.atlas-map-footer button:hover {
+  border-color: var(--gold);
+}
+
+.atlas-map-footer #atlas-selected {
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  padding: 0;
+  min-height: 36px;
+  text-align: left;
+}
+
+#atlas-notice {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+
+#atlas-notice:empty {
+  display: none;
+}
+
+#atlas-share-url {
+  width: 100%;
+  margin-top: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  padding: 8px;
+  border-radius: 3px;
+}
+
+/* Лучшие для жизни */
+.home-top6 {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+
+.home-top6-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.home-top6-head h2 {
+  margin: 0 !important;
+}
+
+.home-top6-head .allr {
+  margin-top: 0;
+}
+
+.home-top6-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.home-top6-grid a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 12px;
+  border: 1px solid #27376b;
+  border-radius: 3px;
+  background: rgba(15, 26, 60, .65);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.home-top6-grid a:hover {
+  border-color: var(--gold);
+}
+
+.home-top6-grid .tn {
+  font-family: var(--label);
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  width: 18px;
+  flex: none;
+}
+
+.home-top6-grid .tnm {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--display);
+  font-size: 17.5px;
+  line-height: 1.18;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.home-top6-grid a:hover .tnm-title {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 4px;
+}
+
+.home-top6-grid .tsub {
+  font-family: var(--body);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.home-top6-grid b {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 2px;
+  color: #0b1330;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-formula {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.home-foot {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.home-foot a {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+.home-foot a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 999px) {
+  .home-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .home-rail {
+    display: contents;
+  }
+
+  .home-head {
+    order: 1;
+  }
+
+  .home-search {
+    order: 2;
+  }
+
+  #house-status {
+    order: 3;
+  }
+
+  #house-matches {
+    order: 4;
+  }
+
+  .home-layers {
+    order: 5;
+  }
+
+  .home-map-col {
+    order: 6;
+    position: static;
+  }
+
+  .home-map-col #house-map {
+    height: clamp(330px, 56svh, 500px);
+  }
+
+  #house-legend {
+    order: 7;
+  }
+
+  .home-reading {
+    order: 8;
+  }
+
+  .home-top6-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .home-top6-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-layers button {
+    flex: 1 1 calc(50% - 6px);
+  }
+}

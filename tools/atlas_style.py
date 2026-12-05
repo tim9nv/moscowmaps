@@ -136,11 +136,7 @@ section.map svg{overflow:hidden}
 }
 @media (min-width:1000px){
 .wrap>.map{position:relative!important;top:auto!important}
-.atlas-home .wrap>header>h1{grid-column:1;grid-row:1;margin-bottom:12px!important}
-.atlas-home .wrap>header>.lede{grid-column:1;grid-row:2}
-.atlas-home .wrap>.where{grid-column:2;grid-row:1/span 2;align-self:center;margin:0 0 8px;justify-self:stretch}
-.atlas-home .wrap>.map{grid-row:3/span 12!important}
-.atlas-home .where .q{font-size:20px}
+.wrap.home-v2{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:28px!important;max-width:1240px!important}
 }
 .zg-hub .where{max-width:none!important}
 /* «Где остаёмся?» */
@@ -222,14 +218,16 @@ def main():
         s = re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>\s*', '', s)
         s = re.sub(r'<link[^>]*fonts\.gstatic\.com[^>]*>\s*', '', s)
         # обновляем cache-buster у общих скриптов и стилей карт
-        s = re.sub(r'assets/atlas\.js\?v=[A-Za-z0-9_-]+', 'assets/atlas.js?v=20261205b', s)
-        s = re.sub(r'assets/street-search\.js\?v=[A-Za-z0-9_-]+', 'assets/street-search.js?v=20261205b', s)
-        s = re.sub(r'assets/map-controls\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/map-controls.js?v=20261205b', s)
-        s = re.sub(r'assets/house-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.js?v=20261205b', s)
-        s = re.sub(r'assets/house-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.css?v=20261205b', s)
-        s = re.sub(r'assets/atlas-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.js?v=20261205b', s)
-        s = re.sub(r'assets/atlas-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.css?v=20261205b', s)
-        s = re.sub(r'assets/nearby-home\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/nearby-home.js?v=20261205b', s)
+        s = re.sub(r'assets/atlas\.js\?v=[A-Za-z0-9_-]+', 'assets/atlas.js?v=20261205c', s)
+        s = re.sub(r'assets/street-search\.js\?v=[A-Za-z0-9_-]+', 'assets/street-search.js?v=20261205c', s)
+        s = re.sub(r'assets/map-controls\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/map-controls.js?v=20261205c', s)
+        s = re.sub(r'assets/house-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.js?v=20261205c', s)
+        s = re.sub(r'assets/house-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.css?v=20261205c', s)
+        s = re.sub(r'assets/atlas-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.js?v=20261205c', s)
+        s = re.sub(r'assets/atlas-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.css?v=20261205c', s)
+        s = re.sub(r'assets/home-atlas\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.js?v=20261205c', s)
+        s = re.sub(r'assets/home-atlas\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.css?v=20261205c', s)
+        s = re.sub(r'assets/nearby-home\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/nearby-home.js?v=20261205c', s)
         s = re.sub(r'assets/leaflet/leaflet\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/leaflet/leaflet.js?v=20261205b', s)
         s = s.replace('</head>', block(pre).replace('<!--ATLAS-STYLE-END-->', f'<link rel="icon" type="image/svg+xml" href="{pre}assets/logo.svg?v=2"><!--ATLAS-STYLE-END-->') + '</head>', 1)
         s = re.sub(r'<!--WHERE-->.*?<!--WHERE-END-->', '', s, flags=re.S)

@@ -68,7 +68,32 @@ function makeDistrictCard(feature, mode) {
   if (mode === 'prices') value = p.price == null ? 'Нет данных о цене' : locale(p.price) + ' ₽/м² · медиана района';
   else if (mode === 'ecology') value = p.eco == null ? 'Нет данных об экологии' : locale(p.eco) + ' из 10 · нагрузка в районе';
   else value = locale(p.score) + ' из 10 · ' + p.rank + '-е место из 125';
-  card.append(node('p', value), link('rayon/' + encodeURIComponent(p.slug) + '/', 'Подробнее о районе'));
+  card.append(node('p', value));
+  const meta = typeof window !== 'undefined' ? window.__homeDistrictMeta?.[p.slug] : null;
+  if (meta) {
+    const sub = [
+      mode !== 'prices' && meta.hp ? '~' + meta.hp + ' тыс. ₽/м²' : '',
+      meta.tc ? meta.tc + ' мин до центра' : '',
+      mode !== 'districts' && meta.rk ? '#' + meta.rk + ' в рейтинге' : ''
+    ].filter(Boolean).join(' · ');
+    if (sub) card.append(node('p', sub, 'al-sub'));
+  }
+  const actions = node('div', '', 'al-card-actions');
+  actions.append(link('rayon/' + encodeURIComponent(p.slug) + '/', meta ? 'Открыть район →' : 'Подробнее о районе'));
+  if (meta) {
+    const cmp = document.createElement('button');
+    cmp.type = 'button';
+    cmp.className = 'cmp-toggle';
+    cmp.dataset.compare = p.slug;
+    cmp.dataset.compareLabel = 'short';
+    cmp.setAttribute('aria-label', 'Сравнить район ' + p.name);
+    cmp.textContent = '⇄ Сравнить';
+    actions.append(cmp);
+    card.append(actions);
+    window.AtlasCompare?.syncButtons(card);
+  } else {
+    card.append(actions);
+  }
   return card;
 }
 
@@ -114,6 +139,17 @@ function districts(context, data, bands, cardSlot) {
   const geo = L.geoJSON(data.districts, {interactive: false, pane:layerPane(map), style}).addTo(group);
   const render = f => cardSlot.replaceChildren(f ? makeDistrictCard(f, mode) : node('p', 'Нажмите на район или найдите дом по адресу.'));
   render(selected);
+  const focusDistrict = e => {
+    const f = data.districts.find(feature => feature.properties.slug === e.detail?.slug);
+    if (!f || !context.active()) return;
+    focus = f;
+    geo.setStyle(style);
+    render(f);
+    map.closePopup();
+    map.fitBounds(L.geoJSON(f).getBounds(), {maxZoom: 13.5, padding: [36, 36], animate: false});
+  };
+  map.getContainer().addEventListener('atlas-focus-district', focusDistrict);
+  context.group.once('remove', () => map.getContainer().removeEventListener('atlas-focus-district', focusDistrict));
   listen(context, 'zoomend', () => geo.setStyle(style));
   listen(context, 'click', e => {
     // The address controller owns house clicks; clicking empty space still reads the district.
@@ -159,6 +195,15 @@ function transport(context, data, detail) {
   }
   setZoom();
   listen(context, 'zoomend', setZoom);
+  const focusDistrict = e => {
+    const f = data.districts.find(feature => feature.properties.slug === e.detail?.slug);
+    if (!f || !context.active()) return;
+    map.closePopup();
+    map.fitBounds(L.geoJSON(f).getBounds(), {maxZoom: 13.5, padding: [36, 36], animate: false});
+    detail.replaceChildren(makeDistrictCard(f, 'districts'));
+  };
+  map.getContainer().addEventListener('atlas-focus-district', focusDistrict);
+  context.group.once('remove', () => map.getContainer().removeEventListener('atlas-focus-district', focusDistrict));
 }
 
 function readSurface(grid) {

@@ -8,7 +8,6 @@ const notice = document.getElementById('atlas-notice');
 const shareInput = document.getElementById('atlas-share-url');
 const selectedButton = document.getElementById('atlas-selected');
 const card = document.getElementById('house-card');
-const example = document.getElementById('atlas-example');
 let mode = 'districts';
 let map, controller, group, selected;
 let rendering = 0;
@@ -81,7 +80,6 @@ async function render() {
   container.replaceChildren(panel);
   for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.layer === mode));
   legend.hidden = mode !== 'houses';
-  example.hidden = mode !== 'walk';
   controller.setAgeColors(mode === 'houses');
   if (mode === 'houses') {
     const message = document.createElement('p');
@@ -91,15 +89,8 @@ async function render() {
   }
   const context = {mode, map, group, point: selected?.point || null, outline: selected?.outline, panel, active};
   try {
-    let api;
-    if (mode === 'walk') {
-      await import('./atlas-walk.js?v=3');
-      api = window.AtlasWalk;
-    } else {
-      await import('./atlas-layers.js?v=20261129-environment');
-      api = window.AtlasLayers;
-    }
-    if (active()) await api.show(context);
+    await import('./atlas-layers.js?v=20261205c');
+    if (active()) await window.AtlasLayers.show(context);
   } catch {
     if (active()) {
       const retry = document.createElement('button');
@@ -138,11 +129,6 @@ selectedButton.onclick = () => {
   card.hidden = false;
   if (matchMedia('(max-width:760px)').matches) canvas.scrollIntoView({block:'center'});
   writeView();
-};
-
-example.onclick = () => {
-  document.getElementById('house-address').value = 'Бестужевых, 12';
-  document.getElementById('house-search').requestSubmit();
 };
 for (const button of buttons) {
   button.onclick = () => {
