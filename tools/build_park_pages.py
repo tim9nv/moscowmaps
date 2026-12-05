@@ -168,7 +168,7 @@ for p in parks:
 <meta property="og:type" content="article"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{BASE}/parks/{sl}/"><meta property="og:site_name" content="Атлас Москвы"><meta property="og:locale" content="ru_RU">
 <link rel="stylesheet" href="../vdnh/guide.css?v={V}">
 <link rel="stylesheet" href="../catalog/catalog.css?v={V}">
-<link rel="stylesheet" href="../../assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="../../assets/leaflet/leaflet.css?v=20261205">
 <script defer src="../../assets/leaflet/leaflet.js"></script>
 <script>window.PARK_ID="{pid}";window.PARK_BASE="../catalog/";</script>
 <script defer src="../catalog/catalog.js?v={V}"></script>

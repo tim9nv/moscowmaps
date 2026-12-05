@@ -15,6 +15,9 @@
 - Страницы всех 125 районов: в шапке добавлен штамп «Балла для жизни» с местом среди 125 районов и быстрыми переходами к разделам страницы, а над картой района выведена компактная цветовая расшифровка активного слоя (этажность, возраст, шум, рельеф).
 - Сравнение районов: на главной, в «Рейтингах» и на страницах районов можно отметить до трёх районов кнопкой «⇄» и сравнить их бок о бок по всем 9 показателям балла, цене метра и транспорту.
 - Файлы: `assets/atlas.js`, `assets/street-search.js`, `assets/site-navigation.css`, `assets/site-navigation.js`, `assets/my-rating.css`, `assets/my-rating.js`, `assets/compare.css`, `assets/compare.js`, `assets/compare-data.json`, `tools/atlas_style.py`, `tools/night_theme.py`, `tools/my_rating.py`, `tools/life_block.py`, `tools/build_compare_data.py`, `tools/stage1_districts.py`.
+## 05.12.2026 — ChatGPT: оформление подписи карт
+
+- По просьбе владельца скрыт флажок в подписи Leaflet на всех картах. Обновлены общие стили, подключения на страницах и в генераторах.
 
 ## 04.12.2026 — ChatGPT: адресные карты в исходном HTML главной
 
