@@ -31,7 +31,7 @@ WIDE = ('/*WIDE-LAYOUT*/.wrap>header>h1{white-space:normal;overflow-wrap:anywher
         '.wrap>.card{grid-template-columns:minmax(0,1fr)}.wrap>.card>*{min-width:0;grid-row:auto;grid-column:1/-1}.wrap>.card .score{grid-row:auto}'
         '.wrap:has(>.wrap){display:block}.wrap>.wrap{margin:0}'   # «Цены» и «Транспорт»: обёртка в обёртке
         '}/*WIDE-LAYOUT-END*/')
-TABS = {'index.html', 'housing.html', 'ecology.html', 'transport.html', 'social.html', 'parks.html', 'sport.html', 'climate.html', 'new-moscow.html'}
+TABS = {'index.html', 'housing.html', 'ecology.html', 'transport.html', 'roads.html', 'social.html', 'parks.html', 'sport.html', 'climate.html', 'new-moscow.html'}
 def strip(s, a, b): return re.sub(re.escape(a) + r'.*?' + re.escape(b), '', s, flags=re.S)
 n = 0
 pages = [p for p in glob.glob(f'{REPO}/*.html') + glob.glob(f'{REPO}/rayon/**/index.html', recursive=True) + glob.glob(f'{REPO}/reyting/**/index.html', recursive=True)
