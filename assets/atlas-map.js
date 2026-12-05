@@ -1,5 +1,3 @@
-import {mountBase} from './atlas-base.js?v=1';
-
 const canvas = document.getElementById('house-map');
 const buttons = [...document.querySelectorAll('button[data-layer]')];
 const modes = new Set(buttons.map(button => button.dataset.layer));
@@ -97,9 +95,6 @@ async function render() {
     if (mode === 'walk') {
       await import('./atlas-walk.js?v=3');
       api = window.AtlasWalk;
-    } else if (mode === 'profile') {
-      await import('./atlas-profile.js?v=1');
-      api = window.AtlasProfile;
     } else {
       await import('./atlas-layers.js?v=20261129-environment');
       api = window.AtlasLayers;
@@ -189,7 +184,6 @@ canvas.addEventListener('atlas-map-ready', event => {
       map.getZoom() >= 13 ? 'Масштаб квартала' : 'Обзор Москвы';
   };
   updateScale();
-  mountBase(map).catch(() => {notice.textContent = 'Не удалось загрузить подложку. Обновите страницу.';});
   map.on('moveend', () => {updateScale(); writeView();});
   document.getElementById('house-close').addEventListener('click', () => writeView());
   card.addEventListener('keydown', event => { if (event.key === 'Escape') writeView(); });

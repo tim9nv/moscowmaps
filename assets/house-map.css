@@ -65,9 +65,14 @@ main { padding-block: 34px 32px; }
 #house-detail:empty { display: none; }
 .house-card a { display: inline-block; margin: 4px 12px 0 0; font-size: 14px; }
 .house-map-frame { position: relative; border: 1px solid var(--line); padding: 4px; background: var(--panel); border-radius: 4px; }
-#house-map { height: clamp(460px, 68vh, 790px); isolation: isolate; background: #202a42; color: #172044; touch-action: none; }
-#house-map .leaflet-tile-pane { filter: brightness(.83) saturate(.72); }
-#house-map .leaflet-control-zoom a { width: 39px; height: 39px; line-height: 39px; }
+#house-map { height: clamp(460px, 68vh, 790px); isolation: isolate; background: #0c1928; color: #f2f5ff; touch-action: none; }
+#house-map .leaflet-control-zoom a { width: 39px; height: 39px; line-height: 39px; background: #101b39; color: #f2f5ff; border-color: #334476; }
+#house-map .leaflet-control-zoom a:hover { background: #30426c; }
+#house-map .leaflet-control-scale-line { background: #101b39d9; border-color: #9db1ca; color: #eef4ff; text-shadow: none; }
+#house-map .leaflet-control-attribution { background: #101b39e6; color: #c8d7ee; }
+#house-map .leaflet-control-attribution a { color: #e3ebfa; }
+.atlas-label { white-space: nowrap; color: #f4f1de; font: 600 13px/20px "IBM Plex Sans", system-ui, sans-serif; text-align: center; text-shadow: 0 1px 3px #061423, 1px 0 2px #061423, -1px 0 2px #061423; pointer-events: none; overflow: hidden; }
+.atlas-label.street { color: #f2e8d5; font-size: 12px; }
 .house-choice-marker {
   display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%;
   background: var(--accent); color: var(--bg); font-size: 15px; font-weight: 700;

@@ -90,6 +90,7 @@ function popup(place, isApproach = false) {
 }
 
 if (map) {
+  map.attributionControl.setPrefix(false);
   map.fitBounds(bounds, { padding: [12, 12] }); farClass();
   const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,

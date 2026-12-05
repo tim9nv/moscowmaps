@@ -1,4 +1,5 @@
 import {addressMatches, bucket, displayAddress, label} from './house-address.js';
+import {mountBase} from './atlas-base.js?v=20261205b';
 
 const ui = Object.fromEntries(['search', 'address', 'status', 'matches', 'card', 'title', 'year',
   'detail', 'source', 'district', 'map', 'reset', 'legend', 'close'].map(name =>
@@ -19,7 +20,7 @@ let visibleRun = 0;
 let selected = null;
 let review;
 let map, info, layer, highlight, choiceMarkers, available;
-let ageColors = true;
+let ageColors = !neighborhoodMode;
 const nearby = new Map();
 
 function json(url) {
@@ -332,20 +333,30 @@ async function restore({id, cell, point, address}) {
 function init(index) {
   info = index;
   available = new Set(info.tiles);
-  map = L.map(ui.map, {zoomControl: false, scrollWheelZoom: true, touchZoom: true, zoomAnimation: false,
-    minZoom: 8, maxZoom: 20, zoomSnap: atlasMode ? .25 : 1});
+  map = L.map(ui.map, {
+    zoomControl: false,
+    scrollWheelZoom: true,
+    touchZoom: true,
+    zoomAnimation: false,
+    minZoom: 8,
+    maxZoom: 20,
+    zoomSnap: 0.25,
+    zoomDelta: 0.75,
+    wheelPxPerZoomLevel: 50,
+    wheelDebounceTime: 20
+  });
   map.attributionControl.setPrefix(false);
+  map.setMaxBounds([[54.8, 36.05], [56.55, 38.85]]);
   L.control.zoom({zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить'}).addTo(map);
-  if (!atlasMode) L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    maxNativeZoom: 19, maxZoom: 20
-  }).addTo(map);
   L.control.scale({imperial: false}).addTo(map);
+  mountBase(map).catch(() => {
+    if (!ui.status.textContent) ui.status.textContent = 'Не удалось загрузить подложку. Обновите страницу.';
+  });
   const selectionPane = map.createPane('house-selection');
   selectionPane.style.zIndex = '450';
   selectionPane.style.pointerEvents = 'none';
-  const bounds = atlasMode ? L.latLngBounds([55.48, 37.13], [56.025, 37.97])
-    : L.geoJSON(info.boundary, {color: '#9ab4eb', weight: 2, fillOpacity: 0, interactive: false}).addTo(map).getBounds();
+  const bounds = L.latLngBounds([55.48, 37.13], [56.025, 37.97]);
+  const restoreBounds = L.latLngBounds([54.8, 36.05], [56.55, 38.85]);
   layer = L.layerGroup().addTo(map);
   map.options.renderer = L.canvas({padding: .25});
   highlight = L.layerGroup().addTo(map);
@@ -355,7 +366,7 @@ function init(index) {
   ui.card.addEventListener('keydown', event => { if (event.key === 'Escape') closeCard(); });
   const reset = () => map.fitBounds(bounds, {padding: [14, 14], animate: false});
   reset();
-  if (!neighborhoodMode) map.on('moveend', drawVisible);
+  map.on('moveend', drawVisible);
   ui.reset.disabled = false;
   ui.reset.onclick = () => {
     sequence++;
@@ -387,7 +398,7 @@ function init(index) {
     const coordinates = params.get('p');
     if (!coordinates || !/^\d{2}\.\d{1,7},\d{2}\.\d{1,7}$/.test(coordinates)) return;
     const point = coordinates.split(',').map(Number);
-    if (!bounds.contains(point)) return;
+    if (!restoreBounds.contains(point)) return;
     restore({point, id: params.get('id'), cell: params.get('cell'), address: params.get('address')?.slice(0, 180)})
       .then(() => {
         if (neighborhoodMode && !ui.card.hidden) {

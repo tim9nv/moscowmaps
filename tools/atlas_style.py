@@ -173,7 +173,7 @@ def where(pre, here):
             '</div></nav><!--WHERE-END-->')
 
 
-NAV_ORDER = ['Районы', 'Рейтинги', 'Цены', 'Экология', 'Климат и рельеф', 'Транспорт', 'Школы и поликлиники', 'Парки и прогулки', 'Новая Москва']
+NAV_ORDER = ['Районы', 'Рейтинги', 'Цены', 'Экология', 'Климат и рельеф', 'Транспорт', 'Школы и поликлиники', 'Парки и прогулки']
 
 
 def nav_fix(s, pre, here):
@@ -181,10 +181,8 @@ def nav_fix(s, pre, here):
     if not m:
         return s
     links = {re.sub('<[^>]+>', '', a): a for a in re.findall(r'<a[^>]*>.*?</a>', m.group(2), re.S)}
-    if not all(k in links for k in NAV_ORDER if k != 'Новая Москва'):
+    if not all(k in links for k in NAV_ORDER):
         return s
-    current = ' aria-current="page"' if here == 'new-moscow.html' else ''
-    links['Новая Москва'] = f'<a href="{pre}new-moscow.html"{current}>Новая Москва</a>'
     return s[:m.start(2)] + ''.join(links[k] for k in NAV_ORDER) + s[m.end(2):]
 
 
@@ -223,11 +221,16 @@ def main():
         # старые шрифты и preconnect к Google Fonts больше не грузим
         s = re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>\s*', '', s)
         s = re.sub(r'<link[^>]*fonts\.gstatic\.com[^>]*>\s*', '', s)
-        # обновляем cache-buster у atlas.js, street-search.js и map-controls.js
-        s = re.sub(r'assets/atlas\.js\?v=[A-Za-z0-9_-]+', 'assets/atlas.js?v=20261205', s)
-        s = re.sub(r'assets/street-search\.js\?v=[A-Za-z0-9_-]+', 'assets/street-search.js?v=20261205', s)
-        s = re.sub(r'assets/map-controls\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/map-controls.js?v=20261205', s)
-        s = re.sub(r'assets/house-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.js?v=20261205', s)
+        # обновляем cache-buster у общих скриптов и стилей карт
+        s = re.sub(r'assets/atlas\.js\?v=[A-Za-z0-9_-]+', 'assets/atlas.js?v=20261205b', s)
+        s = re.sub(r'assets/street-search\.js\?v=[A-Za-z0-9_-]+', 'assets/street-search.js?v=20261205b', s)
+        s = re.sub(r'assets/map-controls\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/map-controls.js?v=20261205b', s)
+        s = re.sub(r'assets/house-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.js?v=20261205b', s)
+        s = re.sub(r'assets/house-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.css?v=20261205b', s)
+        s = re.sub(r'assets/atlas-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.js?v=20261205b', s)
+        s = re.sub(r'assets/atlas-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.css?v=20261205b', s)
+        s = re.sub(r'assets/nearby-home\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/nearby-home.js?v=20261205b', s)
+        s = re.sub(r'assets/leaflet/leaflet\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/leaflet/leaflet.js?v=20261205b', s)
         s = s.replace('</head>', block(pre).replace('<!--ATLAS-STYLE-END-->', f'<link rel="icon" type="image/svg+xml" href="{pre}assets/logo.svg?v=2"><!--ATLAS-STYLE-END-->') + '</head>', 1)
         s = re.sub(r'<!--WHERE-->.*?<!--WHERE-END-->', '', s, flags=re.S)
         # ссылка на Telegram-канал справа от «За город» (с 14.11.2026)

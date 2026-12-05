@@ -12,8 +12,8 @@
 .atlas-reading p{margin:8px 0;color:var(--muted)}
 .atlas-reading button,.atlas-map-footer button{border:1px solid var(--line);border-radius:5px;padding:8px 12px;min-height:44px;background:var(--panel);color:var(--text)}
 .atlas-viewport{grid-column:2;grid-row:1/3}
-.atlas-themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:15px;gap:4px}
-.atlas-themes button{min-height:44px;border:1px solid #334474;border-radius:4px;background:#101b39;color:var(--text);font:inherit;font-size:14px;line-height:1.15;padding:5px 3px}
+.atlas-themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:15px;gap:6px}
+.atlas-themes button{min-height:44px;border:1px solid #334474;border-radius:4px;background:#101b39;color:var(--text);font:inherit;font-size:14px;line-height:1.15;padding:6px 6px}
 .atlas-themes button:hover,.atlas-reading button:hover,.atlas-map-footer button:hover{border-color:#b7c4df}
 .atlas-themes button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#171b2c;font-weight:650}
 .atlas-text-button{display:block;background:none;border:0;color:var(--accent);min-height:44px;padding:5px 2px;text-align:left;font-size:15px}
@@ -39,7 +39,7 @@
 @media(max-width:760px){
   .atlas-title{margin-bottom:13px}.atlas-title p{font-size:14px}.atlas-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:11px}
   .atlas-tools,.atlas-viewport,.atlas-reading{grid-column:1;grid-row:auto}
-  .atlas-themes{margin-top:9px}.atlas-reading{padding-top:12px}
+  .atlas-themes{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:9px}.atlas-reading{padding-top:12px}
   .unified-atlas #house-map{height:clamp(310px,53svh,590px)}
   .unified-atlas .house-card{inset:auto 10px 21px;width:auto;max-height:48%}
   .unified-atlas .house-reset{min-height:44px}
