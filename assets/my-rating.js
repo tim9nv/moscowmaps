@@ -40,6 +40,114 @@
   let mapReady = false;
   let focusDistrict = null;
 
+  function buildShareUrl() {
+    const params = new URLSearchParams();
+    params.set("w", keys.map(k => `${k}:${currentWeights[k] ?? 0}`).join(","));
+    if (Number(budget.value)) params.set("b", String(budget.value));
+    if (pinnedSlug) params.set("d", pinnedSlug);
+    return `${location.origin}${location.pathname}?${params.toString()}`;
+  }
+
+  async function copyShareText(text, btn, idleLabel) {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.append(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        ta.remove();
+      } catch {}
+    }
+    btn.textContent = ok ? "✓ Ссылка скопирована" : "Ссылка в адресной строке";
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.textContent = idleLabel; }, 2200);
+  }
+
+  // Поиск района внутри панели управления
+  const searchWrap = element("div", "myr-search");
+  const searchInput = element("input", "myr-search-inp");
+  searchInput.type = "search";
+  searchInput.id = "myr-search";
+  searchInput.placeholder = "Найти район по названию…";
+  searchInput.setAttribute("aria-label", "Найти район");
+  searchInput.autocomplete = "off";
+  const searchDrop = element("div", "myr-search-drop");
+  searchDrop.hidden = true;
+  searchWrap.append(searchInput, searchDrop);
+  controls.prepend(searchWrap);
+
+  function renderSearchDrop(q) {
+    const query = q.trim().toLowerCase().replace(/ё/g, "е");
+    if (!query) {
+      searchDrop.hidden = true;
+      searchDrop.replaceChildren();
+      return;
+    }
+    const matches = rows
+      .filter(r => r[1].toLowerCase().replace(/ё/g, "е").includes(query))
+      .sort((a, b) => {
+        const as = a[1].toLowerCase().replace(/ё/g, "е").startsWith(query) ? 0 : 1;
+        const bs = b[1].toLowerCase().replace(/ё/g, "е").startsWith(query) ? 0 : 1;
+        return as - bs || a[1].localeCompare(b[1], "ru");
+      })
+      .slice(0, 8);
+    if (!matches.length) {
+      searchDrop.replaceChildren(element("div", "myr-search-empty", "Район не найден"));
+      searchDrop.hidden = false;
+      return;
+    }
+    searchDrop.replaceChildren(
+      ...matches.map(r => {
+        const btn = element("button", "myr-search-item");
+        btn.type = "button";
+        const nm = element("span", "", r[1]);
+        const res = results.get(r[0]);
+        const meta = element("small", "", `${r[2]}${res ? " · " + formatScore(res.value) : ""}`);
+        btn.append(nm, meta);
+        btn.addEventListener("click", () => {
+          searchInput.value = r[1];
+          searchDrop.hidden = true;
+          pinDistrict(r[0], true);
+        });
+        return btn;
+      })
+    );
+    searchDrop.hidden = false;
+  }
+
+  searchInput.addEventListener("input", () => renderSearchDrop(searchInput.value));
+  searchInput.addEventListener("focus", () => { if (searchInput.value.trim()) renderSearchDrop(searchInput.value); });
+  searchInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      const first = searchDrop.querySelector(".myr-search-item");
+      if (first) {
+        e.preventDefault();
+        first.click();
+      }
+    } else if (e.key === "Escape") {
+      searchDrop.hidden = true;
+    }
+  });
+  document.addEventListener("click", e => {
+    if (!searchWrap.contains(e.target)) searchDrop.hidden = true;
+  });
+
+  const shareBtn = element("button", "myr-share", "Поделиться");
+  shareBtn.type = "button";
+  shareBtn.addEventListener("click", () => {
+    const url = buildShareUrl();
+    try { history.replaceState(null, "", url); } catch {}
+    copyShareText(url, shareBtn, "Поделиться");
+  });
+  resetBtn.after(shareBtn);
+
   const defaultSelectionHint =
     "Наведите курсор на район для предпросмотра или нажмите, чтобы закрепить разбор его балла.";
 
@@ -390,16 +498,40 @@
     } catch {}
   }
 
-  try {
-    const saved = JSON.parse(localStorage.getItem("myr"));
-    if (saved) {
-      sliders.forEach(slider => {
-        const value = saved.w?.[slider.dataset.k];
-        if (Number.isInteger(value) && value >= 0 && value <= 5) slider.value = value;
+  const urlParams = new URLSearchParams(location.search);
+  const urlW = urlParams.get("w");
+  const urlB = urlParams.get("b");
+  const urlD = urlParams.get("d");
+
+  if (urlW || urlB || urlD) {
+    if (urlW) {
+      const mapW = {};
+      urlW.split(",").forEach(part => {
+        const [k, v] = part.split(":");
+        const num = Number(v);
+        if (k && Number.isInteger(num) && num >= 0 && num <= 5) mapW[k.trim()] = num;
       });
-      if ([...budget.options].some(option => Number(option.value) === saved.b)) budget.value = saved.b;
+      sliders.forEach(slider => {
+        if (Object.prototype.hasOwnProperty.call(mapW, slider.dataset.k)) {
+          slider.value = mapW[slider.dataset.k];
+        }
+      });
     }
-  } catch {}
+    if (urlB && [...budget.options].some(option => option.value === urlB)) {
+      budget.value = urlB;
+    }
+  } else {
+    try {
+      const saved = JSON.parse(localStorage.getItem("myr"));
+      if (saved) {
+        sliders.forEach(slider => {
+          const value = saved.w?.[slider.dataset.k];
+          if (Number.isInteger(value) && value >= 0 && value <= 5) slider.value = value;
+        });
+        if ([...budget.options].some(option => Number(option.value) === saved.b)) budget.value = saved.b;
+      }
+    } catch {}
+  }
 
   presetBtns.forEach(btn => {
     btn.addEventListener("click", () => {
@@ -660,4 +792,7 @@
 
   mapReady = initMap();
   update();
+  if (urlD && bySlug.has(urlD)) {
+    pinDistrict(urlD, true);
+  }
 })();

@@ -472,15 +472,42 @@ function init(index) {
   } else {
     const params = new URLSearchParams(location.hash.slice(1));
     const coordinates = params.get('p');
-    if (!coordinates || !/^\d{2}\.\d{1,7},\d{2}\.\d{1,7}$/.test(coordinates)) return;
-    const point = coordinates.split(',').map(Number);
-    if (!restoreBounds.contains(point)) return;
-    restore({point, id: params.get('id'), cell: params.get('cell'), address: params.get('address')?.slice(0, 180)})
-      .then(() => {
-        if (neighborhoodMode && !ui.card.hidden) {
-          ui.map.dispatchEvent(new Event('atlas-house-restored'));
-        }
-      });
+    if (coordinates && /^\d{2}\.\d{1,7},\d{2}\.\d{1,7}$/.test(coordinates)) {
+      const point = coordinates.split(',').map(Number);
+      if (restoreBounds.contains(point)) {
+        restore({point, id: params.get('id'), cell: params.get('cell'), address: params.get('address')?.slice(0, 180)})
+          .then(() => {
+            if (neighborhoodMode && !ui.card.hidden) {
+              ui.map.dispatchEvent(new Event('atlas-house-restored'));
+            }
+          });
+      }
+      return;
+    }
+    const qDist = new URLSearchParams(location.search).get('district');
+    if (qDist && /^[a-z0-9-]+$/.test(qDist)) {
+      const dHit = info.districts.find(([slug]) => slug === qDist);
+      if (dHit) {
+        json(new URL('../assets/dmap/' + qDist + '.json', import.meta.url)).then(dm => {
+          if (!dm || !dm.o || !dm.b || !dm.b.length) return;
+          let minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+          const [oLon, oLat] = dm.o;
+          for (const b of dm.b) {
+            const p = b && b[0];
+            if (!p || p.length < 2) continue;
+            const lon = oLon + p[0] / 1e5, lat = oLat + p[1] / 1e5;
+            if (lat < minLat) minLat = lat;
+            if (lat > maxLat) maxLat = lat;
+            if (lon < minLon) minLon = lon;
+            if (lon > maxLon) maxLon = lon;
+          }
+          if (minLat <= maxLat && minLon <= maxLon) {
+            map.fitBounds([[minLat, minLon], [maxLat, maxLon]], {padding: [24, 24], maxZoom: 16, animate: false});
+            ui.status.textContent = 'Район ' + dHit[1] + ' — нажмите на дом, чтобы увидеть год постройки.';
+          }
+        }).catch(() => {});
+      }
+    }
   }
 }
 

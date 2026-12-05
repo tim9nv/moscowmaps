@@ -198,9 +198,34 @@
 
     dlg.innerHTML =
       `<div class="cmp-modal-hd"><h2 id="cmp-modal-title">Сравнение районов Москвы</h2>` +
-      `<button type="button" class="cmp-close-btn" aria-label="Закрыть окно сравнения">×</button></div>` +
+      `<div class="cmp-hd-actions"><button type="button" class="cmp-share-btn">Скопировать ссылку</button>` +
+      `<button type="button" class="cmp-close-btn" aria-label="Закрыть окно сравнения">×</button></div></div>` +
       `<div class="cmp-modal-body"><div class="cmp-table-wrap"><table class="cmp-table">${thead}<tbody>${tbody}</tbody></table></div>` +
-      `<p class="cmp-note">Зелёным выделен лучший показатель среди выбранных районов. Чтобы добавить ещё район (до ${MAX}), нажмите «⇄» рядом с районом на главной, в рейтингах или в шапке страницы района. Цены — вторичка Циан (ноябрь 2026), карты и дома — OpenStreetMap.</p></div>`;
+      `<p class="cmp-note">Зелёным выделен лучший показатель среди выбранных районов. Чтобы добавить ещё район (до ${MAX}), нажмите «⇄» рядом с районом на главной, в рейтингах или на любой карте. Цены — вторичка Циан (ноябрь 2026), карты и дома — OpenStreetMap.</p></div>`;
+
+    const shareBtn = dlg.querySelector(".cmp-share-btn");
+    shareBtn.addEventListener("click", async () => {
+      const shareUrl = `${location.origin}${location.pathname}?compare=${slugs.join(",")}`;
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        ok = true;
+      } catch {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = shareUrl;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.append(ta);
+          ta.select();
+          ok = document.execCommand("copy");
+          ta.remove();
+        } catch {}
+      }
+      shareBtn.textContent = ok ? "✓ Скопировано" : shareUrl;
+      clearTimeout(shareBtn._t);
+      shareBtn._t = setTimeout(() => { shareBtn.textContent = "Скопировать ссылку"; }, 2200);
+    });
 
     dlg.querySelector(".cmp-close-btn").addEventListener("click", () => dlg.close());
     if (!dlg.open) dlg.showModal();
@@ -233,9 +258,26 @@
 
   window.AtlasCompare = { toggle, syncButtons, openModal };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => renderDock());
-  } else {
+  async function boot() {
+    const rawParam = new URLSearchParams(location.search).get("compare");
+    if (rawParam) {
+      const d = await loadData();
+      if (d) {
+        const req = rawParam.split(",").map(s => s.trim()).filter(s => d.districts[s]).slice(0, MAX);
+        if (req.length) {
+          writeSlugs(req);
+          await renderDock();
+          openModal();
+          return;
+        }
+      }
+    }
     renderDock();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
   }
 })();

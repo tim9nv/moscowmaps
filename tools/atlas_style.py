@@ -168,6 +168,63 @@ section.map svg{overflow:hidden}
 @media (hover:hover){.where .wsg a:not([aria-current]):hover b{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px;text-decoration-thickness:2px}}
 .zg-hub .hero .eyebrow{display:none}
 .zg-hub .where{max-width:480px;margin-top:22px}
+/* поиск района и панель действий в карточках всех карт */
+.atlas-tab-search{position:relative;margin-bottom:2px}
+.atlas-tab-search input{width:100%;min-height:36px;padding:6px 10px;border:1px solid #3a4a80;border-radius:3px;background:#070D22;color:#F2F5FF;font:inherit;font-size:14px;box-sizing:border-box}
+.atlas-tab-search input::placeholder{color:#B4C1E4;opacity:.78}
+.atlas-tab-drop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#091230;border:1px solid var(--gold);border-radius:3px;box-shadow:0 10px 26px rgba(2,6,20,.88);overflow:hidden}
+.atlas-tab-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:0;border-bottom:1px solid #1e2d59;background:transparent;color:#F2F5FF;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.atlas-tab-item:last-child{border-bottom:0}
+.atlas-tab-item:hover{background:rgba(255,216,107,.14);color:var(--gold)}
+.atlas-tab-item small{color:#B4C1E4;font-size:12px}
+.atlas-tab-empty{padding:9px 10px;color:#B4C1E4;font-size:13px}
+.atlas-card-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.atlas-share-btn{min-height:34px;padding:0 12px;border:1px solid #3a4a80;border-radius:3px;background:#0b1430;color:var(--gold);font:600 13px/1 var(--label);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.atlas-share-btn:hover{border-color:var(--gold);background:rgba(255,216,107,.12)}
+/* Цены: калькулятор «За бюджет» */
+.hs-bud-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.hs-bud-hd label{font:500 13px/1.2 var(--label);letter-spacing:.08em;text-transform:uppercase;color:#B4C1E4}
+.hs-bud-hd b{font:600 19px/1 var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+#hs-budget-box input[type=range]{width:100%;height:20px;accent-color:var(--gold);cursor:pointer;margin:2px 0}
+.hs-rooms{display:flex;flex-wrap:wrap;gap:6px}
+.hs-bud-cnt{font-size:13px;color:#B4C1E4;font-variant-numeric:tabular-nums}
+.hs-top5-box{border-top:1px solid #223160;padding-top:9px}
+.hs-top5-lbl{font:500 12.5px/1 var(--label);letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.hs-top5{list-style:none!important;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.hs-top5 li{display:flex!important;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px!important;border-bottom:1px dotted #223160!important;font-size:13.5px!important;cursor:pointer}
+.hs-top5 li:last-child{border-bottom:0!important}
+.hs-top5 li:hover span{color:var(--gold)}
+.hs-top5 li b{font-size:13px;color:#8BEAB5;white-space:nowrap}
+/* Парки: поиск и фильтр больших зелёных зон */
+.pl-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 14px}
+.pl-controls input[type=search]{flex:1 1 240px;min-height:38px;padding:6px 11px;border:1px solid #3a4a80;background:#0b1430;color:#F2F5FF;font:inherit;font-size:14px}
+.pl-kinds{display:flex;flex-wrap:wrap;gap:6px}
+.pl-kinds button{font:500 13px/1 var(--label);letter-spacing:.05em;text-transform:uppercase;padding:8px 11px;min-height:36px;border:1px solid #27376B;border-radius:3px;background:#0F1A3C;color:#F2F5FF;cursor:pointer}
+.pl-kinds button:hover{border-color:var(--gold);color:var(--gold)}
+.pl-kinds button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#0B1330;font-weight:600}
+.pl-d{color:#B4C1E4;font-size:12.5px;font-weight:400}
+/* Страницы районов: гистограмма возраста домов и похожие дешевле */
+.dist-age,.dist-alt{margin-top:26px}
+.age-bars{display:flex;flex-direction:column;gap:7px;margin:12px 0 10px;padding:12px 14px;border:1px solid #27376B;border-radius:2px;background:rgba(15,26,60,.55)}
+.age-row{display:grid;grid-template-columns:minmax(84px,112px) minmax(0,1fr) minmax(72px,auto);align-items:center;gap:10px;font-size:13.5px}
+.age-lbl{color:#B4C1E4;font-variant-numeric:tabular-nums}
+.age-row.is-top .age-lbl,.age-row.is-top .age-val{color:var(--gold);font-weight:600}
+.age-track{height:10px;background:#070D22;border:1px solid #223160;border-radius:2px;overflow:hidden}
+.age-fill{display:block;height:100%;background:#3DB88F}
+.age-row.is-top .age-fill{background:var(--gold)}
+.age-val{text-align:right;font-variant-numeric:tabular-nums;color:#F2F5FF;white-space:nowrap}
+.age-val em{font-style:normal;color:#B4C1E4;font-size:12px}
+.age-actions{margin:10px 0 0}
+.alt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+@media (max-width:700px){.alt-grid{grid-template-columns:minmax(0,1fr)}}
+.alt-card{display:flex;flex-direction:column;gap:5px;padding:12px 13px;border:1px solid #27376B;border-radius:2px;background:#0F1A3C}
+.alt-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.alt-top a{font:400 18px/1.2 var(--display);color:#F2F5FF;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
+.alt-meta{font-size:12.5px;color:#B4C1E4;font-variant-numeric:tabular-nums}
+.alt-nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-top:auto;padding-top:4px;font-variant-numeric:tabular-nums}
+.alt-nums b{font-size:15px;color:#F2F5FF}
+.alt-nums span{padding:2px 6px;border-radius:2px;background:rgba(139,234,181,.15);color:#8BEAB5;font:600 12.5px/1.1 var(--label)}
+.alt-nums em{font-style:normal;color:var(--gold);font-size:13px;margin-left:auto}
 '''
 
 
@@ -211,9 +268,26 @@ def shared_widgets(document, prefix):
     document = re.sub(r'<!--ATLAS-COMPARE-->.*?<!--ATLAS-COMPARE-END-->', '', document, flags=re.S)
     nav_assets = (f'<link rel="stylesheet" href="{prefix}assets/site-navigation.css?v=20261204">'
                   f'<script defer src="{prefix}assets/site-navigation.js?v=20261204"></script>')
-    cmp_assets = (f'<!--ATLAS-COMPARE--><link rel="stylesheet" href="{prefix}assets/compare.css?v=20261204">'
-                  f'<script defer src="{prefix}assets/compare.js?v=20261204"></script><!--ATLAS-COMPARE-END-->')
+    cmp_assets = (f'<!--ATLAS-COMPARE--><link rel="stylesheet" href="{prefix}assets/compare.css?v=20261205i">'
+                  f'<script defer src="{prefix}assets/compare.js?v=20261205i"></script><!--ATLAS-COMPARE-END-->')
     return document.replace('</head>', nav_assets + cmp_assets + '</head>', 1)
+
+
+MAP_TAB_UX_FILES = {
+    'housing.html', 'ecology.html', 'climate.html', 'transport.html',
+    'roads.html', 'social.html', 'parks.html', 'sport.html',
+}
+
+
+def tab_ux_widget(document, fname):
+    document = re.sub(r'<!--ATLAS-TAB-UX-->.*?<!--ATLAS-TAB-UX-END-->', '', document, flags=re.S)
+    if fname not in MAP_TAB_UX_FILES:
+        return document
+    return document.replace(
+        '</head>',
+        '<!--ATLAS-TAB-UX--><script defer src="assets/atlas-tab-ux.js?v=20261205i"></script><!--ATLAS-TAB-UX-END--></head>',
+        1,
+    )
 
 
 def main():
@@ -237,9 +311,10 @@ def main():
         s = re.sub(r'assets/street-search\.js\?v=[A-Za-z0-9_-]+', 'assets/street-search.js?v=20261205c', s)
         s = re.sub(r'assets/map-controls\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/map-controls.css?v=20261205h', s)
         s = re.sub(r'assets/map-controls\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/map-controls.js?v=20261205g', s)
-        s = re.sub(r'assets/my-rating\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/my-rating.css?v=20261205h', s)
-        s = re.sub(r'assets/my-rating\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/my-rating.js?v=20261205h', s)
-        s = re.sub(r'assets/house-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.js?v=20261205f', s)
+        s = re.sub(r'assets/my-rating\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/my-rating.css?v=20261205i', s)
+        s = re.sub(r'assets/my-rating\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/my-rating.js?v=20261205i', s)
+        s = re.sub(r'assets/house-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.js?v=20261205i', s)
+        s = re.sub(r'assets/city-geom\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/city-geom.js?v=20261205i', s)
         s = re.sub(r'assets/house-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.css?v=20261205f', s)
         s = re.sub(r'assets/atlas-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.js?v=20261205f', s)
         s = re.sub(r'assets/atlas-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.css?v=20261205c', s)
@@ -256,6 +331,7 @@ def main():
             s = s.replace('<body>', '<body class="zg-hub">', 1) if '<body>' in s else s
             s = re.sub(r'(<header class="hero[^"]*">.*?</header>)', lambda m: m.group(1) + where('../', 'out'), s, count=1, flags=re.S)
         s = shared_widgets(s, pre)
+        s = tab_ux_widget(s, f)
         if s != s0:
             with open(f, 'w', encoding='utf-8', newline='\n') as out_f:
                 out_f.write(s)

@@ -154,6 +154,24 @@
   margin: 0 !important;
   font: 400 22px/1.15 var(--display, Georgia, serif) !important;
 }
+.cmp-hd-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cmp-share-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #3a4a80;
+  border-radius: 3px;
+  background: #0f1a3c;
+  color: var(--gold, #ffd86b);
+  font: 600 13px/1 var(--label, sans-serif);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cmp-share-btn:hover { border-color: var(--gold, #ffd86b); background: rgba(255, 216, 107, 0.12); }
 .cmp-close-btn {
   min-width: 38px;
   min-height: 38px;
