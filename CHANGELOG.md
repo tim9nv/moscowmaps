@@ -8,6 +8,10 @@
 - Атрибуция Leaflet: из `assets/leaflet/leaflet.js` физически вырезан префикс `Leaflet` с SVG-флажком (`prefix: !1`), сброшены кэш-параметры `?v=20261205b` и добавлен `setPrefix(false)` в `parks/vdnh/guide.js`.
 - Файлы: `assets/leaflet/leaflet.js`, `assets/house-map.js`, `assets/house-map.css`, `assets/atlas-map.js`, `assets/atlas-map.css`, `assets/atlas.js`, `atlas-map.html`, `house-map.html`, `nearby-home.html`, `index.html`, `parks/vdnh/guide.js`, `tools/atlas_style.py`, `tools/build_park_pages.py`, `tools/build_zagorod.py`.
 
+## 05.12.2026 — ChatGPT: подпись OpenStreetMap на картах
+
+- Обновлены версии скриптов карт парков и поездок, чтобы браузеры получили версию без подписи Leaflet. В углу карты остаётся ссылка «© OpenStreetMap».
+
 ## 05.12.2026 — Antigravity: зум колёсиком на всех картах, большая карта в «Рейтингах» и чистая атрибуция
 
 - Вкладка «Рейтинги» (`/reyting/`): переведена на единую двухколоночную раскладку вкладок Атласа (`1240 px`) с большой векторной D3/SVG-картой Москвы справа (`~816×750 px`), реками, магистралями, округами, живой врезкой 5 районов Зеленограда (`ЗелАО`) и закрепляемой по клику карточкой разбора балла района.
@@ -23,6 +27,9 @@
 - Страницы всех 125 районов: в шапке добавлен штамп «Балла для жизни» с местом среди 125 районов и быстрыми переходами к разделам страницы, а над картой района выведена компактная цветовая расшифровка активного слоя (этажность, возраст, шум, рельеф).
 - Сравнение районов: на главной, в «Рейтингах» и на страницах районов можно отметить до трёх районов кнопкой «⇄» и сравнить их бок о бок по всем 9 показателям балла, цене метра и транспорту.
 - Файлы: `assets/atlas.js`, `assets/street-search.js`, `assets/site-navigation.css`, `assets/site-navigation.js`, `assets/my-rating.css`, `assets/my-rating.js`, `assets/compare.css`, `assets/compare.js`, `assets/compare-data.json`, `tools/atlas_style.py`, `tools/night_theme.py`, `tools/my_rating.py`, `tools/life_block.py`, `tools/build_compare_data.py`, `tools/stage1_districts.py`.
+## 05.12.2026 — ChatGPT: оформление подписи карт
+
+- По просьбе владельца скрыт флажок в подписи Leaflet на всех картах. Обновлены общие стили, подключения на страницах и в генераторах.
 
 ## 04.12.2026 — ChatGPT: адресные карты в исходном HTML главной
 

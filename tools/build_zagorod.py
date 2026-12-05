@@ -608,7 +608,7 @@ def head(title, desc, url, pre):
 <meta property="og:type" content="article"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}"><meta property="og:site_name" content="Атлас Москвы"><meta property="og:locale" content="ru_RU">
 <link rel="stylesheet" href="{pre}parks/vdnh/guide.css?v={V}">
 <link rel="stylesheet" href="{pre}parks/catalog/catalog.css?v={V}">
-<link rel="stylesheet" href="{pre}assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="{pre}assets/leaflet/leaflet.css?v=20261205">
 <script defer src="{pre}assets/leaflet/leaflet.js"></script>
 <style>
 .season{{display:inline-grid;grid-template-columns:auto auto;border:1px solid #3a4a80;border-radius:2px;overflow:hidden;margin:4px 0 14px}}.season a{{padding:10px 18px;font:500 15px/1 var(--label,sans-serif);text-transform:uppercase;letter-spacing:.1em;color:var(--fg);text-decoration:none}}.season a[aria-current]{{background:#FFD86B;color:#0B1330}}
@@ -635,7 +635,7 @@ def head(title, desc, url, pre):
 def map_js(points, numbered, places=''):
     pts = ','.join('[%s,%s,%s,%s,%s,%s]' % (q[1], q[2], js(q[0]), js(q[3]), js(q[4] if len(q) > 4 else ''), js(q[5] if len(q) > 5 else '')) for q in points)
     pre = '' if not numbered else '../'
-    return f'<script>window.ZG={{points:[{pts}],numbered:{"true" if numbered else "false"},places:{js(places)}}}</script><script defer src="{pre}zg.js?v={V}"></script>'
+    return f'<script>window.ZG={{points:[{pts}],numbered:{"true" if numbered else "false"},places:{js(places)}}}</script><script defer src="{pre}zg.js?v=20261205-attribution"></script>'
 def js(s): return '"' + str(s).replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 import json as _json
