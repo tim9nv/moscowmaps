@@ -21,16 +21,35 @@ def outline_fingerprint(ring):
     return hashlib.blake2s(data, digest_size=8).hexdigest()
 
 
+YEAR_TAGS = (
+    'start_date',
+    'building:start_date',
+    'construction_date',
+    'year_of_construction',
+    'building:year_built',
+    'year_built',
+    'opening_date',
+)
+
+
 def osm_year(tags):
-    for key in ('start_date', 'building:start_date', 'construction_date'):
-        match = re.search(r'(1[6-9]\d\d|20[0-3]\d)', tags.get(key) or '')
+    for key in YEAR_TAGS:
+        match = re.search(r'(1[6-9]\d\d|20[0-2]\d)', tags.get(key) or '')
         if match:
-            return int(match.group(1))
+            year = int(match.group(1))
+            if 1600 <= year <= 2026:
+                return year
     return 0
 
 
-def resolve_year(verified, area, ring):
+def resolve_year(verified, area, ring, *, is_residential=False):
     record = verified.get(str(area.id))
-    if record and record[0] == outline_fingerprint(ring):
-        return record[1], record[2]
-    return osm_year(area.tags), 0
+    tag_year = osm_year(area.tags)
+    if record:
+        if record[0] == outline_fingerprint(ring):
+            return record[1], record[2]
+        if is_residential or record[2] < 0:
+            if tag_year and abs(tag_year - record[1]) > 5:
+                return tag_year, 0
+            return record[1], record[2]
+    return tag_year, 0

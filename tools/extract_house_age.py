@@ -6,7 +6,7 @@
 import osmium, json, sys, os, datetime
 from shapely.geometry import shape, Point
 from shapely.strtree import STRtree
-from house_years import RESIDENTIAL, load_verified, resolve_year
+from house_years import RESIDENTIAL, load_verified, osm_year, resolve_year
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 verified = load_verified()
 BINS = [
@@ -18,26 +18,52 @@ BINS = [
     (2011, 9999, 'с 2011'),
 ]
 pts = []
+part_pts = []
 class H(osmium.SimpleHandler):
     def area(self, a):
-        if a.tags.get('building') not in RESIDENTIAL and str(a.id) not in verified['houses']: return
-        try:
-            ring = [(n.lon, n.lat) for n in next(iter(a.outer_rings()))]
-        except Exception: return
-        if ring:
-            year, source_id = resolve_year(verified['houses'], a, ring)
-            if a.tags.get('building') not in RESIDENTIAL and source_id >= 0:
+        b = a.tags.get('building')
+        bp = a.tags.get('building:part')
+        is_b = b in RESIDENTIAL or str(a.id) in verified['houses']
+        if is_b:
+            try:
+                ring = [(n.lon, n.lat) for n in next(iter(a.outer_rings()))]
+            except Exception:
                 return
-            pts.append((sum(x for x, _ in ring) / len(ring), sum(y for _, y in ring) / len(ring), year, source_id))
+            if ring:
+                is_res = b in RESIDENTIAL
+                year, source_id = resolve_year(verified['houses'], a, ring, is_residential=is_res)
+                if not is_res and source_id >= 0:
+                    return
+                geom = shape({'type': 'Polygon', 'coordinates': [ring]})
+                pts.append([sum(x for x, _ in ring) / len(ring), sum(y for _, y in ring) / len(ring), year, source_id, geom])
+        if bp and bp not in ('no', 'construction', 'demolished', 'proposed', 'ruins'):
+            py = osm_year(a.tags)
+            if py:
+                try:
+                    ring = [(n.lon, n.lat) for n in next(iter(a.outer_rings()))]
+                    if ring:
+                        part_pts.append((Point(sum(x for x, _ in ring) / len(ring), sum(y for _, y in ring) / len(ring)), py))
+                except Exception:
+                    pass
 source_path = sys.argv[1]
 with osmium.io.Reader(source_path) as reader:
     source_timestamp = reader.header().get('osmosis_replication_timestamp')
 H().apply_file(source_path, locations=True)
+if part_pts:
+    ptree = STRtree([pt for pt, _ in part_pts])
+    for row in pts:
+        if row[2] == 0:
+            hits = ptree.query(row[4], predicate='covers')
+            if len(hits):
+                pys = [part_pts[i][1] for i in hits]
+                if pys and max(pys) - min(pys) <= 3:
+                    row[2] = max(pys)
+                    row[3] = 0
 feats = json.load(open(f'{REPO}/tools/data/districts.json', encoding='utf-8'))['features']
 slugs = {n: s for s, n, _ in json.load(open(f'{REPO}/tools/data/districts_list.json', encoding='utf-8'))}
 geoms = [shape(f['geometry']).buffer(0) for f in feats]; tree = STRtree(geoms)
 res = {slugs[f['properties']['n']]: {'all': 0, 'dated': 0, 'verified': 0, 'bins': [0] * len(BINS)} for f in feats}
-for lon, lat, y, source_id in pts:
+for lon, lat, y, source_id, _ in pts:
     p = Point(lon, lat)
     for i in tree.query(p):
         if geoms[i].contains(p):

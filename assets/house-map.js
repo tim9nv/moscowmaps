@@ -33,7 +33,7 @@ function json(url) {
 }
 
 function data(name) {
-  return json(new URL(name + '.json?v=20261122', assets));
+  return json(new URL(name + '.json?v=20261205f', assets));
 }
 
 function getTile(cell) {
@@ -94,7 +94,11 @@ function showCard(feature, title, districtId, point, cell, address = title) {
   const year = feature?.[2];
   const floors = feature?.[3];
   const citation = feature?.[4];
-  const details = [district, floors ? 'Этажей: ' + floors : '', !feature ? 'Адресная точка' : ''].filter(Boolean);
+  const details = [
+    district,
+    floors ? 'Этажей: ' + floors : '',
+    !feature ? 'Адресная точка' : (!year && (address || floors) ? 'нет года в OSM и Дом.МинЖКХ' : '')
+  ].filter(Boolean);
   ui.title.textContent = title;
   ui.year.textContent = year ? 'Год постройки ' + year : 'Год постройки неизвестен';
   ui.detail.textContent = details.join(' · ');

@@ -17,7 +17,7 @@ from shapely import prepare, to_geojson
 from shapely.geometry import Point, shape
 from shapely.strtree import STRtree
 
-from house_years import RESIDENTIAL, load_verified, resolve_year
+from house_years import RESIDENTIAL, load_verified, outline_fingerprint, osm_year, resolve_year
 from reconcile_house_years import address_key
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,8 +87,9 @@ def write(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 
 
-def build(source, output):
+def build(source, output, verified_addrs_path=None):
     verified = load_verified()['houses']
+    verified_addrs = json.loads(verified_addrs_path.read_text(encoding='utf-8')) if verified_addrs_path and verified_addrs_path.exists() else {}
     regions = json.loads((ROOT / 'tools/data/districts.json').read_text(encoding='utf-8'))['features']
     district_rows = json.loads((ROOT / 'tools/data/districts_list.json').read_text(encoding='utf-8'))
     by_name = {row[1]: i for i, row in enumerate(district_rows)}
@@ -112,9 +113,10 @@ def build(source, output):
             return district_ids[matches[0]]
         return new_moscow_id if any(area.covers(point) for area in new_moscow.values()) else moscow_id
 
-    buildings, points = [], []
+    buildings, points, parts, node_years = [], [], [], []
     city = None
     new_moscow = {}
+    stats = {'drift': 0, 'from_part': 0, 'level_from_part': 0, 'from_node': 0, 'from_verified_addr': 0}
     factory = osmium.geom.GeoJSONFactory()
 
     class Extract(osmium.SimpleHandler):
@@ -124,15 +126,22 @@ def build(source, output):
             lon, lat = node.location.lon, node.location.lat
             names = address(node.tags, in_zelenograd(lon, lat))
             if names:
-                points.append((names, Point(lon, lat)))
+                pt = Point(lon, lat)
+                points.append((names, pt))
+                ny = osm_year(node.tags)
+                if ny:
+                    node_years.append((pt, ny))
 
         def area(self, area):
             nonlocal city
             tags = area.tags
             building = tags.get('building')
+            bpart = tags.get('building:part')
             relation = 0 if area.from_way() else area.orig_id()
             border = relation == MOSCOW_RELATION or relation in NEW_MOSCOW_RELATIONS
-            if not border and (not building or building in ('no', 'construction', 'demolished', 'proposed', 'ruins')):
+            is_bldg = bool(building and building not in ('no', 'construction', 'demolished', 'proposed', 'ruins'))
+            is_part = bool(bpart and bpart not in ('no', 'construction', 'demolished', 'proposed', 'ruins'))
+            if not border and not is_bldg and not is_part:
                 return
             try:
                 geometry = shape(json.loads(factory.create_multipolygon(area)))
@@ -146,12 +155,24 @@ def build(source, output):
                 return
             if not geometry.is_valid or geometry.is_empty:
                 return
+            level_m = re.match(r'\d+', tags.get('building:levels', ''))
+            level_val = min(int(level_m[0]), 120) if level_m else 0
+            if is_part and not is_bldg:
+                py = osm_year(tags)
+                if py or level_val:
+                    parts.append((geometry, py, level_val))
+                return
             outer = [(node.lon, node.lat) for node in next(iter(area.outer_rings()))]
-            year, source_id = resolve_year(verified, area, outer)
-            level = re.match(r'\d+', tags.get('building:levels', ''))
+            is_res = building in RESIDENTIAL
+            year, source_id = resolve_year(verified, area, outer, is_residential=is_res)
+            if source_id and verified.get(str(area.id), [None])[0] != outline_fingerprint(outer):
+                stats['drift'] += 1
             names = address(tags, in_zelenograd(*outer[0])) if tags.get('addr:housenumber') else ()
-            buildings.append((str(area.id), geometry, names, year, min(int(level[0]), 120) if level else 0,
-                              source_id, building in RESIDENTIAL))
+            buildings.append([str(area.id), geometry, names, year, level_val, source_id, is_res])
+            if is_part:
+                py = osm_year(tags)
+                if py or level_val:
+                    parts.append((geometry, py, level_val))
 
     with osmium.io.Reader(str(source)) as reader:
         date = reader.header().get('osmosis_replication_timestamp') or reader.header().get('timestamp')
@@ -164,11 +185,18 @@ def build(source, output):
     for area in new_moscow.values():
         prepare(area)
     points = [(names, pt) for names, pt in points if city.covers(pt)]
+    node_years = [(pt, ny) for pt, ny in node_years if city.covers(pt)]
+    part_pts = [g.representative_point() for g, _, _ in parts]
+    in_city_parts = [i for i in STRtree(part_pts).query(city, predicate='covers')] if parts else []
+    parts = [parts[i] for i in in_city_parts]
+    part_pts = [part_pts[i] for i in in_city_parts]
+    parts_tree = STRtree(part_pts) if parts else None
+    ny_tree = STRtree([pt for pt, _ in node_years]) if node_years else None
     positions = [building[1].representative_point() for building in buildings]
     in_city = [i for i in STRtree(positions).query(city, predicate='covers')]
     buildings = [buildings[i] for i in in_city]
     positions = [positions[i] for i in in_city]
-    print(f'Moscow: {len(buildings)} footprints, {len(points)} address points', flush=True)
+    print(f'Moscow: {len(buildings)} footprints, {len(points)} address points, {len(parts)} parts', flush=True)
 
     tree = STRtree([building[1] for building in buildings])
     names_by_building = [set(building[2]) for building in buildings]
@@ -181,6 +209,44 @@ def build(source, output):
                 outline.update(names)
                 continue
         standalone.append((names, point))
+
+    for b, names in zip(buildings, names_by_building):
+        geometry = b[1]
+        if (b[3] == 0 or b[4] == 0) and parts_tree is not None:
+            phits = parts_tree.query(geometry, predicate='covers')
+            if len(phits):
+                if b[3] == 0:
+                    pys = [parts[i][1] for i in phits if parts[i][1] > 0]
+                    if pys and max(pys) - min(pys) <= 3:
+                        b[3] = max(pys)
+                        b[5] = 0
+                        stats['from_part'] += 1
+                if b[4] == 0:
+                    pls = [parts[i][2] for i in phits if parts[i][2] > 0]
+                    if pls:
+                        b[4] = max(pls)
+                        stats['level_from_part'] += 1
+        if b[3] == 0 and ny_tree is not None:
+            nhits = ny_tree.query(geometry, predicate='covers')
+            if len(nhits):
+                nys = {node_years[i][1] for i in nhits}
+                if len(nys) == 1:
+                    b[3] = next(iter(nys))
+                    b[5] = 0
+                    stats['from_node'] += 1
+        if b[3] == 0 and b[6] and verified_addrs and names:
+            v_hits = set()
+            for st, num in names:
+                ak = address_key(st, num)
+                if ak:
+                    val = verified_addrs.get('|'.join(ak))
+                    if val:
+                        v_hits.add(tuple(val))
+            if len(v_hits) == 1:
+                vy, vsid = next(iter(v_hits))
+                b[3] = vy
+                b[5] = vsid
+                stats['from_verified_addr'] += 1
 
     aliases = defaultdict(set)
     street_data = json.loads((ROOT / 'assets/streets.json').read_text(encoding='utf-8'))
@@ -236,12 +302,16 @@ def build(source, output):
     for path in output.glob('*.json'):
         if path.name not in expected and re.fullmatch(r'(?:a\d+|t\d+-\d+)\.json', path.name):
             path.unlink()
-    print(f'{len(tiles)} tiles. {mapped} addressed outlines; {known} with a year.', flush=True)
+    recent = sum(1 for row in buildings if row[3] >= 2018)
+    total_dated = sum(1 for row in buildings if row[3] > 0)
+    print(f'{len(tiles)} tiles. {mapped} addressed outlines ({known} with year). Total dated: {total_dated}, 2018-2026: {recent}.', flush=True)
+    print(f'Enrichment stats: {stats}', flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('--output', type=Path, default=ROOT / 'assets/house-map')
+    parser.add_argument('--verified-addrs', type=Path, default=None)
     args = parser.parse_args()
-    build(args.source, args.output)
+    build(args.source, args.output, args.verified_addrs)
