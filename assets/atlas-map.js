@@ -89,7 +89,7 @@ async function render() {
   }
   const context = {mode, map, group, point: selected?.point || null, outline: selected?.outline, panel, active};
   try {
-    await import('./atlas-layers.js?v=20261205c');
+    await import('./atlas-layers.js?v=20261205d');
     if (active()) await window.AtlasLayers.show(context);
   } catch {
     if (active()) {

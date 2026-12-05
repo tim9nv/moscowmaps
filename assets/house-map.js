@@ -12,6 +12,7 @@ const periods = [[1956, 'до 1957', '#b08cff'], [1968, '1957–1968', '#f2a65a'
   [1980, '1969–1980', '#e8e08a'], [1991, '1981–1991', '#9fd8a0'],
   [2010, '1992–2010', '#5cc8d6'], [Infinity, 'с 2011', '#ff7fb0']];
 const unknown = '#69779c';
+const motionOk = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const assets = new URL('./house-map/', import.meta.url);
 const zoomForHouses = 16;
 const tileCache = new Map();
@@ -21,6 +22,7 @@ let selected = null;
 let review;
 let map, info, layer, highlight, choiceMarkers, available;
 let ageColors = !neighborhoodMode;
+let activeEra = null;
 const nearby = new Map();
 
 function json(url) {
@@ -116,6 +118,12 @@ function showCard(feature, title, districtId, point, cell, address = title) {
     ? houseShape(feature, {pane: 'house-selection', color: '#fff', weight: 3, fillColor: '#ffd86b', fillOpacity: .88, interactive: false})
     : L.circleMarker(point, {pane: 'house-selection', radius: 10, color: '#fff', weight: 3, fillColor: '#ffd86b', fillOpacity: 1, interactive: false});
   highlight.addLayer(shape);
+  highlight.addLayer(L.marker(point, {
+    pane: 'house-selection',
+    interactive: false,
+    keyboard: false,
+    icon: L.divIcon({className: 'house-pulse-pin', iconSize: [44, 44], iconAnchor: [22, 22]})
+  }));
   if (neighborhoodMode || atlasMode) {
     const outline = atlasMode && feature ? shape.getLatLngs().map(polygon =>
       polygon[0].map(vertex => [vertex.lat, vertex.lng])) : undefined;
@@ -154,7 +162,11 @@ async function openResult(result, focus = true) {
   if (request !== sequence) return;
   ui.status.textContent = '';
   ui.address.value = label(name, number);
-  if (focus) map.setView([lat, lon], atlasMode ? 17 : 18, {animate: false});
+  if (focus) {
+    const targetZoom = atlasMode ? 17 : 18;
+    if (motionOk()) map.flyTo([lat, lon], targetZoom, {duration: .65, easeLinearity: .35});
+    else map.setView([lat, lon], targetZoom, {animate: false});
+  }
   showCard(feature, ui.address.value, districtId, [lat, lon], cell);
 }
 
@@ -181,7 +193,8 @@ function choices(results, message = 'Найдено несколько совп�
   }
   ui.matches.hidden = false;
   map.invalidateSize({pan: false});
-  map.fitBounds(positions, {padding: [35, 35], maxZoom: 17, animate: false});
+  if (motionOk()) map.flyToBounds(positions, {padding: [35, 35], maxZoom: 17, duration: .55, easeLinearity: .35});
+  else map.fitBounds(positions, {padding: [35, 35], maxZoom: 17, animate: false});
   ui.matches.querySelector('button').focus({preventScroll: true});
 }
 
@@ -223,6 +236,45 @@ function cellAt(location) {
   return [Math.floor(pixel.x / 256), Math.floor(pixel.y / 256)];
 }
 
+function classifyBuilding(row) {
+  if (row[2]) return {era: periods.findIndex(p => row[2] <= p[0]), aux: false};
+  return {era: 6, aux: !row[3] && !(row[5] && row[5].length)};
+}
+
+function buildingStyle(row) {
+  if (!ageColors) {
+    return {color: '#263656', weight: 1, opacity: .85, fillColor: '#72839b', fillOpacity: .22};
+  }
+  const {era, aux} = classifyBuilding(row);
+  if (aux) {
+    return {
+      color: '#243554',
+      weight: .55,
+      opacity: activeEra === null ? .45 : .15,
+      fillColor: '#1a2742',
+      fillOpacity: activeEra === null ? .22 : .06
+    };
+  }
+  const fillColor = era < 6 ? periods[era][2] : '#5c6b90';
+  if (activeEra !== null) {
+    if (era === activeEra) {
+      return {color: '#f2f5ff', weight: 1.2, opacity: .95, fillColor, fillOpacity: .92};
+    }
+    return {color: '#243554', weight: .5, opacity: .22, fillColor, fillOpacity: .1};
+  }
+  return {
+    color: '#1b2740',
+    weight: .9,
+    opacity: .9,
+    fillColor,
+    fillOpacity: era < 6 ? .84 : .55
+  };
+}
+
+function applyEraStyles() {
+  for (const {polygon, row} of nearby.values()) polygon.setStyle(buildingStyle(row));
+}
+
 async function drawVisible() {
   const run = ++visibleRun;
   if (map.getZoom() < zoomForHouses) {
@@ -248,15 +300,14 @@ async function drawVisible() {
       if (!atlasMode || info.districts[row[6]]?.[0]) features.set(row[0], {row, cell: cells[i].cell});
     }
   }
-  for (const [id, polygon] of nearby) {
+  for (const [id, entry] of nearby) {
     if (features.has(id)) continue;
-    layer.removeLayer(polygon);
+    layer.removeLayer(entry.polygon);
     nearby.delete(id);
   }
   for (const [id, {row, cell}] of features) {
     if (nearby.has(id)) continue;
-    const ageColor = row[2] ? periods.find(period => row[2] <= period[0])[2] : unknown;
-    const polygon = houseShape(row, {color: '#263656', weight: 1, fillColor: ageColors ? ageColor : '#72839b', fillOpacity: ageColors ? .78 : .22});
+    const polygon = houseShape(row, buildingStyle(row));
     polygon.on('click', event => {
       sequence++;
       clearChoices();
@@ -267,18 +318,33 @@ async function drawVisible() {
       showCard(row, names.join(' · ') || 'Дом на карте', row[6], point, cell, names[0] || '');
     });
     layer.addLayer(polygon);
-    nearby.set(id, polygon);
+    nearby.set(id, {polygon, row});
+  }
+}
+
+function syncLegendButtons() {
+  for (const btn of ui.legend.querySelectorAll('.era-btn')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.era) === activeEra));
   }
 }
 
 function legend() {
-  for (const [, title, color] of [...periods, [0, 'год неизвестен', unknown]]) {
-    const item = document.createElement('span');
+  for (const [idx, [, title, color]] of [...periods, [0, 'год неизвестен', unknown]].entries()) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'era-btn';
+    button.dataset.era = String(idx);
+    button.setAttribute('aria-pressed', 'false');
     const swatch = document.createElement('i');
     swatch.style.setProperty('--swatch', color);
     swatch.setAttribute('aria-hidden', 'true');
-    item.append(swatch, title);
-    ui.legend.append(item);
+    button.append(swatch, title);
+    button.onclick = () => {
+      activeEra = activeEra === idx ? null : idx;
+      syncLegendButtons();
+      applyEraStyles();
+    };
+    ui.legend.append(button);
   }
 }
 
@@ -337,7 +403,7 @@ function init(index) {
     zoomControl: false,
     scrollWheelZoom: true,
     touchZoom: true,
-    zoomAnimation: false,
+    zoomAnimation: true,
     minZoom: 8,
     maxZoom: 20,
     zoomSnap: 0.25,
@@ -364,8 +430,10 @@ function init(index) {
   const closeCard = atlasMode ? () => { ui.card.hidden = true; } : clearSelection;
   ui.close.onclick = closeCard;
   ui.card.addEventListener('keydown', event => { if (event.key === 'Escape') closeCard(); });
-  const reset = () => map.fitBounds(bounds, {padding: [14, 14], animate: false});
-  reset();
+  const reset = (animate = false) => animate && motionOk()
+    ? map.flyToBounds(bounds, {padding: [14, 14], duration: .55, easeLinearity: .35})
+    : map.fitBounds(bounds, {padding: [14, 14], animate: false});
+  reset(false);
   map.on('moveend', drawVisible);
   ui.reset.disabled = false;
   ui.reset.onclick = () => {
@@ -374,7 +442,7 @@ function init(index) {
     ui.address.value = '';
     clearChoices();
     clearSelection();
-    reset();
+    reset(true);
   };
   ui.status.textContent = '';
   ui.search.addEventListener('submit', search);
@@ -388,6 +456,10 @@ function init(index) {
     const setAgeColors = enabled => {
       if (ageColors === enabled) return;
       ageColors = enabled;
+      if (!enabled) {
+        activeEra = null;
+        syncLegendButtons();
+      }
       layer.clearLayers();
       nearby.clear();
       drawVisible();

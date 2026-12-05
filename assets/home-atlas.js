@@ -1,5 +1,5 @@
-import {normalize, splitAddress, findStreets} from './street-search.js?v=20261205c';
-import {displayAddress} from './house-address.js?v=20261205c';
+import {normalize, splitAddress, findStreets} from './street-search.js?v=20261205d';
+import {displayAddress} from './house-address.js?v=20261205d';
 
 const OKR = [
   ['ЦАО', 'Центральный', 'cao'],
@@ -138,7 +138,7 @@ async function render() {
   }
   const context = {mode, map, group, point: selected?.point || null, outline: selected?.outline, panel, active};
   try {
-    await import('./atlas-layers.js?v=20261205c');
+    await import('./atlas-layers.js?v=20261205d');
     if (active()) await window.AtlasLayers.show(context);
   } catch {
     if (active()) {
@@ -433,7 +433,12 @@ canvas.addEventListener('atlas-map-show-area', () => {
 
 selectedButton.onclick = () => {
   if (!selected) return;
-  map.setView(selected.point, Math.max(16, map.getZoom()), {animate: false});
+  const targetZ = Math.max(16, map.getZoom());
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    map.flyTo(selected.point, targetZ, {duration: .55, easeLinearity: .35});
+  } else {
+    map.setView(selected.point, targetZ, {animate: false});
+  }
   card.hidden = false;
   if (matchMedia('(max-width:760px)').matches) canvas.scrollIntoView({block: 'center'});
   writeView();

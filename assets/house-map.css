@@ -82,9 +82,15 @@ main { padding-block: 34px 32px; }
   border: 1px solid var(--line); border-radius: 4px; color: var(--text); background: var(--panel);
 }
 .house-reset:disabled { visibility: hidden; }
-#house-legend { display: flex; flex-wrap: wrap; gap: 6px 13px; margin: 8px 0 0; color: var(--muted); font-size: 13px; }
-#house-legend span { white-space: nowrap; }
-#house-legend i { display: inline-block; width: 11px; height: 11px; background: var(--swatch); margin-right: 5px; }
+#house-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+#house-legend .era-btn { display: inline-flex; align-items: center; min-height: 30px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); color: var(--muted); font: inherit; font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+#house-legend .era-btn:hover { border-color: var(--accent); color: var(--text); }
+#house-legend .era-btn[aria-pressed="true"] { border-color: var(--accent); background: rgba(255, 216, 107, .16); color: var(--text); font-weight: 600; }
+#house-legend i { display: inline-block; width: 11px; height: 11px; background: var(--swatch); margin-right: 6px; border-radius: 2px; flex: none; }
+@keyframes housePulse { 0% { transform: scale(.45); opacity: .95; } 100% { transform: scale(1.35); opacity: 0; } }
+.house-pulse-pin { pointer-events: none; }
+.house-pulse-pin::after { content: ""; display: block; width: 100%; height: 100%; box-sizing: border-box; border: 2.5px solid #ffd86b; border-radius: 50%; background: rgba(255, 216, 107, .18); animation: housePulse 1.8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .house-pulse-pin::after { animation: none; opacity: .75; transform: scale(.85); } }
 .house-note { margin: 7px 0 0; font-size: 13px; color: var(--muted); }
 @media (max-width: 760px) {
   .house-header > div, main { width: calc(100% - 28px); }

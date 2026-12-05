@@ -59,6 +59,7 @@ function legend(rows) {
 }
 
 const locale = value => value.toLocaleString('ru-RU', {maximumFractionDigits: 1});
+const motionOk = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function makeDistrictCard(feature, mode) {
   const p = feature.properties;
@@ -128,15 +129,47 @@ function districts(context, data, bands, cardSlot) {
   const lookup = (latlng) => data.districts.find(feature => contains(feature.geometry, latlng));
   const selected = point && lookup(point);
   let focus = selected;
+  let hovered = null;
   const style = feature => {
     const close = map.getZoom() >= 15;
-    const selected = feature === focus;
-    return {pane: layerPane(map), interactive: false, weight: selected ? 2.75 : 1.15,
-      color: selected ? '#16314c' : '#344760', opacity: selected ? .95 : .64,
+    const isSel = feature === focus;
+    const isHov = feature === hovered && !isSel;
+    return {
+      pane: layerPane(map),
+      interactive: false,
+      weight: isSel ? 2.75 : isHov ? 2.2 : 1.15,
+      color: isSel ? '#ffd86b' : isHov ? '#fff2c2' : '#344760',
+      opacity: isSel ? .98 : isHov ? .92 : .64,
       fillColor: band(feature.properties[key], bands)?.[2] || '#718098',
-      fillOpacity: close ? (selected ? .22 : .12) : .71};
+      fillOpacity: close ? (isSel ? .24 : isHov ? .2 : .12) : (isHov ? .84 : isSel ? .78 : .71)
+    };
   };
   const geo = L.geoJSON(data.districts, {interactive: false, pane:layerPane(map), style}).addTo(group);
+  const pill = node('div', '', 'atlas-hover-pill');
+  pill.setAttribute('aria-hidden', 'true');
+  pill.hidden = true;
+  map.getContainer().append(pill);
+  context.group.once('remove', () => pill.remove());
+  const updatePill = f => {
+    if (!f) {
+      pill.hidden = true;
+      return;
+    }
+    const p = f.properties;
+    const sw = node('i');
+    sw.style.setProperty('--swatch', band(p[key], bands)?.[2] || '#718098');
+    let metric = '';
+    if (mode === 'prices') metric = p.price == null ? 'нет данных' : locale(p.price) + ' ₽/м²';
+    else if (mode === 'ecology') metric = p.eco == null ? 'нет данных' : locale(p.eco) + ' / 10';
+    else metric = locale(p.score) + ' · #' + p.rank;
+    pill.replaceChildren(
+      sw,
+      node('strong', p.name),
+      node('span', p.okrug, 'ahp-okr'),
+      node('b', metric, 'ahp-val')
+    );
+    pill.hidden = false;
+  };
   const render = f => cardSlot.replaceChildren(f ? makeDistrictCard(f, mode) : node('p', 'Нажмите на район или найдите дом по адресу.'));
   render(selected);
   const focusDistrict = e => {
@@ -146,11 +179,34 @@ function districts(context, data, bands, cardSlot) {
     geo.setStyle(style);
     render(f);
     map.closePopup();
-    map.fitBounds(L.geoJSON(f).getBounds(), {maxZoom: 13.5, padding: [36, 36], animate: false});
+    const b = L.geoJSON(f).getBounds();
+    if (motionOk()) map.flyToBounds(b, {maxZoom: 13.5, padding: [36, 36], duration: .6, easeLinearity: .35});
+    else map.fitBounds(b, {maxZoom: 13.5, padding: [36, 36], animate: false});
   };
   map.getContainer().addEventListener('atlas-focus-district', focusDistrict);
   context.group.once('remove', () => map.getContainer().removeEventListener('atlas-focus-district', focusDistrict));
-  listen(context, 'zoomend', () => geo.setStyle(style));
+  const onLeave = () => {
+    if (hovered) {
+      hovered = null;
+      geo.setStyle(style);
+    }
+    updatePill(null);
+  };
+  map.getContainer().addEventListener('mouseleave', onLeave);
+  context.group.once('remove', () => map.getContainer().removeEventListener('mouseleave', onLeave));
+  listen(context, 'zoomend', () => {
+    if (map.getZoom() >= 16) onLeave();
+    geo.setStyle(style);
+  });
+  listen(context, 'mousemove', e => {
+    if (!context.active() || !window.matchMedia('(hover: hover)').matches || map.getZoom() >= 16) return;
+    const f = lookup([e.latlng.lat, e.latlng.lng]) || null;
+    if (f !== hovered) {
+      hovered = f;
+      geo.setStyle(style);
+      updatePill(f);
+    }
+  });
   listen(context, 'click', e => {
     // The address controller owns house clicks; clicking empty space still reads the district.
     if (!context.active() || (map.getZoom() >= 16 && e.propagatedFrom instanceof L.Path)) return;
@@ -168,21 +224,47 @@ function transport(context, data, detail) {
   const lines = L.layerGroup();
   const dots = L.layerGroup().addTo(group);
   const pane = layerPane(map);
+  const linesByColor = new Map();
+  const dotsByColor = new Map();
   for (const [color, , points] of data.rail.segments) {
-    L.polyline(points.map(([x,y]) => [y,x]), {pane, color, weight:2.5, opacity:.92, interactive:false}).addTo(lines);
+    const poly = L.polyline(points.map(([x,y]) => [y,x]), {pane, color, weight:2.5, opacity:.92, interactive:false}).addTo(lines);
+    if (!linesByColor.has(color)) linesByColor.set(color, []);
+    linesByColor.get(color).push(poly);
   }
+  let activeColor = null;
+  const baseRadius = () => map.getZoom() < 11 ? 2.1 : map.getZoom() < 13 ? 3 : 6;
+  const syncHighlight = () => {
+    const r = baseRadius();
+    for (const [color, arr] of linesByColor) {
+      const hit = !activeColor || color === activeColor;
+      const w = activeColor && color === activeColor ? 4.4 : activeColor ? 1.8 : 2.5;
+      const op = hit ? .96 : .2;
+      for (const poly of arr) poly.setStyle({weight: w, opacity: op});
+    }
+    for (const [color, arr] of dotsByColor) {
+      const hot = activeColor && color === activeColor;
+      const op = !activeColor || hot ? 1 : .3;
+      for (const marker of arr) {
+        marker.setRadius(hot ? r + 1.6 : r);
+        marker.setStyle({color: hot ? '#ffffff' : '#17213b', weight: hot ? 1.8 : 1.2, fillOpacity: op, opacity: op});
+      }
+    }
+  };
   const setZoom = () => {
     if (map.getZoom() <= 13 && !group.hasLayer(lines)) group.addLayer(lines);
     if (map.getZoom() > 13 && group.hasLayer(lines)) group.removeLayer(lines);
-    const r = map.getZoom() < 11 ? 2.1 : map.getZoom() < 13 ? 3 : 6;
-    dots.eachLayer(marker => marker.setRadius(r));
+    syncHighlight();
   };
   for (const [lng, lat, color, kind, name] of data.rail.stations) {
     const label = name + ' · ' + kinds[kind];
     const marker = L.circleMarker([lat,lng], {pane, color:'#17213b', weight:1.2, fillColor:color,
       fillOpacity:1, bubblingMouseEvents:false}).addTo(dots);
+    if (!dotsByColor.has(color)) dotsByColor.set(color, []);
+    dotsByColor.get(color).push(marker);
     marker.bindTooltip(node('span', label), {direction:'top'});
     marker.bindPopup(node('strong', label));
+    marker.on('mouseover', () => { activeColor = color; syncHighlight(); });
+    marker.on('mouseout', () => { activeColor = null; syncHighlight(); });
   }
   if (point) {
     let nearest;
@@ -199,7 +281,9 @@ function transport(context, data, detail) {
     const f = data.districts.find(feature => feature.properties.slug === e.detail?.slug);
     if (!f || !context.active()) return;
     map.closePopup();
-    map.fitBounds(L.geoJSON(f).getBounds(), {maxZoom: 13.5, padding: [36, 36], animate: false});
+    const b = L.geoJSON(f).getBounds();
+    if (motionOk()) map.flyToBounds(b, {maxZoom: 13.5, padding: [36, 36], duration: .6, easeLinearity: .35});
+    else map.fitBounds(b, {maxZoom: 13.5, padding: [36, 36], animate: false});
     detail.replaceChildren(makeDistrictCard(f, 'districts'));
   };
   map.getContainer().addEventListener('atlas-focus-district', focusDistrict);
