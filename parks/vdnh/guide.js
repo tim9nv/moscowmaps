@@ -14,10 +14,18 @@ const categories = (window.parkGuide && window.parkGuide.categories) || {
 };
 const get = id => document.getElementById(id);
 const normalize = text => text.toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/[№\s]+/g, "");
+const motionOk = () => !window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const status = get("status");
 const locate = get("locate");
-const map = window.L ? L.map("map", { scrollWheelZoom: true, zoomSnap: 0.25 }) : null;
-// В углу карты только «© OpenStreetMap»: её требует лицензия карты. Упоминание Leaflet убрано по просьбе владельца (лицензия Leaflet подписи на карте не требует).
+const map = window.L ? L.map("map", {
+  scrollWheelZoom: true,
+  zoomSnap: 0.25,
+  zoomDelta: 0.75,
+  wheelPxPerZoomLevel: 50,
+  wheelDebounceTime: 20,
+  zoomAnimation: true,
+}) : null;
+// В углу карты только «© OpenStreetMap»: её требует лицензия данных. Упоминание Leaflet убрано по просьбе владельца.
 if (map) map.attributionControl.setPrefix(false);
 const bounds = parkBounds || [[55.824, 37.608], [55.844, 37.648]];
 const routeBanner = get("selected-route");
@@ -25,6 +33,7 @@ let category = "all";
 let activeRoute = null;
 let watch = null;
 let userLayer = null;
+let focusPin = null;
 let firstFix = true;
 const markers = new Map();
 const MINOR = new Set(["food", "wc", "water", "play", "art"]);
@@ -92,13 +101,11 @@ function popup(place, isApproach = false) {
 if (map) {
   map.attributionControl.setPrefix(false);
   map.fitBounds(bounds, { padding: [12, 12] }); farClass();
-  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(map);
-  tiles.on("tileerror", () => {
-    if (!status.textContent) status.textContent = "Подложка временно недоступна. Маршруты и точки можно посмотреть на карте или в списке.";
-  });
+  import("../../assets/atlas-base.js?v=20261205e")
+    .then(({ mountBase }) => mountBase(map, { parkInteractive: false }))
+    .catch(() => {
+      if (!status.textContent) status.textContent = "Подложка временно недоступна. Маршруты и точки можно посмотреть на карте или в списке.";
+    });
   L.control.scale({ imperial: false }).addTo(map);
   for (const place of places) {
     const color = categories[place.category][2];
@@ -147,7 +154,9 @@ function renderPlaces() {
     button.append(badge(place.category, 12), place.name);
     button.type = "button";
     button.addEventListener("click", () => {
-      map.setView([place.lat, place.lon], Math.max(17, map.getZoom()));
+      const targetZoom = Math.max(17, map.getZoom());
+      if (motionOk()) map.flyTo([place.lat, place.lon], targetZoom, { duration: 0.55 });
+      else map.setView([place.lat, place.lon], targetZoom);
       markers.get(place.id).addTo(map).openPopup();
       get("map-section").scrollIntoView({ block: "start" });
     });
@@ -234,8 +243,8 @@ function drawRoute(route) {
   trackOverview = legIndex < 0;
   displayedTrack = trackOverview ? route.track : getLegs(route)[legIndex];
   map.closePopup();
-  L.polyline(displayedTrack, { color: "#fff", weight: 10, interactive: false }).addTo(routeLayer);
-  const line = L.polyline(displayedTrack, { color: "#713887", weight: 6, interactive: false }).addTo(routeLayer);
+  L.polyline(displayedTrack, { color: "#070d22", weight: 10, opacity: 0.88, interactive: false }).addTo(routeLayer);
+  const line = L.polyline(displayedTrack, { color: "#c87dff", weight: 5.5, interactive: false }).addTo(routeLayer);
   const last = route.stops.length - 1;
   const loop = route.stops[0] === route.stops[last] && route.approaches[0].join() === route.approaches[last].join();
   route.stops.forEach((id, index) => {
@@ -326,8 +335,39 @@ for (const link of document.querySelectorAll("[data-place]")) {
     const place = byId.get(link.dataset.place);
     if (!place || !map) return;
     if (activeRoute) showRoute(routes.find(route => route.id === activeRoute));
-    map.setView([place.lat, place.lon], 17);
+    if (motionOk()) map.flyTo([place.lat, place.lon], 17, { duration: 0.55 });
+    else map.setView([place.lat, place.lon], 17);
     markers.get(place.id).addTo(map).openPopup();
+  });
+}
+
+for (const btn of document.querySelectorAll("[data-focus]")) {
+  btn.addEventListener("click", () => {
+    if (!map) return;
+    const raw = btn.dataset.focus || "";
+    const parts = raw.split(",");
+    const lat = Number(parts[0]);
+    const lon = Number(parts[1]);
+    const label = parts.slice(2).join(",").trim() || parkName;
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    if (activeRoute) showRoute(routes.find(route => route.id === activeRoute));
+    if (focusPin) { focusPin.remove(); focusPin = null; }
+    get("map-section").scrollIntoView({ behavior: motionOk() ? "smooth" : "auto", block: "start" });
+    if (motionOk()) map.flyTo([lat, lon], 17, { duration: 0.55 });
+    else map.setView([lat, lon], 17);
+    let nearest = null;
+    let bestDist = 40;
+    for (const place of places) {
+      const d = map.distance([lat, lon], [place.lat, place.lon]);
+      if (d < bestDist) { bestDist = d; nearest = place; }
+    }
+    const pinIcon = L.divIcon({ className: "park-focus-pin", iconSize: [26, 26], iconAnchor: [13, 13] });
+    focusPin = L.marker([lat, lon], { icon: pinIcon, interactive: false, zIndexOffset: 900 }).addTo(map);
+    if (nearest && markers.has(nearest.id)) {
+      markers.get(nearest.id).addTo(map).openPopup();
+    } else {
+      L.popup({ offset: [0, -8] }).setLatLng([lat, lon]).setContent(`<strong>${label.replace(/</g, "&lt;")}</strong>`).openOn(map);
+    }
   });
 }
 
@@ -428,13 +468,13 @@ if (map && trailSource) {
   const toggle = get("trail-toggle");
   const trailStatus = get("trail-status");
   const trailStyles = {
-    boundary: { color: "#397460", weight: 2, opacity: 0.6, fill: false, dashArray: "5 6" },
-    excluded: { color: "#807365", weight: 1, opacity: 0.5, fillColor: "#807365", fillOpacity: 0.13 },
-    paved: { color: "#007466", weight: 3 },
-    unpaved: { color: "#884921", weight: 3, dashArray: "7 5" },
-    boardwalk: { color: "#1966a0", weight: 4, dashArray: "11 3" },
-    steps: { color: "#a32646", weight: 4, dashArray: "1 5" },
-    unknown: { color: "#515c63", weight: 2.5, dashArray: "2 4" },
+    boundary: { color: "#8beab5", weight: 2.2, opacity: 0.85, fill: false, dashArray: "6 5" },
+    excluded: { color: "#c99a78", weight: 1.2, opacity: 0.7, fillColor: "#3a2520", fillOpacity: 0.35 },
+    paved: { color: "#ffd86b", weight: 3 },
+    unpaved: { color: "#e8a86b", weight: 2.8, dashArray: "7 5" },
+    boardwalk: { color: "#7cc8ff", weight: 3.6, dashArray: "10 3" },
+    steps: { color: "#ff7a96", weight: 3.8, dashArray: "2 5" },
+    unknown: { color: "#a5b8d9", weight: 2.2, dashArray: "2 4" },
   };
   const pane = map.createPane("park-trails");
   pane.style.zIndex = "350";

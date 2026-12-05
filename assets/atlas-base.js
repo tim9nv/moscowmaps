@@ -34,7 +34,9 @@ function labelPosition(map, road) {
   return best && map.containerPointToLatLng(best);
 }
 
-export async function mountBase(map) {
+export async function mountBase(map, opts = {}) {
+  const interactiveParks = opts.parkInteractive !== false;
+  const parkPrefix = opts.parkPrefix ?? 'parks/';
   const [base, parkData] = await Promise.all([read('atlas-base.json'), read('district-parks.json')]);
   map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>');
   map.createPane('atlas-ground').style.zIndex = '300';
@@ -81,11 +83,11 @@ export async function mountBase(map) {
     for (const park of parks) {
       if (!bounds.intersects(park.bounds)) continue;
       for (const polygon of park.parts) {
-        const shape = L.polygon(polygon, {...ground, interactive: zoom >= 13, color:'#68ae89',
+        const shape = L.polygon(polygon, {...ground, interactive: interactiveParks && zoom >= 13, color:'#68ae89',
           weight: zoom >= 14 ? 1.6 : .65, fillColor:'#285f54', fillOpacity:.83}).addTo(drawing);
-        if (zoom >= 13) {
+        if (interactiveParks && zoom >= 13) {
           const link = document.createElement('a');
-          link.href = 'parks/' + park.slug;
+          link.href = parkPrefix + park.slug;
           link.textContent = park.name;
           shape.bindPopup(link);
         }

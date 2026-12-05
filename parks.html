@@ -26,7 +26,7 @@
 .topbar .tabs a.nm{margin-left:13px;position:relative;box-shadow:inset 0 0 0 1px var(--nav-line)}
 .topbar .tabs a.nm:before{content:"";position:absolute;left:-9px;top:6px;bottom:6px;width:1px;background:var(--nav-line)}
 @media (max-width:560px){.topbar .tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px}}
-.walks{margin:14px 0 18px}.walks h2{margin:0 0 10px}.walks-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}.walks-g a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;background:#22614c;color:#fff;text-decoration:none}.walks-g a:hover{background:#1b4f3e}.walks-all{display:block;margin-top:10px;padding:14px 16px;border-radius:14px;border:2px solid #22614c;color:inherit;text-decoration:none;font-weight:600;text-align:center}.walks-all:hover{background:var(--soft)}.walks-g b{font-size:17px}.walks-g span{font-size:13.5px;opacity:.9;line-height:1.4}
+.walks{margin:14px 0 18px}.walks-hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 14px;margin-bottom:10px}.walks-hd h2{margin:0}.walks-cnt{font-size:13px;color:var(--muted)}.walks-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.walks-tabs button{min-height:36px;padding:6px 12px;border:1px solid var(--line,#27376B);border-radius:3px;background:var(--surface,#0F1A3C);color:var(--fg,#F2F5FF);font:500 13.5px/1 var(--label,"Fira Sans Extra Condensed",sans-serif);letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:border-color .15s,background .15s,color .15s}.walks-tabs button:hover{border-color:var(--gold,#FFD86B);color:var(--gold,#FFD86B)}.walks-tabs button[aria-pressed="true"]{background:var(--gold,#FFD86B);border-color:var(--gold,#FFD86B);color:#0B1330;font-weight:600}.walks-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:9px}.walks-g a{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid #2b4e43;border-radius:3px;background:linear-gradient(180deg,#143a31 0%,#0f2336 100%);color:#F2F5FF;text-decoration:none;transition:border-color .15s,background .15s}.walks-g a:hover{border-color:#FFD86B;background:linear-gradient(180deg,#19473c 0%,#132c44 100%)}.walks-g .wk-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.walks-g b{font:500 17px/1.15 var(--display,Georgia,serif);color:#F2F5FF}.walks-g small{flex:none;font:500 11.5px/1 var(--label,sans-serif);letter-spacing:.07em;text-transform:uppercase;color:#8BEAB5}.walks-g .wk-desc{font-size:13px;line-height:1.35;color:#cbd6ee}.walks-g .wk-meta{margin-top:auto;padding-top:4px;font-size:12px;line-height:1.25;color:#FFD86B}.walks-more{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;min-height:40px;padding:8px 16px;border:1px solid #3a4a80;border-radius:3px;background:#0F1A3C;color:#FFD86B;font:500 13.5px/1 var(--label,sans-serif);letter-spacing:.07em;text-transform:uppercase;cursor:pointer}.walks-more:hover{border-color:#FFD86B;background:rgba(255,216,107,.08)}.walks-all{display:block;margin-top:10px;padding:12px 16px;border-radius:3px;border:1px solid #2b5c49;color:inherit;text-decoration:none;font-weight:600;text-align:center}.walks-all:hover{background:var(--soft);border-color:#FFD86B}
 /*TOPBAR-ONE*/.topbar .in{flex-direction:row;align-items:center;gap:12px}.topbar .brand{font-size:0;gap:0;flex:none}.topbar .brand i{width:32px;height:32px;border-radius:0;background:url("assets/logo.svg?v=2") center/contain no-repeat}.topbar .brand i:after{content:none}.topbar .tabs{margin-left:0}@media (min-width:1000px){.topbar .in{max-width:1140px}}
 /*FRAME-ONE: на всех вкладках заголовок и карта стоят на одном месте, пояснения и фильтры — под картой*/
 .wrap>header{display:contents}
@@ -90,8 +90,10 @@ ol li{display:grid;grid-template-columns:1.8em 1fr auto;gap:8px;padding:7px 0;bo
 ol li b{font-variant-numeric:tabular-nums;font-weight:600}
 ol li .r{color:var(--muted);font-variant-numeric:tabular-nums}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:0 22px}
-.plist div{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.plist div{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px 10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
 .plist div b{font-variant-numeric:tabular-nums;font-weight:600;color:var(--muted)}
+.plist div a.pl-go{font-size:12.5px;font-weight:600;color:var(--gold,#FFD86B);text-decoration:none;white-space:nowrap}
+.plist div a.pl-go:hover{text-decoration:underline}
 .method p{margin:0 0 10px;max-width:68ch}
 .src{font-size:14px;color:var(--muted)}
 .small{font-size:13px;color:var(--muted)}
@@ -167,9 +169,19 @@ path.dim{fill-opacity:.12!important;opacity:.5}
     <h1>Парки и прогулки</h1>
     <p class="lede">Крупные парки, лесопарки и природные территории, усадьбы, кремли, монастыри и музеи, а под ними — доля зелени в каждом районе по спутниковым снимкам. Наведите на парк или точку, чтобы увидеть название; нажмите на парк, чтобы открыть карту троп, на точку — чтобы прочитать о месте, на район — чтобы открыть его страницу.</p>
   </header>
-  <aside class="walks" aria-label="Прогулки по паркам">
-    <h2>Лучшие парки для прогулок</h2>
-    <div class="walks-g"><a href="parks/vdnh/"><b>ВДНХ</b><span>Павильоны, музеи и три прогулки</span></a><a href="parks/botanicheskiy-sad/"><b>Ботанический сад</b><span>Тропы, аллеи, круг у пруда</span></a><a href="parks/park-gorkogo/"><b>Парк Горького</b><span>Набережная, Музеон, Нескучный сад рядом</span></a><a href="parks/park-sokolniki/"><b>Сокольники</b><span>Аллеи, пруды, кафе и площадки</span></a><a href="parks/muzey-zapovednik-tsaritsyno/"><b>Царицыно</b><span>Дворец, пруды и пейзажный парк</span></a><a href="parks/muzey-zapovednik-kolomenskoe/"><b>Коломенское</b><span>Церковь Вознесения, сады, берег реки</span></a><a href="parks/izmaylovskiy-park/"><b>Измайловский парк</b><span>Лес, пруды и дорожки для долгих прогулок</span></a><a href="parks/natsionalnyy-park-losinyy-ostrov/"><b>Лосиный остров</b><span>Настоящий лес и экотропы</span></a><a href="parks/park-vorobevy-gory/"><b>Воробьёвы горы</b><span>Смотровая площадка и склон к реке</span></a><a href="parks/park-zaryade/"><b>Зарядье</b><span>Парящий мост у Кремля</span></a></div>
+  <aside class="walks" aria-label="Топ-25 парков Москвы">
+    <div class="walks-hd"><h2>Топ-25 парков Москвы</h2><span class="walks-cnt" id="walks-cnt">25 паспортов с дорожками, точками и готовыми прогулками</span></div>
+    <div class="walks-tabs" id="walks-tabs" role="group" aria-label="Фильтр парков по формату">
+      <button type="button" data-tag="all" aria-pressed="true">Все 25</button>
+      <button type="button" data-tag="center" aria-pressed="false">В центре</button>
+      <button type="button" data-tag="history" aria-pressed="false">Усадьбы и история</button>
+      <button type="button" data-tag="forest" aria-pressed="false">Лесопарки</button>
+      <button type="button" data-tag="water" aria-pressed="false">У воды</button>
+      <button type="button" data-tag="family" aria-pressed="false">С детьми</button>
+      <button type="button" data-tag="active" aria-pressed="false">Бег и вело</button>
+    </div>
+    <div class="walks-g" id="walks-grid"><a href="parks/vdnh/" data-tags="history water family active"><div class="wk-top"><b>ВДНХ</b><small>СВАО</small></div><span class="wk-desc">Павильоны, фонтаны и переход в Ботанический сад</span><span class="wk-meta">ВДНХ · 3 маршрута</span></a><a href="parks/botanicheskiy-sad/" data-tags="forest water family"><div class="wk-top"><b>Ботанический сад</b><small>СВАО</small></div><span class="wk-desc">Лесной массив, розарий, Японский сад и пруды</span><span class="wk-meta">Владыкино (метро и МЦК) · 2,9 км² · прогулка 1,0 км</span></a><a href="parks/park-gorkogo/" data-tags="center water family active"><div class="wk-top"><b>Парк Горького</b><small>ЦАО</small></div><span class="wk-desc">Пушкинская набережная, Музеон, пруды и «Гараж»</span><span class="wk-meta">Парк культуры · 0,70 км² · прогулка 1,0 км</span></a><a href="parks/park-sokolniki/" data-tags="history forest water family active"><div class="wk-top"><b>Сокольники</b><small>ВАО</small></div><span class="wk-desc">Веерные просеки, розарии и лесные пруды</span><span class="wk-meta">Сокольники (линии 1 и 11) · 4,6 км² · прогулка 3,6 км</span></a><a href="parks/muzey-zapovednik-tsaritsyno/" data-tags="history water family"><div class="wk-top"><b>Царицыно</b><small>ЮАО</small></div><span class="wk-desc">Дворец, фигурные мосты и пейзажный парк над прудами</span><span class="wk-meta">Царицыно · 4,2 км² · прогулка 2,9 км</span></a><a href="parks/muzey-zapovednik-kolomenskoe/" data-tags="history water family"><div class="wk-top"><b>Коломенское</b><small>ЮАО</small></div><span class="wk-desc">Храм XVI века, яблоневые сады и обрывы к Москве-реке</span><span class="wk-meta">Коломенская · 2,5 км² · прогулка 1,2 км</span></a><a href="parks/izmaylovskiy-park/" data-tags="forest water active family"><div class="wk-top"><b>Измайловский парк</b><small>ВАО</small></div><span class="wk-desc">Огромный бор, лесные пруды и беговые просеки</span><span class="wk-meta">Партизанская · 12,0 км² · прогулка 0,6 км</span></a><a href="parks/natsionalnyy-park-losinyy-ostrov/" data-tags="forest active water"><div class="wk-top"><b>Лосиный остров</b><small>ВАО · СВАО</small></div><span class="wk-desc">Московский нацпарк с просеками, босоногой тропой и лесом</span><span class="wk-meta">Белокаменная (МЦК) · 63,2 км² · прогулка 1,4 км</span></a><a href="parks/park-vorobevy-gory/" data-tags="forest water active"><div class="wk-top"><b>Воробьёвы горы</b><small>ЗАО · ЮЗАО</small></div><span class="wk-desc">Панорама Москвы, лесные склоны и набережная</span><span class="wk-meta">Воробьёвы горы · 0,96 км² · прогулка 1,4 км</span></a><a href="parks/park-zaryade/" data-tags="center water family history"><div class="wk-top"><b>Зарядье</b><small>ЦАО</small></div><span class="wk-desc">Парящий мост над рекой и природные зоны у Кремля</span><span class="wk-meta">Китай-город · 0,11 км² · прогулка 1,9 км</span></a><a href="parks/neskuchnyy-sad/" data-tags="center history water" hidden><div class="wk-top"><b>Нескучный сад</b><small>ЦАО · ЮАО</small></div><span class="wk-desc">Старые овраги, Ванный домик и мосты над рекой</span><span class="wk-meta">Ленинский проспект · 0,61 км² · прогулка 2,5 км</span></a><a href="parks/aleksandrovskiy-sad/" data-tags="center history" hidden><div class="wk-top"><b>Александровский сад</b><small>ЦАО</small></div><span class="wk-desc">Цветники, грот «Руины» и башни вдоль Кремля</span><span class="wk-meta">Александровский сад · 0,09 км² · прогулка 1,0 км</span></a><a href="parks/park-pobedy/" data-tags="history family active" hidden><div class="wk-top"><b>Парк Победы</b><small>ЗАО</small></div><span class="wk-desc">Поклонная гора, каскады фонтанов и аллеи к музею</span><span class="wk-meta">Парк Победы · 1,0 км² · прогулка 1,7 км</span></a><a href="parks/filevskiy-park/" data-tags="forest water family active" hidden><div class="wk-top"><b>Филёвский парк</b><small>ЗАО</small></div><span class="wk-desc">Набережная длиной 5 км, старая дубрава и канаты</span><span class="wk-meta">Багратионовская · 1,3 км² · прогулка 2,1 км</span></a><a href="parks/bittsevskiy-park/" data-tags="forest active history" hidden><div class="wk-top"><b>Битцевский парк</b><small>ЮЗАО · ЮАО</small></div><span class="wk-desc">Второй по величине лес Москвы с оврагами и курганами</span><span class="wk-meta">Битцевский парк · 21,4 км² · прогулка 4,3 км</span></a><a href="parks/park-kuzminki-lyublino/" data-tags="history forest water active" hidden><div class="wk-top"><b>Кузьминки-Люблино</b><small>ЮВАО</small></div><span class="wk-desc">Усадьба Голицыных, пристани со львами и цепь прудов</span><span class="wk-meta">Кузьминки · 8,6 км² · прогулка 6,6 км</span></a><a href="parks/park-yauza/" data-tags="water family active" hidden><div class="wk-top"><b>Парк «Яуза»</b><small>СВАО</small></div><span class="wk-desc">Деревянные настилы, экотропы и пойма от МКАД к ВДНХ</span><span class="wk-meta">Свиблово · 3,3 км² · прогулка 0,7 км</span></a><a href="parks/pokrovskoe-streshnevo/" data-tags="forest history water" hidden><div class="wk-top"><b>Покровское-Стрешнево</b><small>СЗАО</small></div><span class="wk-desc">Старая усадьба, семь Иваньковских прудов и родники</span><span class="wk-meta">Стрешнево (МЦК) · 1,8 км² · прогулка 3,9 км</span></a><a href="parks/severnoe-tushino/" data-tags="water family active" hidden><div class="wk-top"><b>Северное Тушино</b><small>СЗАО</small></div><span class="wk-desc">Набережная у водохранилища и подлодка музея ВМФ</span><span class="wk-meta">Сходненская · 0,80 км² · прогулка 1,7 км</span></a><a href="parks/park-severnogo-rechnogo-vokzala/" data-tags="history water family" hidden><div class="wk-top"><b>Парк Северного речного вокзала</b><small>САО</small></div><span class="wk-desc">Сталинская архитектура, фонтаны и теплоходные причалы</span><span class="wk-meta">Речной вокзал · 0,28 км² · прогулка 1,0 км</span></a><a href="parks/biryulevskiy-dendropark/" data-tags="forest family water" hidden><div class="wk-top"><b>Бирюлёвский дендропарк</b><small>ЮАО</small></div><span class="wk-desc">Редкие породы деревьев, сакура и Японский сад</span><span class="wk-meta">Царицыно · 1,1 км² · прогулка 4,4 км</span></a><a href="parks/hodynskoe-pole/" data-tags="family active center" hidden><div class="wk-top"><b>Ходынское поле</b><small>САО</small></div><span class="wk-desc">Панорамные холмы, зеркальный лабиринт и метро прямо в парке</span><span class="wk-meta">ЦСКА · 0,25 км² · прогулка 1,3 км</span></a><a href="parks/vorontsovskiy-park/" data-tags="history water family" hidden><div class="wk-top"><b>Воронцовский парк</b><small>ЮЗАО</small></div><span class="wk-desc">Троицкий храм, флигели Воронцово и каскад пяти прудов</span><span class="wk-meta">Новаторская · 0,40 км² · прогулка 1,5 км</span></a><a href="parks/park-850-letiya-moskvy/" data-tags="water active family" hidden><div class="wk-top"><b>Парк 850-летия Москвы</b><small>ЮВАО</small></div><span class="wk-desc">Пятикилометровая велопешеходная набережная в Марьине</span><span class="wk-meta">Марьино · 1,2 км² · прогулка 3,7 км</span></a><a href="parks/park-mescherskiy/" data-tags="forest water active family" hidden><div class="wk-top"><b>Парк Мещёрский</b><small>ЗАО</small></div><span class="wk-desc">Скандинавский сосновый лес, отсевные трассы и пляж</span><span class="wk-meta">Озёрная · 2,7 км² · прогулка 3,7 км</span></a></div>
+    <button type="button" class="walks-more" id="walks-more">Показать все 25 парков</button>
     <a class="walks-all" href="parks/catalog/">Карты всех 216 парков Москвы: тропы, кафе, площадки →</a>
   </aside>
   <div class="seg" role="group" aria-label="Показатель"><button data-m="pct" aria-pressed="true">Доля зелени</button><button data-m="pp" aria-pressed="false">Зелени на жителя</button></div>
@@ -276,10 +288,12 @@ const ovl=cityOverlay(base,proj,F,[]);
 const pg=base.insert("g",".ovl").attr("class","parks");
 const tip=document.getElementById("tip");
 const ringD=r=>{let s="";for(let k=0;k<r.length;k++){const q=proj(r[k]);s+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)}return s+"Z"};
+let parkUrlById={"14":"parks/botanicheskiy-sad/","21":"parks/vdnh/"};
+const parkHref=x=>{const id=typeof x==="object"?PARKS.indexOf(x)+1:+x;return parkUrlById[id]||`parks/catalog/?park=${id}`};
 const pks=pg.selectAll("path").data(PARKS).join("path").attr("class","pk").attr("fill-rule","evenodd").attr("d",p=>p.p.map(ringD).join(""))
-  .on("mousemove",(e,p)=>{const r=svg.node().getBoundingClientRect(),m=document.querySelector(".map").getBoundingClientRect();tip.style.display="block";tip.style.left=(e.clientX-m.left)+"px";tip.style.top=(e.clientY-m.top)+"px";tip.textContent=`${p.n} · ${fmt(p.a,p.a<10?1:0)} км²`})
+  .on("mousemove",(e,p)=>{const r=svg.node().getBoundingClientRect(),m=document.querySelector(".map").getBoundingClientRect();tip.style.display="block";tip.style.left=(e.clientX-m.left)+"px";tip.style.top=(e.clientY-m.top)+"px";tip.textContent=`${p.n} · ${fmt(p.a,p.a<10?1:0)} км² · открыть карту`})
   .on("mouseleave",()=>{tip.style.display="none"})
-  .on("click",(event,park)=>{event.stopPropagation();location.href=`parks/catalog/?park=${PARKS.indexOf(park)+1}`});
+  .on("click",(event,park)=>{event.stopPropagation();location.href=parkHref(park)});
 // labels for the largest parks, collision-checked
 {const boxes=[],fits=(x,y,w,h)=>{for(const b of boxes)if(Math.abs(x-b[0])<(w+b[2])/2&&Math.abs(y-b[1])<(h+b[3])/2)return false;boxes.push([x,y,w,h]);return true};
  ovl.selectAll(".ov-lbl").each(function(){const b=this.getBBox();boxes.push([b.x+b.width/2,b.y+b.height/2,b.width,b.height])});
@@ -318,7 +332,9 @@ function buildFilter(){
     (ok,any,setN)=>{fOk=ok;fAny=any;paint();setN(F.filter(ok).length)});
 }
 d3.selectAll(".seg button").on("click",function(){mode=this.dataset.m;buildFilter();paint()});
+let activeDistrict="Метрогородок";
 function show(name){
+  activeDistrict=name;
   const f=F.find(x=>x.properties.n===name);if(!f)return;const p=f.properties;
   dsel.classed("sel",d=>d.properties.n===name).filter(d=>d.properties.n===name).raise();{const pn=dsel.node()&&dsel.node().parentNode;if(pn)[...pn.children].filter(c=>c.tagName!=="path").forEach(c=>pn.appendChild(c))}
   const near=PARKS.filter(x=>!x.dup&&x.d.includes(p.n));
@@ -330,13 +346,51 @@ function show(name){
    <div class="stat"><div class="l">Доля зелени</div><div class="v">${fmt(p.pct)} %</div><div class="s">${rk}-е место из ${F.length}</div></div>
    <div class="stat"><div class="l">Площадь деревьев</div><div class="v">${fmt(p.tc,1)} км²</div><div class="s">из ${fmt(p.area,1)} км² района</div></div>
    <div class="stat"><div class="l">На жителя</div><div class="v">${num(p.pp)} м²</div><div class="s">${num(p.pop)} жителей</div></div>
-   <p class="note">${near.length?`<b>Парки:</b> ${near.slice(0,6).map(x=>`${x.n} (${fmt(x.a,x.a<10?1:0)} км²)`).join(", ")}.`:"Крупных парков в районе нет."}${sg.length?`<br><b>Достопримечательности:</b> ${sg.slice(0,10).map(x=>x.w?`<a href="https://ru.wikipedia.org/wiki/${encodeURIComponent(x.w)}" target="_blank" rel="noopener">${x.n}</a>`:x.n).join(", ")}${sg.length>10?` и ещё ${sg.length-10}`:""}.`:""}</p>
+   <p class="note">${near.length?`<b>Парки:</b> ${near.slice(0,6).map(x=>`<a href="${parkHref(x)}">${x.n}</a> (${fmt(x.a,x.a<10?1:0)} км²)`).join(", ")}.`:"Крупных парков в районе нет."}${sg.length?`<br><b>Достопримечательности:</b> ${sg.slice(0,10).map(x=>x.w?`<a href="https://ru.wikipedia.org/wiki/${encodeURIComponent(x.w)}" target="_blank" rel="noopener">${x.n}</a>`:x.n).join(", ")}${sg.length>10?` и ещё ${sg.length-10}`:""}.`:""}</p>
    <div style="grid-column:1/-1"><a class="golink" href="${distUrl(p.n)}" >Подробнее о районе →</a></div>`;
 }
-document.getElementById("pl").innerHTML=[...PARKS].filter(p=>p.n&&!p.dup).sort((a,b)=>b.a-a.a).slice(0,40).map((p,k)=>`<div data-i="${PARKS.indexOf(p)}"><span>${p.n}</span><b>${fmt(p.a,p.a<10?1:0)} км²</b></div>`).join("")||`<p class="small">Контуры парков загружаются.</p>`;
-document.querySelectorAll(".plist div[data-i]").forEach(el=>el.onclick=()=>{const p=PARKS[+el.dataset.i];pks.classed("on",d=>d===p);document.getElementById("gm").scrollIntoView({behavior:"smooth",block:"center"})});
+function renderBigParks(){
+  document.getElementById("pl").innerHTML=[...PARKS].filter(p=>p.n&&!p.dup).sort((a,b)=>b.a-a.a).slice(0,40).map(p=>`<div data-i="${PARKS.indexOf(p)}"><span>${p.n}</span><b>${fmt(p.a,p.a<10?1:0)} км²</b><a class="pl-go" href="${parkHref(p)}" onclick="event.stopPropagation()">Карта →</a></div>`).join("")||`<p class="small">Контуры парков загружаются.</p>`;
+  document.querySelectorAll(".plist div[data-i]").forEach(el=>el.onclick=()=>{const p=PARKS[+el.dataset.i];pks.classed("on",d=>d===p);document.getElementById("gm").scrollIntoView({behavior:"smooth",block:"center"})});
+}
+renderBigParks();
+fetch("parks/catalog/parks.json?v=20261205e").then(r=>r.ok?r.json():[]).then(rows=>{
+  if(!rows||!rows.length)return;
+  rows.forEach(r=>{if(r.url)parkUrlById[r.id]="parks/"+r.url.replace(/^\.\.\//,"")});
+  renderBigParks();show(activeDistrict);
+}).catch(()=>{});
 if(!PARKS.length){document.getElementById("parksec").hidden=true;document.querySelector(".lede").textContent="Доля зелени в каждом районе по спутниковым снимкам и площадь деревьев на жителя. Контуры крупных парков и достопримечательности скоро появятся на этой же карте. Наведите на район, чтобы увидеть цифры, нажмите — откроется его страница."}
 buildFilter();paint();show("Метрогородок");
+
+{
+  const tabs=document.getElementById("walks-tabs");
+  const grid=document.getElementById("walks-grid");
+  const more=document.getElementById("walks-more");
+  const cnt=document.getElementById("walks-cnt");
+  if(tabs&&grid){
+    const cards=[...grid.querySelectorAll("a")];
+    let tag="all",expanded=false;
+    const apply=()=>{
+      let n=0;
+      cards.forEach(c=>{
+        const ok=tag==="all"||(c.dataset.tags||"").split(" ").includes(tag);
+        const vis=ok&&(tag!=="all"||expanded||n<10);
+        c.hidden=!vis;
+        if(ok)n++;
+      });
+      if(more){more.hidden=tag!=="all"||expanded}
+      if(cnt){cnt.textContent=tag==="all"?"25 паспортов с дорожками, точками и готовыми прогулками":`Показано парков по формату: ${n}`}
+    };
+    tabs.addEventListener("click",e=>{
+      const b=e.target.closest("button[data-tag]");if(!b)return;
+      tag=b.dataset.tag;
+      tabs.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+      apply();
+    });
+    if(more)more.addEventListener("click",()=>{expanded=true;apply()});
+    apply();
+  }
+}
 
 atlasMapControls(d3.select("#gm"), F, proj, PARKS);
 </script>

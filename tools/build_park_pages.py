@@ -9,7 +9,7 @@ from pathlib import Path
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAT = f'{REPO}/parks/catalog'
 BASE = 'https://www.mskatlas.ru'
-V = datetime.date.today().strftime("%Y%m%d") + "r"
+V = "20261205e"
 GUIDES = {'14': '../botanicheskiy-sad/'}          # у этих парков уже есть свой путеводитель
 RESERVED = {'catalog', 'vdnh', 'botanicheskiy-sad'}
 TR = dict(zip('абвгдеёжзийклмнопрстуфхцчшщъыьэюя', ['a','b','v','g','d','e','e','zh','z','i','y','k','l','m','n','o','p','r','s','t','u','f','h','ts','ch','sh','sch','','y','','e','yu','ya']))
@@ -87,6 +87,56 @@ if sys.argv[1:] == ['--district-map-only']:
 places = json.load(open(f'{CAT}/places.json', encoding='utf-8'))
 dslug = {n: (s, o) for s, n, o in json.load(open(f'{REPO}/tools/data/districts_list.json', encoding='utf-8'))}
 walks = json.load(open(f'{CAT}/walks.json', encoding='utf-8')) if os.path.exists(f'{CAT}/walks.json') else {}
+top25_list = json.load(open(f'{REPO}/tools/data/top25_parks.json', encoding='utf-8')) if os.path.exists(f'{REPO}/tools/data/top25_parks.json') else []
+TOP25_BY_SLUG = {item['slug']: item for item in top25_list}
+TAG_LABELS = {
+    'center': 'В центре',
+    'history': 'Усадьбы и история',
+    'forest': 'Лесопарк',
+    'water': 'У воды',
+    'family': 'С детьми',
+    'active': 'Бег и вело',
+}
+
+def top25_passport(sl, src, by, wk):
+    pp = TOP25_BY_SLUG.get(sl)
+    if not pp:
+        return ''
+    tags_html = ''.join(f'<span>{E(TAG_LABELS.get(t, t))}</span>' for t in pp.get('tags', []))
+    area_txt = f' · {num(src["a"], 2 if src["a"] < 1 else 1)} км²' if src.get('a') else ''
+    osm_parts = []
+    poi_cnt = len(by['sight']) + len(by['museum'])
+    if poi_cnt: osm_parts.append(f'{poi_cnt} точек интереса')
+    if by['food']: osm_parts.append(f'{len(by["food"])} кафе')
+    if by['play']: osm_parts.append(f'{len(by["play"])} детских площадок')
+    if by['wc']: osm_parts.append(f'{len(by["wc"])} туалетов')
+    osm_txt = ', '.join(osm_parts) if osm_parts else 'тропы и граница парка'
+    if wk:
+        r0 = wk['routes'][0]
+        osm_txt += f'; прогулка {num(r0["metres"] / 1000)} км'
+    spots = pp.get('spots') or []
+    spots_html = ''
+    if spots:
+        btns = ''.join(
+            f'<button type="button" class="pp-spot-btn" data-focus="{lat},{lon},{E(nm)}">'
+            f'<b>{E(nm)}</b><span>{E(dsc)}</span></button>'
+            for nm, dsc, lat, lon in spots
+        )
+        spots_html = f'<p class="pp-spots-title">Главное в парке — показать на карте</p><div class="pp-spots">{btns}</div>'
+    return (
+        f'<section class="park-passport" aria-labelledby="pp-title">\n'
+        f'  <div class="pp-head"><h2 id="pp-title">Паспорт парка</h2><div class="pp-tags">{tags_html}</div></div>\n'
+        f'  <dl class="pp-meta">\n'
+        f'    <div><dt>Метро и МЦК</dt><dd>{E(pp["metro"])}</dd></div>\n'
+        f'    <div><dt>Округ и площадь</dt><dd>{E(pp["okrug"] + area_txt)}</dd></div>\n'
+        f'    <div><dt>Покрытие и рельеф</dt><dd>{E(pp["surface"])}</dd></div>\n'
+        f'    <div><dt>В данных Атласа</dt><dd>{E(osm_txt)}</dd></div>\n'
+        f'  </dl>\n'
+        f'  <p class="pp-body">{E(pp["character"])}</p>\n'
+        f'  <p class="pp-tip">{E(pp["season_tip"])}</p>\n'
+        f'  {spots_html}\n'
+        f'</section>\n'
+    )
 METRIKA = open(f'{REPO}/tools/metrika.html', encoding='utf-8').read().strip()
 by_district = {}
 for q in parks:
@@ -150,6 +200,8 @@ for p in parks:
         route_ui = ''
         lead += f' Есть готовая прогулка: «{r["name"]}», {kmr} км.'
         desc = desc.replace(' Геолокация «Я на карте».', f' Готовая прогулка на {kmr} км.')
+    passport_html = top25_passport(sl, src, by, wk)
+    walk_action = f'<a href="#walks">Прогулка ({num(wk["routes"][0]["metres"] / 1000)} км) ↓</a>' if wk else ''
     others = []
     for d in dist:
         for q in by_district.get(d, []):
@@ -169,7 +221,7 @@ for p in parks:
 <link rel="stylesheet" href="../vdnh/guide.css?v={V}">
 <link rel="stylesheet" href="../catalog/catalog.css?v={V}">
 <link rel="stylesheet" href="../../assets/leaflet/leaflet.css?v=20261205">
-<script defer src="../../assets/leaflet/leaflet.js"></script>
+<script defer src="../../assets/leaflet/leaflet.js?v=20261205b"></script>
 <script>window.PARK_ID="{pid}";window.PARK_BASE="../catalog/";</script>
 <script defer src="../catalog/catalog.js?v={V}"></script>
 </head>
@@ -177,8 +229,8 @@ for p in parks:
 <header class="topbar"><div class="in"><a class="brand" href="../../index.html" aria-label="Атлас Москвы, на главную"><i aria-hidden="true"></i>Атлас Москвы</a><nav class="tabs" aria-label="Разделы"><a href="../../index.html">Районы</a><a href="../../housing.html">Цены</a><a href="../../ecology.html">Экология</a><a href="../../transport.html">Транспорт</a><a href="../../social.html">Школы и поликлиники</a><a href="../../parks.html" aria-current="page">Парки и прогулки</a><a href="../../reyting/">Рейтинги</a><a href="../../climate.html">Климат и рельеф</a></nav></div></header><script>(function(){{var t=document.querySelector(".topbar .tabs"),a=t&&t.querySelector("[aria-current]");if(a&&t.scrollWidth>t.clientWidth)t.scrollLeft=a.offsetLeft-(t.clientWidth-a.offsetWidth)/2}})()</script>
 <main class="wrap">
   <nav class="crumb" aria-label="Навигация"><a href="../catalog/">Все карты парков</a> / {E(name if sl in YAUZA_MAPS else cap(p["short"]))}</nav>
-  <header class="hero"><div class="hero-copy"><p class="eyebrow">Прогулки по Москве{(" · " + E(dist[0])) if dist else ""}</p><h1 id="title">{E(name)}</h1><p id="intro">{E(lead)}</p><div class="actions"><a class="primary" href="#map-section">Открыть карту</a></div></div></header>
-{visit_note}{yauza_navigation(sl)}  <p id="load-error" role="status" hidden></p>
+  <header class="hero"><div class="hero-copy"><p class="eyebrow">Прогулки по Москве{(" · " + E(dist[0])) if dist else ""}</p><h1 id="title">{E(name)}</h1><p id="intro">{E(lead)}</p><div class="actions"><a class="primary" href="#map-section">Открыть карту</a>{walk_action}</div></div></header>
+{visit_note}{yauza_navigation(sl)}{passport_html}  <p id="load-error" role="status" hidden></p>
   <section id="map-section" aria-labelledby="map-title" hidden>
     <div class="section-head"><h2 id="map-title" tabindex="-1">Карта парка</h2></div>
     <div class="map-shell" id="map-shell">
@@ -229,6 +281,9 @@ lst = '<!--PARK-LIST--><section class="park-sec" aria-labelledby="all-parks"><h2
     f'<h3>{E(o)}</h3><ul class="park-names">' + ''.join(f'<li><a href="{E(q["url"].replace("../", "../", 1))}">{E(park_name(q))}</a></li>' for q in sorted(groups[o], key=lambda q: q['name'].lower())) + '</ul>'
     for o in sorted(groups, key=lambda o: OKR.index(o) if o in OKR else 99)) + '</section><!--PARK-LIST-END-->'
 c = open(f'{CAT}/index.html', encoding='utf-8').read()
+if top25_list:
+    feat = '<div class="catalog-featured">' + ''.join(f'<a href="../{E(item["slug"])}/">{E(item["name"])}</a>' for item in top25_list) + '</div>'
+    c = re.sub(r'<div class="catalog-featured">.*?</div>', feat, c, count=1, flags=re.S)
 c = re.sub(r'<!--PARK-LIST-->.*?<!--PARK-LIST-END-->', '', c, flags=re.S)
 c = c.replace('</main>', lst + '\n</main>', 1)
 if 'Yandex.Metrika counter' not in c: c = c.replace('</body>', METRIKA + '\n</body>', 1)
