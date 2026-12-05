@@ -1,18 +1,24 @@
 (() => {
-  const root = document.getElementById("myr");
-  if (!root) return;
-  const { keys, labels = {}, rows, cap, levels, defaults, presets = {} } = JSON.parse(document.getElementById("myr-data").textContent);
-  const sliders = [...root.querySelectorAll("input[type=range]")];
-  const presetBtns = [...root.querySelectorAll(".myr-preset")];
-  const budget = root.querySelector("select");
-  const list = root.querySelector(".myr-list");
-  const top5 = root.querySelector(".myr-top5");
-  const liveCnt = root.querySelector(".myr-live-cnt");
-  const more = root.querySelector(".more");
-  const panel = root.querySelector(".myr-map-panel");
-  const nav = document.querySelector(".topbar");
-  const selection = root.querySelector(".myr-selection");
-  const message = root.querySelector(".myr-map-message");
+  const controls = document.getElementById("myr");
+  const panel = document.getElementById("myr-map-panel");
+  const resultsSec = document.getElementById("myr-results");
+  if (!controls || !panel || !resultsSec) return;
+
+  const { keys, labels = {}, rows, cap, levels, defaults, presets = {} } = JSON.parse(
+    document.getElementById("myr-data").textContent
+  );
+  const sliders = [...controls.querySelectorAll("input[type=range]")];
+  const presetBtns = [...controls.querySelectorAll(".myr-preset")];
+  const budget = controls.querySelector("select");
+  const resetBtn = controls.querySelector(".bud .rs");
+  const list = resultsSec.querySelector(".myr-list");
+  const top5 = resultsSec.querySelector(".myr-top5");
+  const liveCnt = resultsSec.querySelector(".myr-live-cnt");
+  const cntEl = resultsSec.querySelector(".cnt");
+  const more = resultsSec.querySelector(".more");
+  const selection = document.getElementById("myr-selection");
+  const legendEl = document.getElementById("myr-key");
+
   const bySlug = new Map(rows.map(row => [row[0], row]));
   const bands = [
     { min: 6.4, color: "#8BEAB5", text: "#0B1330", label: "6,4+ · лидеры" },
@@ -22,13 +28,20 @@
     { min: 0,   color: "#EC5B4C", text: "#0B1330", label: "до 4,5 · слабо" }
   ];
   const neutral = { color: "#223056", text: "#B4C1E4", label: "Вне бюджета" };
+  const capLabels = { eco: "экология", tr: "метро и электрички" };
+
   const areas = new Map();
   let ranked = [];
   let results = new Map();
   let currentWeights = {};
-  let selected = null;
+  let pinnedSlug = null;
+  let hoverSlug = null;
   let showAll = false;
-  let map;
+  let mapReady = false;
+  let focusDistrict = null;
+
+  const defaultSelectionHint =
+    "Наведите курсор на район для предпросмотра или нажмите, чтобы закрепить разбор его балла.";
 
   function element(tag, className, content) {
     const node = document.createElement(tag);
@@ -48,43 +61,60 @@
       }
     });
     if (!total) return null;
-    let value = sum / total;
+    const raw = sum / total;
+    let value = raw;
+    let lim = null;
     for (const key of ["eco", "tr"]) {
       const limit = row[4][keys.indexOf(key)];
-      if (weights[key] && limit >= 0) value = Math.min(value, limit + cap);
+      if (weights[key] && limit >= 0 && limit + cap < value) {
+        value = limit + cap;
+        lim = key;
+      }
     }
-    return value;
+    return { value, raw, lim };
   }
 
   const formatScore = value => value.toFixed(1).replace(".", ",");
-  const formatPrice = price => price ? "~" + price + " тыс. ₽/м²" : "цены нет";
-  const formatFlat = price => price ? "двушка 54 м² ≈ " + (price * 54 / 1000).toFixed(1).replace(".", ",") + " млн ₽" : "";
+  const formatPrice = price => (price ? `~${price} тыс. ₽/м²` : "цены нет");
+  const formatFlat = price => (price ? `54 м² ≈ ${(price * 54 / 1000).toFixed(1).replace(".", ",")} млн ₽` : "");
   const withinBudget = row => !Number(budget.value) || (row[3] && row[3] <= Number(budget.value));
 
   function bandFor(slug) {
     const result = results.get(slug);
-    return result ? bands.find(band => Number(result.value.toFixed(1)) >= band.min) : neutral;
+    return result ? bands.find(band => Number(result.value.toFixed(1)) >= band.min) || bands[bands.length - 1] : neutral;
   }
 
   function colorFor(slug) {
     return bandFor(slug).color;
   }
 
-  function topStrengths(row) {
+  function breakdown(row, limit = 2) {
     const active = keys
       .map((k, idx) => ({ k, w: currentWeights[k] || 0, v: row[4][idx] }))
       .filter(x => x.w > 0 && x.v >= 0)
-      .sort((a, b) => (b.v * (1 + b.w * 0.12)) - (a.v * (1 + a.w * 0.12)))
-      .slice(0, 2);
-    const parts = active.map(x => (labels[x.k] || x.k) + " " + formatScore(x.v));
-    if (row[5]) parts.push("до центра " + row[5] + " мин");
+      .sort((a, b) => b.v * (1 + b.w * 0.12) - a.v * (1 + a.w * 0.12))
+      .slice(0, limit);
+    return active.map(x => `${labels[x.k] || x.k} ${formatScore(x.v)}`);
+  }
+
+  function topStrengths(row) {
+    const parts = breakdown(row, 2);
+    if (row[5]) parts.push(`до центра ${row[5]} мин`);
     return parts.join(" · ");
   }
 
   function districtLink(row) {
     const link = element("a", "", row[1]);
-    link.href = "../rayon/" + row[0] + "/";
+    link.href = `../rayon/${row[0]}/`;
     return link;
+  }
+
+  function tooltipText(slug) {
+    const row = bySlug.get(slug);
+    if (!row) return "";
+    const res = results.get(slug);
+    const sc = res ? `${formatScore(res.value)} из 10 (${res.rank}-е место)` : "вне выбранного бюджета";
+    return `${row[1]} (${row[2]}) — ${sc}, ${formatPrice(row[3])}`;
   }
 
   function syncPresetButtons(weights) {
@@ -95,182 +125,265 @@
     });
   }
 
+  function paintArea(slug, entry) {
+    if (!entry) return;
+    const isSel = slug === pinnedSlug;
+    const inList = results.has(slug);
+    entry.path
+      .classed("sel", isSel)
+      .style("fill", colorFor(slug))
+      .style("fill-opacity", inList ? 0.92 : 0.34);
+    if (isSel) entry.path.raise();
+    if (entry.title) entry.title.text(tooltipText(slug));
+  }
+
+  function paintAll() {
+    areas.forEach((entry, slug) => paintArea(slug, entry));
+  }
+
+  function renderLegend() {
+    if (!legendEl) return;
+    legendEl.innerHTML =
+      `<span><b>Балл:</b></span>` +
+      [...bands, neutral]
+        .map(b => `<span><i style="background:${b.color}"></i>${b.label}</span>`)
+        .join("");
+  }
+
+  function renderSelection() {
+    if (!selection) return;
+    const activeSlug = pinnedSlug || hoverSlug;
+    const row = activeSlug ? bySlug.get(activeSlug) : null;
+    selection.classList.toggle("is-pinned", Boolean(pinnedSlug && row));
+    if (!row) {
+      selection.textContent = defaultSelectionHint;
+      return;
+    }
+
+    const result = results.get(activeSlug);
+    const band = bandFor(activeSlug);
+
+    const head = element("div", "myr-sel-head");
+    if (result) {
+      const scoreBadge = element("b", "myr-sel-sc", formatScore(result.value));
+      scoreBadge.style.background = band.color;
+      scoreBadge.style.color = band.text;
+      head.append(scoreBadge);
+    } else {
+      const scoreBadge = element("b", "myr-sel-sc", "—");
+      scoreBadge.style.background = neutral.color;
+      scoreBadge.style.color = neutral.text;
+      head.append(scoreBadge);
+    }
+
+    const titleLink = districtLink(row);
+    titleLink.className = "myr-sel-name";
+    head.append(titleLink);
+
+    const metaSpan = element(
+      "span",
+      "myr-sel-okr",
+      result ? `${row[2]} · ${result.rank}-е из ${ranked.length}` : `${row[2]} · вне бюджета`
+    );
+    head.append(metaSpan);
+
+    if (pinnedSlug === activeSlug) {
+      const pinTag = element("span", "myr-pin-tag", "Закреплено");
+      const unpinBtn = element("button", "myr-unpin", "×");
+      unpinBtn.type = "button";
+      unpinBtn.title = "Снять фиксацию района";
+      unpinBtn.setAttribute("aria-label", "Снять фиксацию района");
+      unpinBtn.addEventListener("click", () => {
+        pinnedSlug = null;
+        hoverSlug = null;
+        paintAll();
+        renderSelection();
+      });
+      head.append(pinTag, unpinBtn);
+    }
+
+    const facts = element("div", "myr-sel-facts");
+    const factParts = [
+      formatPrice(row[3]),
+      formatFlat(row[3]),
+      row[5] ? `${row[5]} мин до центра` : null
+    ].filter(Boolean);
+    facts.textContent = factParts.join(" · ");
+
+    const details = element("div", "myr-sel-breakdown");
+    if (result) {
+      const plus = breakdown(row, 3);
+      const parts = [];
+      if (plus.length) parts.push(`Сильные: ${plus.join(", ")}`);
+      if (result.lim) parts.push(`ограничил потолок по «${capLabels[result.lim] || result.lim}»`);
+      details.textContent = parts.join(" · ");
+    } else if (!withinBudget(row)) {
+      details.textContent = row[3]
+        ? `Медиана ~${row[3]} тыс. ₽/м² выше выбранного бюджета (до ${budget.value} тыс. ₽/м²).`
+        : "Нет данных по цене метра при включённом фильтре бюджета.";
+    } else {
+      details.textContent = "Выберите хотя бы один важный критерий слева.";
+    }
+
+    const actions = element("div", "myr-sel-actions");
+    const goBtn = element("a", "myr-card-go", "Страница района →");
+    goBtn.href = `../rayon/${row[0]}/`;
+    const cmp = element("button", "cmp-toggle", "⇄ Сравнить");
+    cmp.type = "button";
+    cmp.dataset.compare = row[0];
+    cmp.dataset.compareLabel = "short";
+    actions.append(goBtn, cmp);
+
+    selection.replaceChildren(head, facts, details, actions);
+    window.AtlasCompare?.syncButtons(selection);
+  }
+
+  function pinDistrict(slug, zoomTo = false) {
+    if (pinnedSlug === slug && !zoomTo) {
+      pinnedSlug = null;
+    } else {
+      pinnedSlug = slug;
+      if (zoomTo && focusDistrict) focusDistrict(slug);
+    }
+    paintAll();
+    renderSelection();
+  }
+
   function renderTop5() {
     if (!top5) return;
     if (liveCnt) {
-      liveCnt.textContent = ranked.length ? `из ${ranked.length} районов` : "нет совпадений";
+      liveCnt.textContent = ranked.length ? `из ${ranked.length} подходящих районов` : "нет совпадений";
     }
     if (!ranked.length) {
       top5.replaceChildren(element("li", "myr-top5-empty", "Нет районов под выбранный бюджет или критерии."));
       return;
     }
-    top5.replaceChildren(...ranked.slice(0, 5).map(({ row, value }, idx) => {
-      const li = element("li", "myr-top5-row");
-      const rk = element("span", "myr-top5-rk", String(idx + 1));
-      const info = element("span", "myr-top5-info");
-      const link = districtLink(row);
-      const meta = element("small", "", [row[2], row[3] ? `~${row[3]}к/м²` : null, row[5] ? `${row[5]} мин` : null].filter(Boolean).join(" · "));
-      info.append(link, meta);
-      const badge = element("b", "myr-badge", formatScore(value));
-      const b = bandFor(row[0]);
-      badge.style.background = b.color;
-      badge.style.color = b.text;
-      const actions = element("span", "myr-row-actions");
-      if (areas.has(row[0])) {
-        const loc = element("button", "myr-locate", "");
-        loc.type = "button";
-        loc.setAttribute("aria-label", "Показать на карте: " + row[1]);
-        loc.title = "Показать на карте";
-        loc.append(element("span", "myr-pin", ""));
-        loc.addEventListener("click", () => {
-          select(row[0]);
-          map.fitBounds(areas.get(row[0]).getBounds(), { maxZoom: 12, padding: [32, 32] });
-        });
-        actions.append(loc);
-      }
-      const cmp = element("button", "cmp-toggle", "⇄");
-      cmp.type = "button";
-      cmp.dataset.compare = row[0];
-      cmp.setAttribute("aria-label", "Сравнить район " + row[1]);
-      cmp.title = "Добавить к сравнению";
-      actions.append(cmp);
-      li.append(rk, info, badge, actions);
-      return li;
-    }));
+    top5.replaceChildren(
+      ...ranked.slice(0, 5).map(({ row, value }, idx) => {
+        const li = element("li", "myr-top5-card");
+        const topBar = element("div", "myr-top5-bar");
+        const rk = element("span", "myr-top5-rk", `#${idx + 1}`);
+        const badge = element("b", "myr-badge", formatScore(value));
+        const b = bandFor(row[0]);
+        badge.style.background = b.color;
+        badge.style.color = b.text;
+        topBar.append(rk, badge);
+
+        const link = districtLink(row);
+        link.className = "myr-top5-name";
+        const meta = element(
+          "small",
+          "myr-top5-meta",
+          [row[2], row[3] ? `~${row[3]}к/м²` : null, row[5] ? `${row[5]} мин` : null]
+            .filter(Boolean)
+            .join(" · ")
+        );
+
+        const foot = element("div", "myr-row-actions");
+        if (mapReady) {
+          const loc = element("button", "myr-locate", "");
+          loc.type = "button";
+          loc.setAttribute("aria-label", "Показать на карте: " + row[1]);
+          loc.title = "Показать и закрепить на карте";
+          loc.append(element("span", "myr-pin", ""));
+          loc.addEventListener("click", () => {
+            pinDistrict(row[0], true);
+            panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+          foot.append(loc);
+        }
+        const cmp = element("button", "cmp-toggle", "⇄");
+        cmp.type = "button";
+        cmp.dataset.compare = row[0];
+        cmp.setAttribute("aria-label", "Сравнить район " + row[1]);
+        cmp.title = "Добавить к сравнению";
+        foot.append(cmp);
+
+        li.append(topBar, link, meta, foot);
+        return li;
+      })
+    );
     window.AtlasCompare?.syncButtons(top5);
   }
 
   function renderList() {
-    list.replaceChildren(...ranked.slice(0, showAll ? ranked.length : 15).map(({ row, value }) => {
-      const item = element("li", "myr-row", "");
-      const nameBox = element("span", "myr-name", "");
-      const topLine = element("span", "myr-name-top", "");
-      topLine.append(districtLink(row), element("span", "o", row[2]));
-      const subLine = element("small", "myr-strengths", topStrengths(row));
-      nameBox.append(topLine, subLine);
+    list.replaceChildren(
+      ...ranked.slice(0, showAll ? ranked.length : 15).map(({ row, value }) => {
+        const item = element("li", "myr-row", "");
+        const nameBox = element("span", "myr-name", "");
+        const topLine = element("span", "myr-name-top", "");
+        topLine.append(districtLink(row), element("span", "o", row[2]));
+        const subLine = element("small", "myr-strengths", topStrengths(row));
+        nameBox.append(topLine, subLine);
 
-      const priceBox = element("span", "pr", "");
-      priceBox.append(element("span", "", formatPrice(row[3])));
-      const flat = formatFlat(row[3]);
-      if (flat) priceBox.append(element("small", "", flat));
+        const priceBox = element("span", "pr", "");
+        priceBox.append(element("span", "", formatPrice(row[3])));
+        const flat = formatFlat(row[3]);
+        if (flat) priceBox.append(element("small", "", flat));
 
-      const b = bandFor(row[0]);
-      const result = element("span", "sc", formatScore(value));
-      result.style.background = b.color;
-      result.style.color = b.text;
+        const b = bandFor(row[0]);
+        const result = element("span", "sc", formatScore(value));
+        result.style.background = b.color;
+        result.style.color = b.text;
 
-      const actions = element("span", "myr-row-actions");
-      if (areas.has(row[0])) {
-        const button = element("button", "myr-locate", "");
-        button.type = "button";
-        button.setAttribute("aria-label", "Показать на карте: " + row[1]);
-        button.title = "Показать на карте";
-        button.append(element("span", "myr-pin", ""));
-        button.addEventListener("click", () => {
-          select(row[0]);
-          map.fitBounds(areas.get(row[0]).getBounds(), { maxZoom: 12, padding: [32, 32] });
-          panel.scrollIntoView({ block: "nearest" });
-        });
-        actions.append(button);
-      }
-      const cmp = element("button", "cmp-toggle", "⇄");
-      cmp.type = "button";
-      cmp.dataset.compare = row[0];
-      cmp.setAttribute("aria-label", "Сравнить район " + row[1]);
-      cmp.title = "Добавить к сравнению";
-      actions.append(cmp);
+        const actions = element("span", "myr-row-actions");
+        if (mapReady) {
+          const button = element("button", "myr-locate", "");
+          button.type = "button";
+          button.setAttribute("aria-label", "Показать на карте: " + row[1]);
+          button.title = "Показать на карте";
+          button.append(element("span", "myr-pin", ""));
+          button.addEventListener("click", () => {
+            pinDistrict(row[0], true);
+            panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+          actions.append(button);
+        }
+        const cmp = element("button", "cmp-toggle", "⇄");
+        cmp.type = "button";
+        cmp.dataset.compare = row[0];
+        cmp.setAttribute("aria-label", "Сравнить район " + row[1]);
+        cmp.title = "Добавить к сравнению";
+        actions.append(cmp);
 
-      item.append(nameBox, priceBox, result, actions);
-      return item;
-    }));
+        item.append(nameBox, priceBox, result, actions);
+        return item;
+      })
+    );
     more.hidden = ranked.length <= 15;
-    more.textContent = showAll ? "Свернуть до первых 15" : "Показать все районы (" + ranked.length + ")";
+    more.textContent = showAll ? "Свернуть до первых 15" : `Показать все районы (${ranked.length})`;
     window.AtlasCompare?.syncButtons(list);
   }
 
-  function tooltipText(slug) {
-    const row = bySlug.get(slug);
-    if (!row) return "";
-    const res = results.get(slug);
-    const sc = res ? `${formatScore(res.value)} из 10 (#${res.rank})` : "вне выбранного бюджета";
-    return `<b>${row[1]}</b> (${row[2]})<br>${sc} · ${formatPrice(row[3])}`;
-  }
-
-  function paintArea(slug, layer) {
-    const active = slug === selected;
-    const inList = results.has(slug);
-    layer.setStyle({
-      fillColor: colorFor(slug),
-      fillOpacity: inList ? 0.88 : 0.42,
-      color: active ? "#FFD86B" : "#0B1330",
-      weight: active ? 2.8 : 1.05
-    });
-    if (layer.getTooltip()) {
-      layer.setTooltipContent(tooltipText(slug));
-    }
-  }
-
-  function renderSelection() {
-    const row = bySlug.get(selected);
-    if (!row) return;
-    const result = results.get(selected);
-    let summary = "Выберите хотя бы один важный критерий.";
-    if (result) {
-      summary = formatScore(result.value) + " из 10 · " + result.rank + "-е место";
-    } else if (!withinBudget(row)) {
-      summary = row[3] ? "Выше выбранного бюджета" : "Цена неизвестна при выбранном бюджете";
-    } else if (sliders.some(slider => Number(slider.value))) {
-      summary = "Недостаточно данных по выбранным критериям";
-    }
-    const detail = element("span", "myr-detail", summary);
-    const cmp = element("button", "cmp-toggle", "⇄ Сравнить");
-    cmp.type = "button";
-    cmp.dataset.compare = row[0];
-    cmp.dataset.compareLabel = "short";
-    selection.replaceChildren(
-      districtLink(row),
-      element("span", "myr-sel-okr", row[2]),
-      detail,
-      element("span", "myr-selection-price", formatPrice(row[3]) + (row[5] ? ` · ${row[5]} мин до центра` : "")),
-      cmp
-    );
-    window.AtlasCompare?.syncButtons(selection);
-  }
-
-  function select(slug) {
-    const previous = selected;
-    selected = slug;
-    if (areas.has(previous)) paintArea(previous, areas.get(previous));
-    const layer = areas.get(slug);
-    if (layer) {
-      paintArea(slug, layer);
-      layer.bringToFront();
-    }
-    renderSelection();
-  }
-
   function update() {
-    currentWeights = Object.fromEntries(sliders.map(slider => {
-      const level = Number(slider.value);
-      root.querySelector("#v-" + slider.dataset.k).textContent = levels[level];
-      slider.setAttribute("aria-valuetext", levels[level]);
-      return [slider.dataset.k, level];
-    }));
+    currentWeights = Object.fromEntries(
+      sliders.map(slider => {
+        const level = Number(slider.value);
+        controls.querySelector("#v-" + slider.dataset.k).textContent = levels[level];
+        slider.setAttribute("aria-valuetext", levels[level]);
+        return [slider.dataset.k, level];
+      })
+    );
     syncPresetButtons(currentWeights);
-    ranked = rows.filter(withinBudget)
-      .map(row => ({ row, value: score(row, currentWeights) }))
-      .filter(result => result.value !== null)
+    ranked = rows
+      .filter(withinBudget)
+      .map(row => {
+        const sc = score(row, currentWeights);
+        return sc ? { row, ...sc } : null;
+      })
+      .filter(Boolean)
       .sort((a, b) => b.value - a.value);
     results = new Map(ranked.map((result, index) => [result.row[0], { ...result, rank: index + 1 }]));
 
-    root.querySelector(".cnt").textContent = ranked.length
-      ? "Подходит районов: " + ranked.length + (Number(budget.value) ? ` (вторичка до ${budget.value} тыс. ₽/м²).` : " из 125.")
+    cntEl.textContent = ranked.length
+      ? `Подходит районов: ${ranked.length}${Number(budget.value) ? ` (вторичка до ${budget.value} тыс. ₽/м²).` : " из 125."}`
       : !Object.values(currentWeights).some(Boolean)
         ? "Выберите хотя бы один важный критерий."
         : "Под выбранный бюджет районы не найдены — увеличьте потолок цены метра.";
+
     renderTop5();
     renderList();
-    areas.forEach((layer, slug) => paintArea(slug, layer));
+    paintAll();
     renderSelection();
     try {
       localStorage.setItem("myr", JSON.stringify({ w: currentWeights, b: Number(budget.value) }));
@@ -305,74 +418,245 @@
     showAll = !showAll;
     renderList();
   });
-  root.querySelector(".bud .rs").addEventListener("click", () => {
-    sliders.forEach(slider => { slider.value = defaults[slider.dataset.k] || 0; });
+  resetBtn.addEventListener("click", () => {
+    sliders.forEach(slider => {
+      slider.value = defaults[slider.dataset.k] || 0;
+    });
     budget.value = 0;
     update();
   });
-  update();
 
-  async function loadMap() {
-    if (!window.L) throw new Error("Leaflet unavailable");
-    const response = await fetch("../assets/atlas-layers.json");
-    if (!response.ok) throw new Error("District boundaries unavailable");
-    const { districts } = await response.json();
-    map = L.map("myr-map", {
-      scrollWheelZoom: false, attributionControl: false, zoomControl: false,
-      zoomSnap: 0.25, minZoom: 7, maxZoom: 14
+  renderLegend();
+
+  function initMap() {
+    const base = window.AtlasCityBase;
+    const d3 = window.d3;
+    const svgNode = document.getElementById("myr-map");
+    const zelNode = document.getElementById("myr-zel");
+    if (!base || !d3 || !svgNode) return false;
+
+    const svg = d3.select(svgNode);
+    const proj = d3.geoMercator().fitExtent([[10, 18], [590, 612]], base.inner);
+    const path = d3.geoPath(proj);
+    svg.append("clipPath").attr("id", "myr-clip").append("rect").attr("width", 600).attr("height", 620);
+    const clipG = svg.append("g").attr("clip-path", "url(#myr-clip)");
+    const world = clipG.append("g").attr("class", "myr-world");
+
+    const districtG = world.append("g");
+    districtG
+      .selectAll("path")
+      .data(base.inner.features)
+      .join("path")
+      .attr("class", "d")
+      .attr("d", path)
+      .attr("tabindex", 0)
+      .attr("role", "button")
+      .attr("aria-label", d => d.properties.n)
+      .style("vector-effect", "non-scaling-stroke")
+      .each(function (d) {
+        const el = d3.select(this);
+        const title = el.append("title");
+        areas.set(d.properties.slug, { path: el, title, feature: d, isInner: true });
+      })
+      .on("pointerenter", (e, d) => {
+        if (!pinnedSlug) {
+          hoverSlug = d.properties.slug;
+          renderSelection();
+        }
+      })
+      .on("focus", (e, d) => {
+        if (!pinnedSlug) {
+          hoverSlug = d.properties.slug;
+          renderSelection();
+        }
+      })
+      .on("pointerleave", () => {
+        if (!pinnedSlug) {
+          hoverSlug = null;
+          renderSelection();
+        }
+      })
+      .on("click", (e, d) => pinDistrict(d.properties.slug, false))
+      .on("keydown", (e, d) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          pinDistrict(d.properties.slug, false);
+        }
+      });
+
+    const ov = world.append("g").style("pointer-events", "none");
+    base.drawBase(ov, path, false);
+
+    const OKR_INNER = ["ЦАО", "САО", "СВАО", "ВАО", "ЮВАО", "ЮАО", "ЮЗАО", "ЗАО", "СЗАО"];
+    const okrLabels = [];
+    OKR_INNER.forEach(o => {
+      const fs = base.inner.features.filter(f => f.properties.o === o);
+      if (!fs.length) return;
+      const c = proj(d3.geoCentroid({ type: "FeatureCollection", features: fs }));
+      if (c && c.every(Number.isFinite)) okrLabels.push({ x: c[0], y: c[1], text: o, kind: "okr", min: 1 });
     });
-    L.control.attribution({ prefix: false }).addAttribution(
-      'Границы © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    ).addTo(map);
-    L.control.zoom({ zoomInTitle: "Приблизить", zoomOutTitle: "Отдалить" }).addTo(map);
-    const geometry = L.geoJSON(districts, {
-      filter: feature => bySlug.has(feature.properties.slug),
-      onEachFeature(feature, layer) {
-        const slug = feature.properties.slug;
-        areas.set(slug, layer);
-        layer.bindTooltip(() => tooltipText(slug), {
-          sticky: true,
-          className: "myr-tooltip",
-          direction: "top",
-          offset: [0, -6]
-        });
-        layer.on("click", () => {
-          select(slug);
-          const card = selection.getBoundingClientRect();
-          if (window.matchMedia("(max-width: 760px)").matches && card.bottom > window.innerHeight) {
-            selection.scrollIntoView({ block: "nearest" });
-          }
-        });
+    const distLabels = [];
+    base.inner.features.forEach(f => {
+      const c = proj(d3.geoCentroid(f));
+      if (c && c.every(Number.isFinite)) {
+        distLabels.push({ x: c[0], y: c[1], text: f.properties.n, kind: "district", min: 1.85 });
       }
-    }).addTo(map);
-    const fit = () => map.fitBounds(geometry.getBounds(), { padding: [14, 18] });
-    fit();
-    const resetView = element("button", "myr-fit", "Вся карта");
-    resetView.type = "button";
-    resetView.addEventListener("click", fit);
-    message.parentElement.append(resetView);
-    areas.forEach((layer, slug) => paintArea(slug, layer));
-    root.querySelector(".myr-key").replaceChildren(...[...bands, neutral].map(band => {
-      const item = element("li", "", band.label);
-      item.style.setProperty("--band", band.color);
-      return item;
-    }));
-    panel.classList.add("myr-map-ready");
-    message.hidden = true;
-    const measureLayout = () => {
-      root.style.setProperty("--myr-sticky-top", Math.ceil(nav?.getBoundingClientRect().height || 0) + "px");
-      root.style.setProperty("--myr-panel-height", Math.ceil(panel.getBoundingClientRect().height) + "px");
+    });
+
+    const lblLayer = clipG.append("g").attr("class", "hm-labels").style("pointer-events", "none");
+    const lblNodes = lblLayer
+      .selectAll("text")
+      .data([...okrLabels, ...distLabels])
+      .join("text")
+      .attr("class", d => (d.kind === "okr" ? "lbl okr" : "lbl hm-dlbl"))
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .text(d => d.text);
+
+    let zmT = d3.zoomIdentity;
+    function layoutLabels() {
+      const rw = svgNode.getBoundingClientRect().width;
+      if (!rw) return;
+      const sc = Math.max(1, (600 / rw) * 0.88);
+      const boxes = [];
+      lblNodes.each(function (d) {
+        const el = d3.select(this);
+        const ok = zmT.k >= d.min && !(d.kind === "okr" && zmT.k >= 2.35);
+        if (!ok) {
+          el.attr("visibility", "hidden");
+          return;
+        }
+        const x = zmT.applyX(d.x);
+        const y = zmT.applyY(d.y);
+        el.attr("x", x)
+          .attr("y", y)
+          .style("font-size", (d.kind === "okr" ? 13 : 11) * sc + "px");
+        const b = this.getBBox();
+        const hit = boxes.some(
+          o => b.x < o.x + o.width + 4 && b.x + b.width + 4 > o.x && b.y < o.y + o.height + 3 && b.y + b.height + 3 > o.y
+        );
+        const vis = b.x >= 6 && b.x + b.width <= 594 && b.y >= 6 && b.y + b.height <= 614 && !hit;
+        el.attr("visibility", vis ? null : "hidden");
+        if (vis) boxes.push(b);
+      });
+    }
+
+    const zm = d3
+      .zoom()
+      .scaleExtent([1, 8])
+      .extent([[0, 0], [600, 620]])
+      .translateExtent([[0, 0], [600, 620]])
+      .clickDistance(4)
+      .filter(ev => {
+        if (ev.type === "wheel") {
+          if (zmT.k <= 1.001 && ev.deltaY > 0 && !ev.ctrlKey && !ev.metaKey) return false;
+          return true;
+        }
+        if (ev.type === "touchstart") return ev.touches.length > 1 || zmT.k > 1.01;
+        return !ev.button;
+      })
+      .on("zoom", ev => {
+        zmT = ev.transform;
+        world.attr("transform", zmT);
+        svg.style("cursor", zmT.k > 1.01 ? "grab" : "");
+        layoutLabels();
+      });
+
+    svg.call(zm).on("dblclick.zoom", null).style("touch-action", "pan-y");
+
+    const zbox = document.createElement("div");
+    zbox.className = "hm-zoom";
+    zbox.setAttribute("role", "group");
+    zbox.setAttribute("aria-label", "Масштаб карты");
+    [
+      ["+", "Приблизить карту", 1.6],
+      ["−", "Отдалить карту", 1 / 1.6],
+      ["↺", "Показать всю карту", 0]
+    ].forEach(([sym, lbl, fac]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = sym;
+      b.setAttribute("aria-label", lbl);
+      b.onclick = () =>
+        fac
+          ? svg.transition().duration(180).call(zm.scaleBy, fac)
+          : svg.transition().duration(200).call(zm.transform, d3.zoomIdentity);
+      zbox.append(b);
+    });
+    svgNode.before(zbox);
+
+    if (zelNode) {
+      const zelFeatures = base.F.filter(f => f.properties.o === "ЗелАО");
+      if (zelFeatures.length) {
+        const zelProj = d3
+          .geoMercator()
+          .fitExtent([[6, 6], [110, 90]], { type: "FeatureCollection", features: zelFeatures });
+        const zelPath = d3.geoPath(zelProj);
+        d3.select(zelNode)
+          .selectAll("path")
+          .data(zelFeatures)
+          .join("path")
+          .attr("class", "d")
+          .attr("d", zelPath)
+          .attr("tabindex", 0)
+          .attr("role", "button")
+          .attr("aria-label", d => d.properties.n)
+          .style("vector-effect", "non-scaling-stroke")
+          .each(function (d) {
+            const el = d3.select(this);
+            const title = el.append("title");
+            areas.set(d.properties.slug, { path: el, title, feature: d, isInner: false });
+          })
+          .on("pointerenter", (e, d) => {
+            if (!pinnedSlug) {
+              hoverSlug = d.properties.slug;
+              renderSelection();
+            }
+          })
+          .on("focus", (e, d) => {
+            if (!pinnedSlug) {
+              hoverSlug = d.properties.slug;
+              renderSelection();
+            }
+          })
+          .on("pointerleave", () => {
+            if (!pinnedSlug) {
+              hoverSlug = null;
+              renderSelection();
+            }
+          })
+          .on("click", (e, d) => pinDistrict(d.properties.slug, false))
+          .on("keydown", (e, d) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              pinDistrict(d.properties.slug, false);
+            }
+          });
+      }
+    }
+
+    focusDistrict = slug => {
+      const entry = areas.get(slug);
+      if (!entry) return;
+      if (!entry.isInner) {
+        svg.transition().duration(220).call(zm.transform, d3.zoomIdentity);
+        return;
+      }
+      const [[left, top], [right, bottom]] = path.bounds(entry.feature);
+      const scale = Math.max(1.8, Math.min(4.5, 0.45 * Math.min(600 / Math.max(20, right - left), 620 / Math.max(20, bottom - top))));
+      const view = d3.zoomIdentity
+        .translate(300, 310)
+        .scale(scale)
+        .translate(-(left + right) / 2, -(top + bottom) / 2);
+      svg.transition().duration(260).call(zm.transform, zm.constrain()(view, [[0, 0], [600, 620]], zm.translateExtent()));
     };
-    measureLayout();
-    const layoutObserver = new ResizeObserver(measureLayout);
-    layoutObserver.observe(panel);
-    if (nav) layoutObserver.observe(nav);
-    renderTop5();
-    renderList();
+
+    new ResizeObserver(layoutLabels).observe(svgNode);
+    document.fonts?.ready.then(layoutLabels);
+    layoutLabels();
+    return true;
   }
 
-  loadMap().catch(() => {
-    panel.classList.add("myr-map-unavailable");
-    message.textContent = "Границы районов не загрузились. Обновите страницу, чтобы открыть карту.";
-  });
+  mapReady = initMap();
+  update();
 })();

@@ -49,10 +49,19 @@ function atlasMapControls(svg, features, projection, parks = []) {
   }
   const zoom = d3.zoom().scaleExtent([1, 8]).extent([[0, 0], [width, height]])
     .translateExtent([[0, 0], [width, height]])
-    .filter(event => event.type === 'wheel' ? event.ctrlKey || event.metaKey : event.type === 'touchstart' ? event.touches.length > 1 : !event.button)
+    .clickDistance(4)
+    .filter(event => {
+      if (event.type === 'wheel') {
+        if (transform.k <= 1.001 && event.deltaY > 0 && !event.ctrlKey && !event.metaKey) return false;
+        return true;
+      }
+      if (event.type === 'touchstart') return event.touches.length > 1 || transform.k > 1.01;
+      return !event.button;
+    })
     .on('zoom', event => {
       transform = event.transform;
       layers.attr('transform', transform);
+      node.style.cursor = transform.k > 1.01 ? 'grab' : '';
       svg.selectAll('.geo-labels').attr('visibility', transform.k >= 2 ? 'hidden' : null);
       svg.selectAll('.sights .sd circle').attr('r', sight => (sight.t === 'a' ? 2.2 : 3.2) / Math.sqrt(transform.k));
       layoutLabels();
@@ -67,14 +76,14 @@ function atlasMapControls(svg, features, projection, parks = []) {
     button.type = 'button';
     button.textContent = symbol;
     button.setAttribute('aria-label', label);
-    button.onclick = () => factor ? svg.call(zoom.scaleBy, factor) : svg.call(zoom.transform, d3.zoomIdentity);
+    button.onclick = () => factor ? svg.transition().duration(180).call(zoom.scaleBy, factor) : svg.transition().duration(200).call(zoom.transform, d3.zoomIdentity);
     controls.append(button);
   });
   container.insertBefore(controls, node);
   const hint = document.createElement('p');
   hint.className = 'atlas-zoom-hint';
-  hint.textContent = 'Приближайте кнопками или двумя пальцами. При увеличении появятся названия районов и небольших парков.';
-  if (!parks.length) hint.textContent = 'Приближайте кнопками или двумя пальцами, чтобы увидеть названия районов.';
+  hint.textContent = 'Приближайте колёсиком мыши, кнопками +/− или двумя пальцами. При увеличении появятся названия районов и парков.';
+  if (!parks.length) hint.textContent = 'Приближайте колёсиком мыши, кнопками +/− или двумя пальцами, чтобы увидеть названия районов.';
   container.insertAdjacentElement('afterend', hint);
   new ResizeObserver(layoutLabels).observe(node);
   document.fonts.ready.then(layoutLabels);

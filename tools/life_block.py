@@ -127,6 +127,10 @@ def insert_block(page, slug):
     content = re.sub(r'<!--LIFE-SCORE-->.*?<!--LIFE-SCORE-END-->', '', page, flags=re.S)
     content = re.sub(r'<!--LIFE-STAMP-->.*?<!--LIFE-STAMP-END-->', '', content, flags=re.S)
     content = re.sub(r'<!--DISTRICT-NAV-->.*?<!--DISTRICT-NAV-END-->', '', content, flags=re.S)
+    content = content.replace(
+        'Приближайте двумя пальцами или колесом с Ctrl.',
+        'Приближайте колёсиком мыши, кнопками +/− или двумя пальцами.',
+    )
     content = ensure_section_ids(content)
     h1_pos = content.find('<h1')
     header = content.find('</header>', h1_pos)

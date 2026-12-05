@@ -187,7 +187,7 @@ def zima_page(head, METRIKA, hubpt):
 '''
     js = ('<script>window.ZW=' + json.dumps(MAPD, ensure_ascii=False, separators=(',', ':')) + ';</script>'
           '<script>addEventListener("load",function(){if(!window.L)return;'
-          'function draw(el){var d=ZW[el.dataset.k];if(!d||el._m)return;var m=L.map(el,{scrollWheelZoom:false,zoomSnap:0.25});el._m=m;m.attributionControl.setPrefix(false);'
+          'function draw(el){var d=ZW[el.dataset.k];if(!d||el._m)return;var m=L.map(el,{scrollWheelZoom:true,zoomSnap:0.25});el._m=m;m.attributionControl.setPrefix(false);'
           'L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:\'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>\'}).addTo(m);'
           'var g=L.featureGroup().addTo(m);'
           'd.l.forEach(function(x){L.polyline(x[1],{color:"#fff",weight:7,opacity:.85}).addTo(g);L.polyline(x[1],{color:x[0],weight:4}).addTo(g)});'

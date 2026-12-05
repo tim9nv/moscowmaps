@@ -16,7 +16,7 @@ const get = id => document.getElementById(id);
 const normalize = text => text.toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/[№\s]+/g, "");
 const status = get("status");
 const locate = get("locate");
-const map = window.L ? L.map("map", { scrollWheelZoom: false, zoomSnap: 0.25 }) : null;
+const map = window.L ? L.map("map", { scrollWheelZoom: true, zoomSnap: 0.25 }) : null;
 // В углу карты только «© OpenStreetMap»: её требует лицензия карты. Упоминание Leaflet убрано по просьбе владельца (лицензия Leaflet подписи на карте не требует).
 if (map) map.attributionControl.setPrefix(false);
 const bounds = parkBounds || [[55.824, 37.608], [55.844, 37.648]];

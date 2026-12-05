@@ -332,8 +332,9 @@ async function restore({id, cell, point, address}) {
 function init(index) {
   info = index;
   available = new Set(info.tiles);
-  map = L.map(ui.map, {zoomControl: false, scrollWheelZoom: false, touchZoom: true, zoomAnimation: false,
+  map = L.map(ui.map, {zoomControl: false, scrollWheelZoom: true, touchZoom: true, zoomAnimation: false,
     minZoom: 8, maxZoom: 20, zoomSnap: atlasMode ? .25 : 1});
+  map.attributionControl.setPrefix(false);
   L.control.zoom({zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить'}).addTo(map);
   if (!atlasMode) L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',

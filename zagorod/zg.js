@@ -21,7 +21,7 @@
   }
   addEventListener("load", function () {
     var el = document.getElementById("zgmap"); if (!window.L || !el || !window.ZG) return;
-    var m = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25 }); m.attributionControl.setPrefix(false);
+    var m = L.map(el, { scrollWheelZoom: true, zoomSnap: 0.25 }); m.attributionControl.setPrefix(false);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
     var b = [];
     ZG.points.forEach(function (p, i) {

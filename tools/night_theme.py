@@ -45,9 +45,13 @@ for p in pages:
     base = os.path.basename(p) if os.path.dirname(p) == REPO else ''
     sc = GOOD[::-1] if base == 'ecology.html' else GOOD               # в экологии 1 = чисто
     scale = ':root[data-theme="dark"]{' + ''.join(f'--c{i+1}:{c};' for i, c in enumerate(sc)) + ''.join(f'--e{i+1}:{c};' for i, c in enumerate(GOOD[::-1])) + '}'
-    tab = os.path.basename(p) in TABS and os.path.dirname(p) == REPO
+    repo_norm = REPO.replace('\\', '/')
+    p_norm = p.replace('\\', '/')
+    rel = p_norm[len(repo_norm) + 1:] if p_norm.startswith(repo_norm + '/') else p_norm
+    tab = (os.path.basename(p) in TABS and os.path.dirname(p) == REPO) or rel == 'reyting/index.html'
     add = NIGHT.replace('/*NIGHT-THEME-END*/', scale + '/*NIGHT-THEME-END*/') + (WIDE + f'/*STARS*/body{{background:#070D22 {STARS} repeat}}/*STARS-END*/' if tab else '')   # звёзды только на страницах с картой: под длинным текстом они мешают читать
-    _a = s.find('<!--ATLAS-STYLE-->')   # не писать внутрь блока atlas_style: он пересобирается и стёр бы тему
+    _cands = [x for x in (s.find('<!--ATLAS-STYLE-->'), s.find('<!-- Yandex.RTB -->'), s.find('<style>.adslot')) if x > 0]
+    _a = min(_cands) if _cands else -1   # не писать внутрь блоков atlas_style и adslot: они пересобираются и стёрли бы тему
     i = s.rindex('</style>', 0, _a) if _a > 0 and '</style>' in s[:_a] else s.rindex('</style>', 0, s.index('</head>')) if '</head>' in s and '</style>' in s[:s.index('</head>')] else s.rindex('</style>')   # стили темы — в шапке, не в блоках внутри страницы
     s = s[:i] + add + '\n' + s[i:]
     h = s.find('</head>'); s = re.sub(r'\n{2,}', '\n', s[:h]) + s[h:] if h > 0 else s   # пустые строки от прошлых запусков

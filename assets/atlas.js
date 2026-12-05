@@ -117,8 +117,11 @@ function home(){
   }
   const svg=d3.select("#hm"); const proj=d3.geoMercator().fitExtent([[10,18],[590,612]],inner); const path=d3.geoPath(proj);
   svg.append("clipPath").attr("id","hc").append("rect").attr("width",600).attr("height",620);
-  const sel=svg.append("g").attr("clip-path","url(#hc)").selectAll("path").data(inner.features).join("path").attr("class","d").attr("d",path)
+  const clipG=svg.append("g").attr("clip-path","url(#hc)");
+  const world=clipG.append("g").attr("class","hm-world");
+  const sel=world.append("g").selectAll("path").data(inner.features).join("path").attr("class","d").attr("d",path)
     .attr("tabindex",0).attr("role","link").attr("aria-label",tip).style("fill",col)
+    .style("vector-effect","non-scaling-stroke")
     .on("pointerenter",(e,d)=>showHover(d))
     .on("focus",(e,d)=>showHover(d))
     .on("pointerleave",()=>showHover(null))
@@ -126,9 +129,65 @@ function home(){
     .on("click",(e,d)=>goD(d.properties.slug))
     .on("keydown",(e,d)=>{if(e.key==="Enter"){goD(d.properties.slug)}});
   sel.append("title").text(tip);
-  const ov=svg.append("g").attr("clip-path","url(#hc)").style("pointer-events","none"); drawBase(ov,path,false);
+  const ov=world.append("g").style("pointer-events","none"); drawBase(ov,path,false);
+  const okrLabels=[];
   OKR.forEach(([o])=>{const fs=inner.features.filter(f=>f.properties.o===o);if(!fs.length)return;const c=proj(d3.geoCentroid({type:"FeatureCollection",features:fs}));
-    ov.append("text").attr("class","lbl okr").attr("x",c[0]).attr("y",c[1]).attr("text-anchor","middle").text(o)});
+    if(c&&c.every(Number.isFinite))okrLabels.push({x:c[0],y:c[1],text:o,kind:"okr",min:1})});
+  const distLabels=[];
+  inner.features.forEach(f=>{const c=proj(d3.geoCentroid(f));if(c&&c.every(Number.isFinite))distLabels.push({x:c[0],y:c[1],text:f.properties.n,kind:"district",min:1.85})});
+  const lblLayer=clipG.append("g").attr("class","hm-labels").style("pointer-events","none");
+  const lblNodes=lblLayer.selectAll("text").data([...okrLabels,...distLabels]).join("text")
+    .attr("class",d=>d.kind==="okr"?"lbl okr":"lbl hm-dlbl")
+    .attr("text-anchor","middle").attr("dominant-baseline","middle").text(d=>d.text);
+  let hmT=d3.zoomIdentity;
+  function layoutHmLabels(){
+    const rw=svg.node().getBoundingClientRect().width;
+    if(!rw)return;
+    const sc=Math.max(1,600/rw*.88), boxes=[];
+    lblNodes.each(function(d){
+      const el=d3.select(this);
+      const ok=hmT.k>=d.min&&!(d.kind==="okr"&&hmT.k>=2.35);
+      if(!ok){el.attr("visibility","hidden");return}
+      const x=hmT.applyX(d.x), y=hmT.applyY(d.y);
+      el.attr("x",x).attr("y",y).style("font-size",((d.kind==="okr"?13:11)*sc)+"px");
+      const b=this.getBBox();
+      const hit=boxes.some(o=>b.x<o.x+o.width+4&&b.x+b.width+4>o.x&&b.y<o.y+o.height+3&&b.y+b.height+3>o.y);
+      const vis=b.x>=6&&b.x+b.width<=594&&b.y>=6&&b.y+b.height<=614&&!hit;
+      el.attr("visibility",vis?null:"hidden");
+      if(vis)boxes.push(b);
+    });
+  }
+  const hmZoom=d3.zoom().scaleExtent([1,8]).extent([[0,0],[600,620]]).translateExtent([[0,0],[600,620]])
+    .clickDistance(4)
+    .filter(ev=>{
+      if(ev.type==="wheel"){
+        if(hmT.k<=1.001&&ev.deltaY>0&&!ev.ctrlKey&&!ev.metaKey)return false;
+        return true;
+      }
+      if(ev.type==="touchstart")return ev.touches.length>1||hmT.k>1.01;
+      return !ev.button;
+    })
+    .on("zoom",ev=>{
+      hmT=ev.transform;
+      world.attr("transform",hmT);
+      svg.style("cursor",hmT.k>1.01?"grab":"");
+      layoutHmLabels();
+    });
+  svg.call(hmZoom).on("dblclick.zoom",null).style("touch-action","pan-y");
+  const zbox=document.createElement("div");
+  zbox.className="hm-zoom";
+  zbox.setAttribute("role","group");
+  zbox.setAttribute("aria-label","Масштаб карты");
+  [["+","Приблизить карту",1.6],["−","Отдалить карту",1/1.6],["↺","Показать всю карту",0]].forEach(([sym,lbl,fac])=>{
+    const b=document.createElement("button");
+    b.type="button"; b.textContent=sym; b.setAttribute("aria-label",lbl);
+    b.onclick=()=>fac?svg.transition().duration(180).call(hmZoom.scaleBy,fac):svg.transition().duration(200).call(hmZoom.transform,d3.zoomIdentity);
+    zbox.append(b);
+  });
+  svg.node().before(zbox);
+  new ResizeObserver(layoutHmLabels).observe(svg.node());
+  document.fonts?.ready.then(layoutHmLabels);
+  layoutHmLabels();
   document.getElementById("lg").innerHTML=`<span><b>Для жизни:</b></span>`+Q.map((q,k)=>`<span><i class="sq" style="background:var(--s${5-k})"></i>${q[2]}</span>`).join("");
   const dl=document.getElementById("dl"), cnt=document.getElementById("list-count");
   let sortMode="okr", activeSlugs=null;
@@ -197,7 +256,7 @@ function district(f){
     ${p.tr?`<p class="small" style="margin-top:10px">${p.tr.st.length?"Станции в районе: "+p.tr.st.map(s=>s[0]+" ("+(s[1]==="metro"?s[2].join(", "):s[1]==="mcc"?"МЦК":s[2].join(", "))+")").join("; ")+".":"Внутри района нет станций метро, МЦК и МЦД."}</p>`:""}
     ${p.hp?`<p class="small">Цена — медиана цены метра в объявлениях о продаже квартир на вторичке на Циане (ноябрь 2026, ${num(p.hcnt)} объявлений в районе). Новостройки от застройщиков не входят.</p>`:""}</section>`:""}
 
-  <section class="map" style="position:relative"><div class="zb" id="zb"><button data-z="in" aria-label="Приблизить">+</button><button data-z="out" aria-label="Отдалить">−</button><button data-z="reset" aria-label="Сбросить масштаб">⟲</button></div><div class="dmode" id="dmode" role="group" aria-label="Что показать на карте"></div><svg id="dm" viewBox="0 0 600 460" role="img" aria-label="Схема района ${p.n} и объектов вокруг"></svg><div class="small" style="padding:0 14px 8px">Приближайте двумя пальцами или колесом с Ctrl. Клик по соседнему району откроет его страницу.</div><div class="legend" id="dml" hidden></div><div class="legend" id="dlg"></div></section>
+  <section class="map" style="position:relative"><div class="zb" id="zb"><button data-z="in" aria-label="Приблизить">+</button><button data-z="out" aria-label="Отдалить">−</button><button data-z="reset" aria-label="Сбросить масштаб">⟲</button></div><div class="dmode" id="dmode" role="group" aria-label="Что показать на карте"></div><svg id="dm" viewBox="0 0 600 460" role="img" aria-label="Схема района ${p.n} и объектов вокруг"></svg><div class="small" style="padding:0 14px 8px">Приближайте колёсиком мыши, кнопками +/− или двумя пальцами. Клик по соседнему району откроет его страницу.</div><div class="legend" id="dml" hidden></div><div class="legend" id="dlg"></div></section>
   <section><h2>Из чего складывается экологический балл</h2><div class="facts">${factors.join("")}</div>${p.t?`<p class="small" style="margin-top:10px">${p.t}</p>`:""}</section>
   ${p.score!=null?`<section><h2>Образование и здравоохранение</h2><div class="stats">${stat(socIcon("school","#1f5f8b")+"Школы (здания)",p.school,p.school_per,p.school_10k)}${stat(socIcon("kinder","#c97a1a")+"Детские сады",p.kinder,p.kinder_per,p.kinder_10k)}${stat(socIcon("clinic","#c0392b")+"Поликлиники и больницы",p.clinic,p.clinic_per,p.clinic_10k)}</div><p class="small" style="margin-top:10px">Образование ${fmt(p.edu)} из 10 · здравоохранение ${fmt(p.med)} из 10. Школа считается по зданиям: у одной школы-комплекса их бывает несколько.</p></section>`:""}
   ${p.sp?`<section><h2>Спорт и жизнь вокруг</h2><div class="stats">${stat("Бассейны",p.sp.pool,p.sp.pp,p.sp.p10).replace("нет данных","нет объектов")}${stat("Спортзалы и клубы",p.sp.halls,p.sp.hp,p.sp.h10).replace("нет данных","нет объектов")}${stat("Площадки и воркауты",p.sp.grounds,p.sp.gp,p.sp.g10).replace("нет данных","нет объектов")}<div class="stat"><div class="l">Оживлённость</div><div class="v">${["Очень тихо","Тихо","Средне","Оживлённо","Очень оживлённо"][p.lv.l]}</div><div class="s">${num(p.lv.f)} кафе и ресторанов · ${num(p.lv.h)} магазинов · ${num(p.lv.d)} на км²</div></div></div><p class="small" style="margin-top:10px">Спорт ${fmt(p.sp.s)} из 10 · <a href="sport.html">карта спорта по районам</a>. Оживлённость — сколько кафе, ресторанов, баров и магазинов приходится на квадратный километр: тихий спальный район или улицы, где всё рядом. Это не оценка «хорошо» или «плохо». Данные OpenStreetMap, ноябрь 2026.</p></section>`:""}
@@ -362,15 +421,28 @@ async function drawDMap(f){
   const ng=svg.append("g").attr("transform",`translate(${W-22},26)`);
   ng.append("path").attr("d","M0,-12L6,6L0,2L-6,6Z").style("fill","var(--fg)");
   ng.append("text").attr("class","lbl").attr("y",19).attr("text-anchor","middle").style("fill","var(--fg)").style("font-weight","600").text("С");
-  // 9. zoom: pinch / ctrl+wheel / buttons; overlay stays crisp
+  // 9. zoom: wheel / pinch / buttons; overlay stays crisp
+  let dmapT=d3.zoomIdentity;
   const zoom=d3.zoom().scaleExtent([1,8]).translateExtent([[-W,-H],[2*W,2*H]])
-    .filter(e=>e.type==="wheel"?(e.ctrlKey||e.metaKey):!e.button)
-    .on("zoom",e=>{const t=e.transform;geo.attr("transform",t);
+    .clickDistance(4)
+    .filter(e=>{
+      if(e.type==="wheel"){
+        if(dmapT.k<=1.001&&e.deltaY>0&&!e.ctrlKey&&!e.metaKey)return false;
+        return true;
+      }
+      if(e.type==="touchstart")return e.touches.length>1||dmapT.k>1.01;
+      return !e.button;
+    })
+    .on("zoom",e=>{const t=e.transform;dmapT=t;geo.attr("transform",t);
       streetLabels.style("visibility", t.k>=2?"visible":"hidden");
       streetLabels.selectAll("text").style("font-size",fs=>fs/t.k+"px")
         .style("stroke-width",2.4/t.k+"px").attr("dy",fs=>fs*0.35/t.k);
       pts.forEach(([el,x,y])=>el.attr("transform",`translate(${t.applyX(x)},${t.applyY(y)})`))});
-  svg.call(zoom).style("touch-action","none");
+  svg.call(zoom).on("dblclick.zoom",null).style("touch-action","pan-y");
+  const hintDiv=svg.node().parentElement?.querySelector("div.small");
+  if(hintDiv&&hintDiv.textContent.includes("колесом с Ctrl")){
+    hintDiv.textContent="Приближайте колёсиком мыши, кнопками +/− или двумя пальцами. Клик по соседнему району откроет его страницу.";
+  }
   const zb=document.getElementById("zb");
   function placeZoomButtons(){
     const mapSection=zb.offsetParent;
@@ -766,4 +838,5 @@ let onHome=false,homeY=0;
 function route(){const h0=decodeURIComponent(location.hash.slice(1));if(BY[h0]){location.replace(dUrl(h0));return}const h=decodeURIComponent(location.hash.slice(1));const f=BY[h];
   if(f){if(onHome)homeY=window.scrollY;onHome=false;district(f)}
   else{const back=!onHome&&homeY>0;home();onHome=true;if(back)requestAnimationFrame(()=>window.scrollTo(0,homeY))}}
-if(window.ATLAS_DISTRICT){const f=BY[window.ATLAS_DISTRICT];if(f)drawDMap(f)}else{window.addEventListener("hashchange",route);route();}
+window.AtlasCityBase={DATA,WATER_C,LAY,drawBase,drawWater,inner,F};
+if(window.ATLAS_DATA_ONLY){}else if(window.ATLAS_DISTRICT){const f=BY[window.ATLAS_DISTRICT];if(f)drawDMap(f)}else{window.addEventListener("hashchange",route);route();}

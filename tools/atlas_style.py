@@ -81,7 +81,12 @@ section.map{border:1px solid #3a4a80!important;outline:1px solid #27376B;outline
 .zel-inset b{font:600 13px/1 var(--label);letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
 .zel-inset span{font-size:11.5px;line-height:1.15;color:var(--muted)}
 .zel-inset:hover{border-color:var(--gold)}
-@media (max-width:560px){.atlas-home section.map::after{font-size:10px;right:6px;top:6px;padding:3px 6px}.zel-inset{left:6px;top:6px;padding:4px 7px}.zel-inset span{display:none}}
+.hm-zoom{position:absolute;right:10px;top:40px;z-index:3;display:flex;flex-direction:column;gap:5px}
+.hm-zoom button,.atlas-zoom button{width:36px;height:36px;padding:0;border:1px solid #3a4a80;border-radius:3px;background:rgba(11,20,48,.92);color:#F2F5FF;font:500 19px/1 var(--label);cursor:pointer;display:grid;place-items:center}
+.hm-zoom button:hover,.atlas-zoom button:hover{border-color:var(--gold);color:var(--gold)}
+#hm .hm-world path{vector-effect:non-scaling-stroke}
+svg .lbl.hm-dlbl{font:500 11px/1 var(--label)!important;fill:#F2F5FF;paint-order:stroke;stroke:#070D22;stroke-width:3px;letter-spacing:.02em}
+@media (max-width:560px){.atlas-home section.map::after{font-size:10px;right:6px;top:6px;padding:3px 6px}.zel-inset{left:6px;top:6px;padding:4px 7px}.zel-inset span{display:none}.hm-zoom{right:6px;top:34px}.hm-zoom button{width:32px;height:32px}}
 .hm-hover{padding:9px 14px;border-top:1px solid #223160;background:rgba(10,18,48,.75);min-height:52px;display:flex;flex-direction:column;justify-content:center;gap:3px}
 .hm-hint{font-size:13px;color:var(--muted);line-height:1.35}
 .hm-hv-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px}
@@ -92,6 +97,7 @@ section.map{border:1px solid #3a4a80!important;outline:1px solid #27376B;outline
 svg .lbl{font-family:var(--label)!important}
 svg .lbl.okr{font-weight:600!important;font-size:13px!important;text-transform:uppercase}
 section.map svg{overflow:hidden}
+.leaflet-attribution-flag{display:none!important}
 /* указатель всех 125 районов с сортировкой и метаданными */
 .dl-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:10px}
 .dl-head h2{margin:0!important}
@@ -217,9 +223,11 @@ def main():
         # старые шрифты и preconnect к Google Fonts больше не грузим
         s = re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>\s*', '', s)
         s = re.sub(r'<link[^>]*fonts\.gstatic\.com[^>]*>\s*', '', s)
-        # обновляем cache-buster у atlas.js и street-search.js
-        s = re.sub(r'assets/atlas\.js\?v=[A-Za-z0-9_-]+', 'assets/atlas.js?v=20261204-ux', s)
-        s = re.sub(r'assets/street-search\.js\?v=[A-Za-z0-9_-]+', 'assets/street-search.js?v=20261204-ux', s)
+        # обновляем cache-buster у atlas.js, street-search.js и map-controls.js
+        s = re.sub(r'assets/atlas\.js\?v=[A-Za-z0-9_-]+', 'assets/atlas.js?v=20261205', s)
+        s = re.sub(r'assets/street-search\.js\?v=[A-Za-z0-9_-]+', 'assets/street-search.js?v=20261205', s)
+        s = re.sub(r'assets/map-controls\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/map-controls.js?v=20261205', s)
+        s = re.sub(r'assets/house-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.js?v=20261205', s)
         s = s.replace('</head>', block(pre).replace('<!--ATLAS-STYLE-END-->', f'<link rel="icon" type="image/svg+xml" href="{pre}assets/logo.svg?v=2"><!--ATLAS-STYLE-END-->') + '</head>', 1)
         s = re.sub(r'<!--WHERE-->.*?<!--WHERE-END-->', '', s, flags=re.S)
         # ссылка на Telegram-канал справа от «За город» (с 14.11.2026)
