@@ -47,7 +47,7 @@ table,td,th,.v,.top6 b,.zg-facts,.meta,.stat .v{font-variant-numeric:tabular-num
 .topbar .brand{font-family:var(--display)!important;font-weight:400!important;letter-spacing:-.01em}
 .topbar .tabs a{font:500 14px/1 var(--label)!important;text-transform:uppercase;letter-spacing:.045em;border-radius:0!important;padding:9px 7px 7px!important;border-bottom:2px solid transparent}
 .topbar .tabs a:hover{background:transparent!important;color:var(--gold)!important}
-.topbar .tabs a[aria-current="page"]{background:transparent!important;color:var(--gold)!important;border-bottom-color:var(--gold)}
+.topbar .tabs a[aria-current="page"]{background:transparent!important;color:var(--gold)!important;border-bottom-color:var(--gold)}.topbar .tabs a.nav-tm .tm-ico{color:var(--gold);font-size:10px;margin-right:4px;vertical-align:1px}
 .topbar .tg{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;margin-left:8px;border:1px solid rgba(255,216,107,.5);border-radius:3px;color:#FFD86B}.topbar .tg:hover{background:rgba(255,216,107,.12)}.topbar .go-out{border-radius:3px!important;font:600 14.5px/1 var(--label)!important;text-transform:uppercase;letter-spacing:.07em}
 @media (max-width:600px){.topbar .tg{width:34px;height:34px;margin-left:4px}.topbar .in,.topbar .tabs{min-width:0}.topbar .tabs{overflow-x:auto;flex:1 1 auto}.topbar .go-out{letter-spacing:.03em!important;padding:7px 9px!important;align-self:center!important}}
 /* ярлыки над заголовками и подписи к цифрам */
@@ -320,16 +320,24 @@ def where(pre, here):
             '</div></nav><!--WHERE-END-->')
 
 
-NAV_ORDER = ['Районы', 'Рейтинги', 'Цены', 'Экология', 'Климат и рельеф', 'Транспорт', 'Школы и поликлиники', 'Парки и прогулки']
+NAV_ORDER = ['Районы', 'Рейтинги', 'Цены', 'Экология', 'Климат и рельеф', 'Транспорт', 'Школы и поликлиники', 'Парки и прогулки', 'Машина времени']
+BASE_NAV = NAV_ORDER[:-1]
 
 
 def nav_fix(s, pre, here):
     m = re.search(r'(<nav class="tabs"[^>]*>)(.*?)(</nav>)', s, re.S)
     if not m:
         return s
-    links = {re.sub('<[^>]+>', '', a): a for a in re.findall(r'<a[^>]*>.*?</a>', m.group(2), re.S)}
-    if not all(k in links for k in NAV_ORDER):
+    links = {
+        re.sub(r'^▶\s*', '', re.sub('<[^>]+>', '', a).strip()): a
+        for a in re.findall(r'<a[^>]*>.*?</a>', m.group(2), re.S)
+    }
+    if not all(k in links for k in BASE_NAV):
         return s
+    links['Машина времени'] = (
+        f'<a class="nav-tm" href="{pre}house-map.html?mode=timemachine">'
+        '<span class="tm-ico" aria-hidden="true">▶</span>Машина времени</a>'
+    )
     return s[:m.start(2)] + ''.join(links[k] for k in NAV_ORDER) + s[m.end(2):]
 
 
@@ -412,7 +420,7 @@ def main():
         s = re.sub(r'assets/atlas-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.js?v=20261205f', s)
         s = re.sub(r'assets/atlas-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.css?v=20261205c', s)
         s = re.sub(r'assets/home-atlas\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.js?v=20261206a', s)
-        s = re.sub(r'assets/home-atlas\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.css?v=20261206a', s)
+        s = re.sub(r'assets/home-atlas\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.css?v=20261206b', s)
         s = re.sub(r'assets/nearby-home\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/nearby-home.js?v=20261205c', s)
         s = re.sub(r'assets/leaflet/leaflet\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/leaflet/leaflet.js?v=20261205b', s)
         s = s.replace('</head>', block(pre).replace('<!--ATLAS-STYLE-END-->', f'<link rel="icon" type="image/svg+xml" href="{pre}assets/logo.svg?v=2"><!--ATLAS-STYLE-END-->') + '</head>', 1)
