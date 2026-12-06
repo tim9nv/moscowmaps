@@ -172,3 +172,21 @@
   .tm-bar-row { grid-template-columns: 88px minmax(0, 1fr) 44px; font-size: 12px; }
   .tm-year { font-size: 42px; }
 }
+.tm-seo-note {
+  margin-top: 22px;
+  padding: 14px 16px;
+  border: 1px solid #223160;
+  border-radius: 3px;
+  background: rgba(15, 26, 60, .48);
+  color: #b4c1e4;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.tm-seo-note h2 {
+  margin: 0 0 6px;
+  font-size: 16px !important;
+  color: #f2f5ff;
+}
+.tm-seo-note p {
+  margin: 0;
+}

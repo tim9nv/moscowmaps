@@ -138,6 +138,7 @@
 
 .hs-btn,
 .hs-link {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -160,6 +161,31 @@
 .hs-link:hover {
   border-color: var(--gold);
   background: rgba(255, 216, 107, .09);
+}
+
+.hs-link > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hs-link .hs-meta {
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hs-st-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 7px;
+  flex: none;
 }
 
 .hs-meta {

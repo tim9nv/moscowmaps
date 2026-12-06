@@ -7,7 +7,7 @@
 - ссылки на главную и на разделы ведут на адрес папки («../../»), а не на «index.html»: так у страницы один адрес;
 - og:image (картинки 1200×630 из assets/og/, делает tools/og_images.py) там, где её нет.
 """
-import glob, html, os, re
+import glob, html, json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://www.mskatlas.ru'
@@ -33,8 +33,9 @@ TABS = {
     'index.html': (None, None),
 }
 OG = {'index.html': 'home', 'housing.html': 'housing', 'ecology.html': 'ecology', 'transport.html': 'transport',
-      'social.html': 'social', 'parks.html': 'parks', 'sport.html': 'sport', 'climate.html': 'climate',
-      'new-moscow.html': 'new-moscow', 'reyting/index.html': 'reyting', 'rayon/index.html': 'home'}
+      'roads.html': 'transport', 'social.html': 'social', 'parks.html': 'parks', 'sport.html': 'sport',
+      'climate.html': 'climate', 'new-moscow.html': 'new-moscow', 'reyting/index.html': 'reyting',
+      'rayon/index.html': 'home', 'house-map.html': 'home', 'nearby-home.html': 'home', 'atlas-map.html': 'home'}
 OG['zagorod/bez-mashiny/index.html'] = 'zagorod'
 PARK_TWINS = {
     'park-nikulino': ('Парк Никулино у памятника Скобелеву',
@@ -164,6 +165,65 @@ def search_landing(s, path):
     return s
 
 
+def ensure_schema(s, path):
+    s = re.sub(r'<!--SEO-SCHEMA-->.*?<!--SEO-SCHEMA-END-->\r?\n?', '', s, flags=re.S)
+    head = s.partition('</head>')[0]
+    if 'application/ld+json' in s:
+        return s
+    if re.search(r'<meta\b[^>]*\bcontent\s*=\s*["\'][^"\']*\bnoindex\b', head, re.I):
+        return s
+    if re.search(r'<meta\b[^>]*\bhttp-equiv\s*=\s*["\']?refresh\b', head, re.I):
+        return s
+    if '</head>' not in s:
+        return s
+    title = get(s, 'title') or 'Атлас Москвы'
+    desc = get(s, 'description') or ''
+    m_can = re.search(r'<link\b[^>]*\brel="canonical"[^>]*\bhref="([^"]+)"', s)
+    url = m_can.group(1) if m_can else (f'{BASE}/' if path == 'index.html' else f'{BASE}/{path.removesuffix("index.html")}')
+
+    if path.startswith('parks/') and path != 'parks/catalog/index.html':
+        m_h1 = re.search(r'<h1[^>]*>([^<]+)</h1>', s)
+        name = html.unescape(m_h1.group(1)).strip() if m_h1 else title
+        data = {
+            '@context': 'https://schema.org',
+            '@graph': [
+                {
+                    '@type': 'Park',
+                    'name': name,
+                    'description': desc,
+                    'url': url,
+                    'address': {'@type': 'PostalAddress', 'addressLocality': 'Москва', 'addressCountry': 'RU'},
+                },
+                {
+                    '@type': 'BreadcrumbList',
+                    'itemListElement': [
+                        {'@type': 'ListItem', 'position': 1, 'name': 'Главная', 'item': f'{BASE}/'},
+                        {'@type': 'ListItem', 'position': 2, 'name': 'Парки и прогулки', 'item': f'{BASE}/parks.html'},
+                        {'@type': 'ListItem', 'position': 3, 'name': name, 'item': url},
+                    ],
+                },
+            ],
+        }
+    else:
+        kind = 'WebApplication' if path in ('house-map.html', 'nearby-home.html', 'atlas-map.html') else 'WebPage'
+        node = {'@type': kind, 'name': title, 'description': desc, 'url': url, 'inLanguage': 'ru'}
+        if kind == 'WebApplication':
+            node['applicationCategory'] = 'UtilitiesApplication'
+            node['operatingSystem'] = 'Web'
+        bc = [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Главная', 'item': f'{BASE}/'},
+            {'@type': 'ListItem', 'position': 2, 'name': title.split('—')[0].strip(), 'item': url},
+        ]
+        data = {
+            '@context': 'https://schema.org',
+            '@graph': [node, {'@type': 'BreadcrumbList', 'itemListElement': bc}],
+        }
+
+    tag = '<!--SEO-SCHEMA--><script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '</script><!--SEO-SCHEMA-END-->\n'
+    anchor = '<!--ATLAS-STYLE-->' if '<!--ATLAS-STYLE-->' in s else '</head>'
+    return s.replace(anchor, tag + anchor, 1)
+
+
 def main(files=None):
     changed = 0
     if files is None:
@@ -208,10 +268,14 @@ def main(files=None):
             s = og_image(s, OG[f])
         elif f.startswith('reyting/'):
             s = og_image(s, 'reyting')
+        elif f.startswith('parks/'):
+            s = og_image(s, 'parks')
         elif f.startswith('zagorod/'):
             slug = f.split('/')[1] if f.count('/') == 2 else 'zagorod'
-            s = og_image(s, 'zagorod-' + slug if slug != 'zagorod' else 'zagorod')
+            cand = 'zagorod-' + slug if slug != 'zagorod' else 'zagorod'
+            s = og_image(s, cand if os.path.exists(f'assets/og/{cand}.jpg') else ('zagorod' if os.path.exists('assets/og/zagorod.jpg') else 'home'))
         s = search_landing(s, f)
+        s = ensure_schema(s, f)
         if s != s0:
             open(f, 'w', encoding='utf-8').write(s)
             changed += 1

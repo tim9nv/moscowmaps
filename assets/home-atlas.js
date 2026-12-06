@@ -43,6 +43,8 @@ let districtMeta = {};
 let districtList = [];
 let streetsIndex = null;
 let streetsLoading = null;
+let extraIndex = null;
+let extraLoading = null;
 let activeFilterSlugs = null;
 let sortMode = 'okr';
 
@@ -248,6 +250,16 @@ function renderDirectory() {
 }
 
 async function ensureStreets() {
+  if (!extraIndex && !extraLoading) {
+    extraLoading = fetch(new URL('./home-search-extra.json?v=20261206f', import.meta.url))
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (d && (Array.isArray(d.parks) || Array.isArray(d.stations))) extraIndex = d;
+        return extraIndex;
+      })
+      .catch(() => null)
+      .finally(() => { extraLoading = null; });
+  }
   if (streetsIndex) return streetsIndex;
   if (!streetsLoading) {
     streetsLoading = fetch(new URL('./streets.json?v=20261122', import.meta.url))
@@ -259,7 +271,20 @@ async function ensureStreets() {
       .catch(() => null)
       .finally(() => { streetsLoading = null; });
   }
-  return streetsLoading;
+  await Promise.all([streetsLoading, extraLoading]);
+  return streetsIndex;
+}
+
+function rankByQuery(items, getText, queryNorm, limit = 4) {
+  if (!items || !queryNorm) return [];
+  const prefix = [], substr = [];
+  for (const item of items) {
+    const t = normText(getText(item));
+    const idx = t.indexOf(queryNorm);
+    if (idx === 0) prefix.push(item);
+    else if (idx > 0) substr.push(item);
+  }
+  return prefix.concat(substr).slice(0, limit);
 }
 
 function hideSuggestions() {
@@ -276,8 +301,11 @@ function updateSuggestions() {
     renderDirectory();
     return;
   }
-  const distHits = districtList.filter(d => normText(d.n).includes(normText(raw)));
-  const streetHits = streetsIndex ? findStreets(streetsIndex.streets, raw, 5) : [];
+  const qNorm = normText(raw);
+  const distHits = districtList.filter(d => normText(d.n).includes(qNorm));
+  const stationHits = rankByQuery(extraIndex?.stations, st => st[1], qNorm, 4);
+  const parkHits = rankByQuery(extraIndex?.parks, pk => pk[1], qNorm, 4);
+  const streetHits = streetsIndex ? findStreets(streetsIndex.streets, raw, 4) : [];
   const slugs = new Set(distHits.map(d => d.slug));
   for (const row of streetHits) {
     for (const id of row[1]) {
@@ -289,11 +317,11 @@ function updateSuggestions() {
   renderDirectory();
 
   suggestionsBox.replaceChildren();
-  if (!distHits.length && !streetHits.length) {
-    if (!streetsIndex) {
+  if (!distHits.length && !stationHits.length && !parkHits.length && !streetHits.length) {
+    if (!streetsIndex || !extraIndex) {
       const p = document.createElement('p');
       p.className = 'hs-hint';
-      p.textContent = 'Ищем районы и улицы…';
+      p.textContent = 'Ищем районы, метро, парки и улицы…';
       suggestionsBox.append(p);
       suggestionsBox.hidden = false;
     } else {
@@ -308,7 +336,7 @@ function updateSuggestions() {
     h.textContent = 'Районы на карте';
     const ul = document.createElement('ul');
     ul.className = 'hs-list';
-    for (const d of distHits.slice(0, 5)) {
+    for (const d of distHits.slice(0, 4)) {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -329,6 +357,55 @@ function updateSuggestions() {
         focusDistrict(d.slug);
       };
       li.append(btn);
+      ul.append(li);
+    }
+    suggestionsBox.append(h, ul);
+  }
+
+  if (stationHits.length) {
+    const h = document.createElement('p');
+    h.className = 'hs-group';
+    h.textContent = 'Метро и МЦД · время до станции';
+    const ul = document.createElement('ul');
+    ul.className = 'hs-list';
+    for (const [idx, name, line, color] of stationHits) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.className = 'hs-link';
+      a.href = `transport.html?mode=my_station&station=${idx}`;
+      const left = document.createElement('span');
+      const dot = document.createElement('span');
+      dot.className = 'hs-st-dot';
+      dot.style.background = color || '#FFD86B';
+      left.append(dot, name);
+      const right = document.createElement('span');
+      right.className = 'hs-meta';
+      right.textContent = line || 'Станция';
+      a.append(left, right);
+      li.append(a);
+      ul.append(li);
+    }
+    suggestionsBox.append(h, ul);
+  }
+
+  if (parkHits.length) {
+    const h = document.createElement('p');
+    h.className = 'hs-group';
+    h.textContent = 'Парки Москвы';
+    const ul = document.createElement('ul');
+    ul.className = 'hs-list';
+    for (const [slug, name] of parkHits) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.className = 'hs-link';
+      a.href = `parks/${slug}/`;
+      const left = document.createElement('span');
+      left.textContent = name;
+      const right = document.createElement('span');
+      right.className = 'hs-meta';
+      right.textContent = 'Карта парка →';
+      a.append(left, right);
+      li.append(a);
       ul.append(li);
     }
     suggestionsBox.append(h, ul);
@@ -429,6 +506,14 @@ searchForm.addEventListener('submit', e => {
     const target = matches[0];
     addressInput.value = target.n;
     focusDistrict(target.slug);
+    return;
+  }
+  const exactPk = extraIndex?.parks?.find(pk => normText(pk[1]) === q);
+  const exactSt = extraIndex?.stations?.find(st => normText(st[1]) === q);
+  if (exactPk || exactSt) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    location.href = exactPk ? `parks/${exactPk[0]}/` : `transport.html?mode=my_station&station=${exactSt[0]}`;
   }
 }, {capture: true});
 
