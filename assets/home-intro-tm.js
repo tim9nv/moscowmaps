@@ -4,6 +4,7 @@
   if (!frame || !mapEl || !mapEl.hasAttribute("data-atlas")) return;
 
   const DATA_URL = "assets/timemachine-houses.json?v=20261206a";
+  const SPEED = 0.5;
   const ERAS = [
     { max: 1917, color: "#ffd86b", wave: "Купеческая Москва внутри Садового кольца" },
     { max: 1956, color: "#d98e4f", wave: "Сталинская реконструкция и вылетные магистрали" },
@@ -146,8 +147,8 @@
       '<div class="home-tm-wave" id="htm-wave">Загружаем историческую застройку Москвы…</div>' +
       '<div class="home-tm-prog"><span id="htm-bar"></span></div>' +
       '<div class="home-tm-btns">' +
-      '<button type="button" class="home-tm-btn" id="htm-pause" aria-label="Пауза">⏸ Пауза</button>' +
-      '<button type="button" class="home-tm-btn home-tm-skip" id="htm-skip">К карте районов →</button>' +
+      '<button type="button" class="home-tm-btn" id="htm-pause" aria-label="Пауза">⏸<span class="htm-lbl"> Пауза</span></button>' +
+      '<button type="button" class="home-tm-btn home-tm-skip" id="htm-skip">К карте<span class="htm-lbl"> районов</span> →</button>' +
       '</div>' +
       '</div>';
     frame.appendChild(overlay);
@@ -165,7 +166,7 @@
     els.pause.addEventListener("click", () => {
       if (!running || fading) return;
       paused = !paused;
-      els.pause.textContent = paused ? "▶ Продолжить" : "⏸ Пауза";
+      els.pause.innerHTML = paused ? '▶<span class="htm-lbl"> Продолжить</span>' : '⏸<span class="htm-lbl"> Пауза</span>';
       if (!paused) {
         lastTs = 0;
         rafId = requestAnimationFrame(tick);
@@ -412,7 +413,7 @@
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.08, (ts - lastTs) / 1000);
     lastTs = ts;
-    elapsed += dt;
+    elapsed += dt * SPEED;
     const st = timelineState(elapsed);
     drawFrame(st);
     if (elapsed >= 9.2) {
@@ -432,7 +433,7 @@
     overlay.hidden = false;
     frame.classList.add("tm-intro-on");
     paused = false;
-    if (els.pause) els.pause.textContent = "⏸ Пауза";
+    if (els.pause) els.pause.innerHTML = '⏸<span class="htm-lbl"> Пауза</span>';
     fading = false;
     running = true;
     elapsed = 0;

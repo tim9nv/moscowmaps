@@ -871,26 +871,6 @@
   .home-layers button {
     flex: 1 1 calc(50% - 6px);
   }
-
-  .home-tm-hud {
-    top: 8px;
-    left: 8px;
-    max-width: calc(100% - 16px);
-    padding: 8px 10px;
-  }
-
-  .home-tm-yr {
-    font-size: 22px;
-  }
-
-  .home-tm-wave {
-    min-height: 0;
-    font-size: 12px;
-  }
-
-  .home-tm-btns {
-    flex-wrap: wrap;
-  }
 }
 
 .house-map-frame.tm-intro-on .house-reset,
@@ -1024,4 +1004,68 @@
 .home-tm-skip:hover {
   color: #0b1330;
   filter: brightness(1.06);
+}
+
+@media (max-width: 680px) {
+  .home-tm-hud {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    width: auto;
+    max-width: none;
+    padding: 6px 9px 7px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+  }
+
+  .home-tm-badge,
+  .home-tm-wave,
+  .home-tm-hud .htm-lbl {
+    display: none;
+  }
+
+  .home-tm-top {
+    grid-column: 1;
+    grid-row: 1;
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .home-tm-yr {
+    font-size: 20px;
+  }
+
+  .home-tm-cnt {
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .home-tm-btns {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+
+  .home-tm-btn {
+    min-height: 28px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+
+  .home-tm-skip {
+    margin-left: 0;
+  }
+
+  .home-tm-prog {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 2px 0 0;
+    height: 2px;
+  }
 }
