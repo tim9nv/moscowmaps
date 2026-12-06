@@ -7,10 +7,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 random.seed(7)
 GRID_SVG = "url('data:image/svg+xml," + urllib.parse.quote(
     '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192">'
-    '<path d="M48 0v192M96 0v192M144 0v192M0 48h192M0 96h192M0 144h192" '
-    'fill="none" stroke="#7FA2E4" stroke-opacity="0.048" stroke-width="1"/>'
-    '<path d="M0 0v192M0 0h192" fill="none" stroke="#7FA2E4" stroke-opacity="0.085" stroke-width="1"/>'
-    '<path d="M187 0h10M0 187v10M0 0v5M0 0h5" fill="none" stroke="#FFD86B" stroke-opacity="0.22" stroke-width="1"/>'
+    '<path d="M48.5 0v192M96.5 0v192M144.5 0v192M0 48.5h192M0 96.5h192M0 144.5h192" '
+    'fill="none" stroke="#7FA2E4" stroke-opacity="0.085" stroke-width="1"/>'
+    '<path d="M0.5 0v192M0 0.5h192" fill="none" stroke="#7FA2E4" stroke-opacity="0.17" stroke-width="1"/>'
+    '<path d="M0.5 0v7M0.5 186v6M0 0.5h7M186 0.5h6" fill="none" stroke="#FFD86B" stroke-opacity="0.40" stroke-width="1"/>'
     '</svg>'
 ) + "')"
 NIGHT = ('/*NIGHT-THEME*/:root[data-theme="dark"]{--bg:#070D22;--surface:#0F1A3C;--fg:#F2F5FF;--muted:#B4C1E4;--line:#27376B;--soft:#16244D;'
@@ -55,7 +55,8 @@ for p in pages:
     p_norm = p.replace('\\', '/')
     rel = p_norm[len(repo_norm) + 1:] if p_norm.startswith(repo_norm + '/') else p_norm
     tab = (os.path.basename(p) in TABS and os.path.dirname(p) == REPO) or rel == 'reyting/index.html'
-    add = NIGHT.replace('/*NIGHT-THEME-END*/', scale + '/*NIGHT-THEME-END*/') + (WIDE + f'/*STARS*/body{{background:#070D22 radial-gradient(circle at 68% 36%,rgba(34,62,130,.24),transparent 58%),{GRID_SVG} repeat}}/*STARS-END*/' if tab else '')
+    bg_grid = f'/*STARS*/body{{background-color:#070D22;background-image:radial-gradient(circle at 68% 36%,rgba(42,74,154,.28),transparent 58%),{GRID_SVG};background-repeat:no-repeat,repeat;background-attachment:fixed,scroll}}/*STARS-END*/'
+    add = NIGHT.replace('/*NIGHT-THEME-END*/', scale + '/*NIGHT-THEME-END*/') + (WIDE if tab else '') + bg_grid
     _cands = [x for x in (s.find('<!--ATLAS-STYLE-->'), s.find('<!-- Yandex.RTB -->'), s.find('<style>.adslot')) if x > 0]
     _a = min(_cands) if _cands else -1   # не писать внутрь блоков atlas_style и adslot: они пересобираются и стёрли бы тему
     i = s.rindex('</style>', 0, _a) if _a > 0 and '</style>' in s[:_a] else s.rindex('</style>', 0, s.index('</head>')) if '</head>' in s and '</style>' in s[:s.index('</head>')] else s.rindex('</style>')   # стили темы — в шапке, не в блоках внутри страницы
