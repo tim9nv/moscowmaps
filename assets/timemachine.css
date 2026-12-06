@@ -1,0 +1,174 @@
+/* Машина времени застройки Москвы 1850–2026 */
+.tm-switch {
+  margin-top: 12px;
+}
+.tm-stage[hidden], .house-layout[hidden] {
+  display: none !important;
+}
+.tm-stage {
+  display: grid;
+  grid-template-columns: minmax(300px, 370px) minmax(0, 1fr);
+  gap: 20px 30px;
+  align-items: start;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.tm-rail, .tm-map-frame {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 960px) {
+  .tm-stage { grid-template-columns: minmax(0, 1fr); }
+}
+.tm-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #27376b;
+  border-radius: 2px;
+  background: rgba(15, 26, 60, .66);
+}
+.tm-year-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tm-year {
+  font: 400 54px/1 var(--display, Georgia, serif);
+  color: #ffd86b;
+  font-variant-numeric: tabular-nums;
+}
+.tm-count {
+  font-size: 13.5px;
+  color: #b4c1e4;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.tm-wave {
+  min-height: 36px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #f2f5ff;
+  border-left: 2px solid #ffd86b;
+  padding-left: 10px;
+}
+.tm-transport {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.tm-play {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #ffd86b;
+  border-radius: 3px;
+  background: #ffd86b;
+  color: #0b1330;
+  font: 600 14px/1 var(--label, sans-serif);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.tm-play:hover { filter: brightness(1.06); }
+.tm-speed {
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid #3a4a80;
+  border-radius: 3px;
+  background: #0b1430;
+  color: #f2f5ff;
+  font: 600 13px/1 var(--label, sans-serif);
+  letter-spacing: .05em;
+  cursor: pointer;
+}
+.tm-speed[aria-pressed="true"] {
+  border-color: #ffd86b;
+  color: #ffd86b;
+}
+.tm-slider {
+  width: 100%;
+  height: 22px;
+  accent-color: #ffd86b;
+  cursor: pointer;
+}
+.tm-epochs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.tm-epochs button {
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid #2b3c70;
+  border-radius: 3px;
+  background: #0b1430;
+  color: #b4c1e4;
+  font: 500 12.5px/1 var(--label, sans-serif);
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.tm-epochs button:hover, .tm-epochs button[aria-pressed="true"] {
+  border-color: #ffd86b;
+  color: #ffd86b;
+}
+.tm-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #223160;
+}
+.tm-bar-row {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) 54px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.tm-bar-lbl { color: #b4c1e4; display: flex; align-items: center; gap: 6px; }
+.tm-bar-lbl i { width: 9px; height: 9px; border-radius: 2px; flex: none; }
+.tm-bar-track { height: 7px; background: #070d22; border-radius: 2px; overflow: hidden; }
+.tm-bar-fill { display: block; height: 100%; border-radius: 2px; transition: width .12s linear; }
+.tm-bar-val { text-align: right; color: #f2f5ff; }
+.tm-map-frame {
+  position: relative;
+  border: 1px solid #3a4a80;
+  outline: 1px solid #27376b;
+  outline-offset: 4px;
+  border-radius: 2px;
+  background: #070d22;
+  padding: 4px;
+  overflow: hidden;
+}
+.tm-canvas {
+  display: block;
+  width: 100%;
+  height: clamp(460px, 70vh, 720px);
+}
+.tm-hud {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  pointer-events: none;
+  padding: 6px 10px;
+  background: rgba(7, 13, 34, .82);
+  border: 1px solid #27376b;
+  border-radius: 2px;
+  font: 500 12px/1.2 var(--label, sans-serif);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: #b4c1e4;
+}
+.tm-hud b { color: #ffd86b; }
+@media (max-width: 600px) {
+  html, body, main { max-width: 100%; overflow-x: clip; }
+  .tm-map-frame { outline-offset: 2px; }
+  .tm-bar-row { grid-template-columns: 88px minmax(0, 1fr) 44px; font-size: 12px; }
+  .tm-year { font-size: 42px; }
+}

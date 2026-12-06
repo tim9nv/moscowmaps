@@ -59,6 +59,7 @@ table,td,th,.v,.top6 b,.zg-facts,.meta,.stat .v{font-variant-numeric:tabular-num
 .filt,.geo-controls,.eco-object{border-color:#27376B!important}
 /* единые переключатели режимов, кнопки и фильтры на всех вкладках */
 .seg{display:flex!important;flex-wrap:wrap;gap:6px!important;border:0!important;padding:0!important;background:transparent!important;border-radius:0!important;overflow:visible!important}
+.seg[hidden],.geo-scenario[hidden]{display:none!important}
 .seg button,.geo-areas button,.togg{font:500 13px/1 var(--label)!important;letter-spacing:.05em!important;text-transform:uppercase!important;padding:8px 11px!important;min-height:36px;border:1px solid var(--line,#27376B)!important;border-radius:3px!important;background:var(--surface,#0F1A3C)!important;color:var(--fg,#F2F5FF)!important;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
 .seg button:hover,.geo-areas button:hover,.togg:hover{border-color:var(--gold)!important;color:var(--gold)!important}
 .seg button[aria-pressed="true"],.geo-areas button[aria-pressed="true"],.togg[aria-pressed="true"]{background:var(--gold)!important;border-color:var(--gold)!important;color:#0B1330!important;font-weight:600!important}
@@ -225,6 +226,84 @@ section.map svg{overflow:hidden}
 .alt-nums b{font-size:15px;color:#F2F5FF}
 .alt-nums span{padding:2px 6px;border-radius:2px;background:rgba(139,234,181,.15);color:#8BEAB5;font:600 12.5px/1.1 var(--label)}
 .alt-nums em{font-style:normal;color:var(--gold);font-size:13px;margin-left:auto}
+/* парящий курсорный тултип на картах */
+.atlas-float-tip{position:fixed;z-index:60;pointer-events:none;width:236px;padding:9px 11px;background:rgba(8,14,36,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #3a4a80;border-top:2px solid var(--gold);border-radius:3px;box-shadow:0 10px 26px rgba(2,6,20,.82);color:#F2F5FF;font-size:12.5px;line-height:1.3}
+.atlas-float-tip[hidden]{display:none!important}
+.aft-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}
+.aft-hd strong{font:400 16px/1.15 var(--display);color:#F2F5FF}
+.aft-hd span{font:600 12.5px/1 var(--label);color:#B4C1E4;white-space:nowrap}
+.aft-hd span b{color:var(--gold);font-size:13.5px}
+.aft-val{color:var(--gold);font-weight:600;font-size:13px;margin-bottom:2px}
+.aft-sub{color:#B4C1E4;font-size:11.5px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.aft-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+.aft-b{display:grid;grid-template-columns:54px minmax(0,1fr) 22px;align-items:center;gap:4px;font-size:11px;color:#B4C1E4}
+.aft-b i{height:4px;background:#16244D;border-radius:2px;overflow:hidden;display:block}
+.aft-b i b{display:block;height:100%;background:#4CA88B}
+.aft-b em{font-style:normal;text-align:right;color:#F2F5FF;font-variant-numeric:tabular-nums}
+/* разгрузка иконок на экокарте */
+#main:not(.eco-all) .eco-minor{display:none}
+.eco-all-lbl{display:inline-flex;align-items:center;gap:6px;color:#F2F5FF;font-size:13px;cursor:pointer;margin-left:auto}
+.eco-all-lbl input{accent-color:var(--gold);cursor:pointer}
+/* транспорт: расчёт до моей станции */
+#tr-dest-box[hidden]{display:none!important}
+.tr-dest-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px}
+.tr-dest-hd b{font:500 13px/1.2 var(--label);letter-spacing:.08em;text-transform:uppercase;color:#B4C1E4}
+.tr-dest-hd span{color:var(--gold);font-size:12.5px;text-align:right}
+.tr-dest-inp-wrap{position:relative}
+.tr-dest-inp-wrap input{width:100%;min-height:36px;padding:6px 10px;border:1px solid #3a4a80;background:#070D22;color:#F2F5FF;font:inherit;font-size:14px;box-sizing:border-box}
+.tr-dest-drop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:32;background:#091230;border:1px solid var(--gold);border-radius:3px;box-shadow:0 10px 26px rgba(2,6,20,.88);overflow:hidden}
+.tr-dest-presets{display:flex;flex-wrap:wrap;gap:5px}
+.tr-dest-presets button{padding:6px 9px!important;min-height:30px!important;font-size:12px!important}
+.tr-dest-chk{display:flex;align-items:center;gap:7px;font-size:13px;color:#F2F5FF;cursor:pointer}
+.tr-dest-chk input{accent-color:var(--gold);cursor:pointer}
+.tr-dest-cnt{font-size:13px;color:#B4C1E4}
+.tr-dest-top5-box{border-top:1px solid #223160;padding-top:8px}
+.tr-dest-beacon .tr-dest-pulse{fill:rgba(255,216,107,.24);stroke:var(--gold);stroke-width:2}
+.tr-dest-beacon .tr-dest-core{fill:#fff;stroke:#070D22;stroke-width:2}
+/* главная: шторка 2 слоёв */
+.home-swipe-stage{position:absolute;inset:4px;z-index:600;background:#070D22;display:flex;flex-direction:column;border-radius:2px;overflow:hidden}
+.home-swipe-stage[hidden]{display:none!important}
+.sw-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 12px;background:#0B1430;border-bottom:1px solid #27376B}
+.sw-bar label{display:flex;align-items:center;gap:7px;font:500 12.5px/1 var(--label);letter-spacing:.07em;text-transform:uppercase;color:#B4C1E4}
+.sw-bar select{min-height:32px;padding:4px 8px;border:1px solid #3a4a80;border-radius:3px;background:#070D22;color:#F2F5FF;font:500 13px/1.2 var(--body)}
+.sw-viewport{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:pan-y;user-select:none}
+.sw-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sw-layer-r{position:absolute;inset:0;pointer-events:none}
+.sw-layer-r svg{pointer-events:auto}
+.sw-d{cursor:pointer;vector-effect:non-scaling-stroke}
+.sw-d:hover{stroke:#FFD86B!important;stroke-width:1.6!important}
+.sw-divider{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#FFD86B;box-shadow:0 0 12px rgba(255,216,107,.5);z-index:5;pointer-events:none}
+.sw-handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border:2px solid #FFD86B;border-radius:50%;background:#0B1430;color:#FFD86B;font:700 18px/1 var(--body);cursor:ew-resize;pointer-events:auto;box-shadow:0 4px 16px rgba(0,0,0,.6)}
+.sw-handle:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sw-tip{position:absolute;z-index:8;pointer-events:none;max-width:240px;padding:8px 10px;background:rgba(7,13,34,.94);border:1px solid #FFD86B;border-radius:3px;font-size:12.5px;color:#F2F5FF}
+.sw-tip-nm{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+.sw-tip-nm b{font:400 16px/1.15 var(--display)}
+.sw-tip-nm span{font:600 12px/1 var(--label);color:#FFD86B}
+.sw-tip-vals{display:flex;flex-direction:column;gap:2px;color:#B4C1E4}
+.sw-tip-vals b{color:#F2F5FF}
+.sw-legends{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;padding:7px 12px;background:#0B1430;border-top:1px solid #27376B;font-size:12px;color:#B4C1E4}
+.sw-leg{display:flex;align-items:center;gap:7px}
+.sw-leg b{font-weight:500;color:#F2F5FF}
+.sw-leg span{display:inline-flex;gap:3px}
+.sw-leg i{width:13px;height:10px;border-radius:2px;display:inline-block}
+/* страницы районов: роза района и открытка PNG */
+.dist-radar{margin:16px 0;padding:14px 16px;border:1px solid #27376B;border-radius:2px;background:rgba(15,26,60,.6)}
+.radar-grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px 22px;align-items:center}
+@media (max-width:680px){.radar-grid{grid-template-columns:minmax(0,1fr)}}
+.radar-svg{display:block;width:100%;max-width:290px;margin:0 auto}
+.rd-ring{fill:none;stroke:#27376B;stroke-width:.9}
+.rd-spoke{stroke:#27376B;stroke-width:.8}
+.rd-med{fill:rgba(180,193,228,.08);stroke:#9EB0DE;stroke-width:1.4;stroke-dasharray:4 3}
+.rd-poly{fill:rgba(255,216,107,.24);stroke:#FFD86B;stroke-width:2}
+.rd-lbl{font:500 11px/1 var(--label);fill:#F2F5FF}
+.radar-info h2{margin:0 0 6px!important}
+.radar-prof{margin:0 0 8px;font-size:15px;color:#F2F5FF;line-height:1.45}
+.radar-leg{display:flex;align-items:center;gap:7px;margin:0 0 12px}
+.rd-sw-d{width:14px;height:8px;background:rgba(255,216,107,.45);border:1px solid #FFD86B;display:inline-block}
+.rd-sw-m{width:14px;height:0;border-top:2px dashed #9EB0DE;display:inline-block}
+.postcard-btn{min-height:38px;padding:0 14px;border:1px solid var(--gold);border-radius:3px;background:var(--gold);color:#0B1330;font:600 13.5px/1 var(--label);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.postcard-btn:hover{filter:brightness(1.06)}
+.postcard-btn:disabled{opacity:.7;cursor:wait}
 '''
 
 
@@ -268,8 +347,8 @@ def shared_widgets(document, prefix):
     document = re.sub(r'<!--ATLAS-COMPARE-->.*?<!--ATLAS-COMPARE-END-->', '', document, flags=re.S)
     nav_assets = (f'<link rel="stylesheet" href="{prefix}assets/site-navigation.css?v=20261204">'
                   f'<script defer src="{prefix}assets/site-navigation.js?v=20261204"></script>')
-    cmp_assets = (f'<!--ATLAS-COMPARE--><link rel="stylesheet" href="{prefix}assets/compare.css?v=20261205i">'
-                  f'<script defer src="{prefix}assets/compare.js?v=20261205i"></script><!--ATLAS-COMPARE-END-->')
+    cmp_assets = (f'<!--ATLAS-COMPARE--><link rel="stylesheet" href="{prefix}assets/compare.css?v=20261206a">'
+                  f'<script defer src="{prefix}assets/compare.js?v=20261206a"></script><!--ATLAS-COMPARE-END-->')
     return document.replace('</head>', nav_assets + cmp_assets + '</head>', 1)
 
 
@@ -285,7 +364,18 @@ def tab_ux_widget(document, fname):
         return document
     return document.replace(
         '</head>',
-        '<!--ATLAS-TAB-UX--><script defer src="assets/atlas-tab-ux.js?v=20261205i"></script><!--ATLAS-TAB-UX-END--></head>',
+        '<!--ATLAS-TAB-UX--><script defer src="assets/atlas-tab-ux.js?v=20261206a"></script><!--ATLAS-TAB-UX-END--></head>',
+        1,
+    )
+
+
+def postcard_widget(document, fname):
+    document = re.sub(r'<!--DIST-POSTCARD-->.*?<!--DIST-POSTCARD-END-->', '', document, flags=re.S)
+    if not (fname.startswith('rayon/') and fname != 'rayon/index.html'):
+        return document
+    return document.replace(
+        '</head>',
+        '<!--DIST-POSTCARD--><script defer src="../../assets/district-card-export.js?v=20261206a"></script><!--DIST-POSTCARD-END--></head>',
         1,
     )
 
@@ -311,15 +401,18 @@ def main():
         s = re.sub(r'assets/street-search\.js\?v=[A-Za-z0-9_-]+', 'assets/street-search.js?v=20261205c', s)
         s = re.sub(r'assets/map-controls\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/map-controls.css?v=20261205h', s)
         s = re.sub(r'assets/map-controls\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/map-controls.js?v=20261205g', s)
-        s = re.sub(r'assets/my-rating\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/my-rating.css?v=20261205i', s)
-        s = re.sub(r'assets/my-rating\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/my-rating.js?v=20261205i', s)
-        s = re.sub(r'assets/house-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.js?v=20261205i', s)
-        s = re.sub(r'assets/city-geom\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/city-geom.js?v=20261205i', s)
+        s = re.sub(r'assets/my-rating\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/my-rating.css?v=20261206a', s)
+        s = re.sub(r'assets/my-rating\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/my-rating.js?v=20261206a', s)
+        s = re.sub(r'assets/house-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.js?v=20261206a', s)
+        s = re.sub(r'assets/city-geom\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/city-geom.js?v=20261206a', s)
+        s = re.sub(r'assets/timemachine\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/timemachine.js?v=20261206a', s)
+        s = re.sub(r'assets/timemachine\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/timemachine.css?v=20261206a', s)
+        s = re.sub(r'assets/home-swipe\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-swipe.js?v=20261206a', s)
         s = re.sub(r'assets/house-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.css?v=20261205f', s)
         s = re.sub(r'assets/atlas-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.js?v=20261205f', s)
         s = re.sub(r'assets/atlas-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.css?v=20261205c', s)
-        s = re.sub(r'assets/home-atlas\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.js?v=20261205f', s)
-        s = re.sub(r'assets/home-atlas\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.css?v=20261205h', s)
+        s = re.sub(r'assets/home-atlas\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.js?v=20261206a', s)
+        s = re.sub(r'assets/home-atlas\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.css?v=20261206a', s)
         s = re.sub(r'assets/nearby-home\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/nearby-home.js?v=20261205c', s)
         s = re.sub(r'assets/leaflet/leaflet\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/leaflet/leaflet.js?v=20261205b', s)
         s = s.replace('</head>', block(pre).replace('<!--ATLAS-STYLE-END-->', f'<link rel="icon" type="image/svg+xml" href="{pre}assets/logo.svg?v=2"><!--ATLAS-STYLE-END-->') + '</head>', 1)
@@ -332,6 +425,7 @@ def main():
             s = re.sub(r'(<header class="hero[^"]*">.*?</header>)', lambda m: m.group(1) + where('../', 'out'), s, count=1, flags=re.S)
         s = shared_widgets(s, pre)
         s = tab_ux_widget(s, f)
+        s = postcard_widget(s, f)
         if s != s0:
             with open(f, 'w', encoding='utf-8', newline='\n') as out_f:
                 out_f.write(s)

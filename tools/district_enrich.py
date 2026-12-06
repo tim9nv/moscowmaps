@@ -1,18 +1,30 @@
 """Idempotent enrichment of the 125 district pages:
-1. Residential building age histogram (<!--DIST-AGE-BAR-->) from tools/data/house_age.json (OSM 2026-12-05)
-   with direct link to interactive house map centered on the district (`../../house-map.html?district=<slug>`).
-2. Cheaper similar districts block (<!--DIST-ALT-CHEAPER-->) from assets/compare-data.json
-   ("Похожие районы дешевле на 15–25%" or fallback "Близкие по цене с более высоким баллом").
+1. 6-axis District Rose radar + postcard PNG button (<!--DIST-RADAR-->) placed right after <!--LIFE-SCORE-END-->.
+2. Residential building age histogram (<!--DIST-AGE-BAR-->) from tools/data/house_age.json (OSM 2026-12-05)
+   with link to house-map.html?district=<slug>.
+3. Cheaper similar districts block (<!--DIST-ALT-CHEAPER-->) from assets/compare-data.json.
 """
 import html
 import json
+import math
 import re
+import statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 AGE_FILE = ROOT / "tools/data/house_age.json"
 CMP_FILE = ROOT / "assets/compare-data.json"
 ANCHORS = ("<section><h2>Соседние районы</h2>", '<section class="relief">')
+RADAR_ANCHOR = "<!--LIFE-SCORE-END-->"
+
+AXES = [
+    ("tr", "Метро", lambda p: p.get("tr")),
+    ("eco", "Экология", lambda p: p.get("eco")),
+    ("soc", "Школы", lambda p: p.get("soc")),
+    ("green", "Парки", lambda p: p.get("green")),
+    ("quiet", "Тишина", lambda p: p.get("quiet")),
+    ("life_sp", "Жизнь и спорт", lambda p: ((p["live"] + p["sport"]) / 2) if (p.get("live") is not None and p.get("sport") is not None) else None),
+]
 
 
 def fmt1(v):
@@ -25,6 +37,95 @@ def fmt_int(v):
 
 def strip_block(text: str, key: str) -> str:
     return re.sub(rf"<!--{key}-->.*?<!--{key}-END-->", "", text, flags=re.S)
+
+
+def compute_medians(districts: dict) -> dict[str, float]:
+    med = {}
+    for key, _, getter in AXES:
+        vals = []
+        for info in districts.values():
+            v = getter(info.get("p") or {})
+            if v is not None:
+                vals.append(float(v))
+        med[key] = round(statistics.median(vals), 2) if vals else 5.0
+    return med
+
+
+def radar_points(vals: list[float], cx: float, cy: float, radius: float) -> str:
+    pts = []
+    n = len(vals)
+    for i, v in enumerate(vals):
+        ang = -math.pi / 2 + i * (2 * math.pi / n)
+        r = radius * max(0.0, min(1.0, float(v) / 10.0))
+        pts.append(f"{cx + r * math.cos(ang):.1f},{cy + r * math.sin(ang):.1f}")
+    return " ".join(pts)
+
+
+def build_radar_section(slug: str, cur: dict | None, medians: dict[str, float]) -> str:
+    if not cur:
+        return ""
+    p = cur.get("p") or {}
+    axis_vals = []
+    for key, label, getter in AXES:
+        v = getter(p)
+        axis_vals.append((key, label, float(v) if v is not None else 0.0, v is not None))
+
+    if not any(ok for _, _, _, ok in axis_vals):
+        return ""
+
+    cx, cy, r_max = 150.0, 128.0, 82.0
+    rings = []
+    for lv in (2, 4, 6, 8, 10):
+        pts = radar_points([lv] * 6, cx, cy, r_max)
+        rings.append(f'<polygon points="{pts}" class="rd-ring"/>')
+
+    spokes = []
+    lbls = []
+    for i, (_, label, v, ok) in enumerate(axis_vals):
+        ang = -math.pi / 2 + i * (2 * math.pi / 6)
+        x2 = cx + r_max * math.cos(ang)
+        y2 = cy + r_max * math.sin(ang)
+        spokes.append(f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" class="rd-spoke"/>')
+        lx = cx + (r_max + 20) * math.cos(ang)
+        ly = cy + (r_max + 15) * math.sin(ang)
+        anchor = "middle" if abs(math.cos(ang)) < 0.25 else ("start" if math.cos(ang) > 0 else "end")
+        lbls.append(
+            f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" dominant-baseline="middle" class="rd-lbl">'
+            f'{html.escape(label)} {fmt1(v) if ok else "—"}</text>'
+        )
+
+    med_pts = radar_points([medians[k] for k, _, _ in AXES], cx, cy, r_max)
+    dist_pts = radar_points([v for _, _, v, _ in axis_vals], cx, cy, r_max)
+
+    valid_pairs = [(label, v) for _, label, v, ok in axis_vals if ok]
+    valid_pairs.sort(key=lambda t: t[1], reverse=True)
+    if len(valid_pairs) >= 3:
+        strong = f"{valid_pairs[0][0]} ({fmt1(valid_pairs[0][1])}) и {valid_pairs[1][0].lower()} ({fmt1(valid_pairs[1][1])})"
+        weak = f"{valid_pairs[-1][0].lower()} ({fmt1(valid_pairs[-1][1])})"
+        profile_txt = f"Сильные стороны: {strong}; зона роста — {weak}."
+    else:
+        profile_txt = f"Балл для жизни: {fmt1(cur.get('v'))} из 10."
+
+    svg_html = (
+        f'<svg class="radar-svg" viewBox="-26 0 352 256" role="img" '
+        f'aria-label="Роза показателей района {html.escape(cur["n"])}">'
+        f'{"".join(rings)}{"".join(spokes)}'
+        f'<polygon points="{med_pts}" class="rd-med"/>'
+        f'<polygon points="{dist_pts}" class="rd-poly"/>'
+        f'{"".join(lbls)}</svg>'
+    )
+
+    return (
+        '<!--DIST-RADAR--><section class="dist-radar" aria-label="Роза показателей района">'
+        '<div class="radar-grid">'
+        f'<div class="radar-box">{svg_html}</div>'
+        '<div class="radar-info">'
+        '<h2>Роза района</h2>'
+        f'<p class="radar-prof">{html.escape(profile_txt)}</p>'
+        '<p class="small radar-leg"><span class="rd-sw-d"></span>район · <span class="rd-sw-m"></span>медиана Москвы</p>'
+        f'<div class="radar-actions"><button type="button" class="postcard-btn" data-postcard-slug="{html.escape(slug)}">↓ Скачать открытку PNG</button></div>'
+        '</div></div></section><!--DIST-RADAR-END-->'
+    )
 
 
 def build_age_section(slug: str, age_bins: list[str], rec: dict | None) -> str:
@@ -84,7 +185,6 @@ def build_alt_section(slug: str, districts: dict) -> str:
     if not cur_hp or cur_v is None:
         return ""
 
-    # 1. Primary: 12-32% cheaper and score >= cur_v - 0.5
     cands = []
     for o_slug, info in districts.items():
         if o_slug == slug:
@@ -102,7 +202,6 @@ def build_alt_section(slug: str, districts: dict) -> str:
     note = f"Балл для жизни сопоставим с районом «{cur['n']}» ({fmt1(cur_v)}), а медианная цена квадратного метра заметно ниже (~{cur_hp} тыс. ₽/м² здесь)."
 
     if not cands:
-        # Fallback for affordable districts: similar price (±12%) with higher score
         for o_slug, info in districts.items():
             if o_slug == slug:
                 continue
@@ -148,6 +247,7 @@ def main():
     age_bins = age_data["bins"]
     age_districts = age_data["districts"]
     cmp_districts = cmp_data["districts"]
+    medians = compute_medians(cmp_districts)
 
     pages = sorted((ROOT / "rayon").glob("*/index.html"))
     changed = 0
@@ -155,10 +255,13 @@ def main():
         slug = p.parent.name
         orig = p.read_text(encoding="utf-8")
         anchor = next((a for a in ANCHORS if a in orig), None)
-        if not anchor:
+        if not anchor or RADAR_ANCHOR not in orig:
             raise RuntimeError(f"Missing anchor in {p}")
-        text = strip_block(orig, "DIST-AGE-BAR")
+        text = strip_block(orig, "DIST-RADAR")
+        text = strip_block(text, "DIST-AGE-BAR")
         text = strip_block(text, "DIST-ALT-CHEAPER")
+        radar_html = build_radar_section(slug, cmp_districts.get(slug), medians)
+        text = text.replace(RADAR_ANCHOR, RADAR_ANCHOR + radar_html, 1)
         add = build_age_section(slug, age_bins, age_districts.get(slug)) + build_alt_section(slug, cmp_districts)
         text = text.replace(anchor, add + anchor, 1)
         if text != orig:

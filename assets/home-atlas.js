@@ -86,7 +86,8 @@ async function readView() {
   if (!map) return;
   const hash = location.hash.slice(1);
   if (!hash) {
-    mode = 'districts';
+    const qLayer = new URLSearchParams(location.search).get('layer');
+    mode = modes.has(qLayer) ? qLayer : 'districts';
     render();
     return;
   }
@@ -128,6 +129,13 @@ async function render() {
   const panel = document.createElement('div');
   container.replaceChildren(panel);
   for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.layer === mode));
+  if (mode === 'swipe') {
+    legend.hidden = true;
+    controller.setAgeColors(false);
+    window.dispatchEvent(new CustomEvent('atlas:swipe-toggle', {detail: {active: true, panel}}));
+    return;
+  }
+  window.dispatchEvent(new CustomEvent('atlas:swipe-toggle', {detail: {active: false}}));
   legend.hidden = mode !== 'houses';
   controller.setAgeColors(mode === 'houses');
   if (mode === 'houses') {

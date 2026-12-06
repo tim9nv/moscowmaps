@@ -16,7 +16,7 @@
   function loadCompareData() {
     if (cmpCache) return Promise.resolve(cmpCache);
     if (!cmpPending) {
-      cmpPending = fetch("assets/compare-data.json?v=20261205i")
+      cmpPending = fetch("assets/compare-data.json?v=20261206a")
         .then(r => (r.ok ? r.json() : null))
         .then(d => {
           cmpCache = d;
@@ -323,8 +323,73 @@
   });
   obs.observe(card, { childList: true, subtree: false });
 
+  function setupFloatingTooltip() {
+    if (!window.matchMedia || !window.matchMedia("(hover: hover)").matches) return;
+    if (document.querySelector(".atlas-float-tip")) return;
+    const tip = document.createElement("div");
+    tip.className = "atlas-float-tip";
+    tip.hidden = true;
+    document.body.append(tip);
+
+    let lastDistName = null;
+    const fmt1 = v => (v == null ? "—" : Number(v).toFixed(1).replace(".", ","));
+    const bar = (label, val) => {
+      const pct = val == null ? 0 : Math.max(0, Math.min(100, Math.round(Number(val) * 10)));
+      return `<div class="aft-b"><span>${label}</span><i><b style="width:${pct}%"></b></i><em>${fmt1(val)}</em></div>`;
+    };
+
+    function renderTipContent(name, pathNode) {
+      const slug = nameToSlug.get(name);
+      const info = slug && cmpCache && cmpCache.districts ? cmpCache.districts[slug] : null;
+      const rawTitle = (pathNode.querySelector("title")?.textContent || "").trim();
+      const mapMetric = rawTitle.startsWith(name + ":") ? rawTitle.slice(name.length + 1).trim()
+        : rawTitle.startsWith(name + " —") ? rawTitle.slice(name.length + 2).trim() : "";
+
+      if (!info) {
+        tip.innerHTML = `<div class="aft-hd"><strong>${name}</strong></div>` +
+          (mapMetric ? `<div class="aft-val">${mapMetric}</div>` : "");
+        return;
+      }
+      const priceStr = info.hp ? `~${info.hp} тыс./м²` : "—";
+      const tcStr = info.tc ? `${info.tc} мин` : "—";
+      tip.innerHTML =
+        `<div class="aft-hd"><strong>${info.n}</strong><span>${info.o} · <b>${fmt1(info.v)}</b></span></div>` +
+        (mapMetric ? `<div class="aft-val">${mapMetric}</div>` : "") +
+        `<div class="aft-sub">${priceStr} · до центра ${tcStr}</div>` +
+        `<div class="aft-bars">${bar("Метро", info.p?.tr)}${bar("Экология", info.p?.eco)}${bar("Школы", info.p?.soc)}${bar("Парки", info.p?.green)}</div>`;
+    }
+
+    function positionTip(x, y) {
+      const pad = 16;
+      const w = tip.offsetWidth || 236;
+      const h = tip.offsetHeight || 130;
+      const left = x + pad + w > window.innerWidth - 8 ? Math.max(8, x - w - 12) : x + pad;
+      const top = y + pad + h > window.innerHeight - 8 ? Math.max(8, y - h - 12) : y + pad;
+      tip.style.left = left + "px";
+      tip.style.top = top + "px";
+    }
+
+    svg.addEventListener("pointermove", e => {
+      const p = e.target && e.target.closest ? e.target.closest("path[tabindex], path.d") : null;
+      const name = p && p.__data__ && p.__data__.properties && p.__data__.properties.n;
+      if (!name) {
+        if (!tip.hidden) { tip.hidden = true; lastDistName = null; }
+        return;
+      }
+      if (name !== lastDistName) {
+        lastDistName = name;
+        renderTipContent(name, p);
+      }
+      tip.hidden = false;
+      positionTip(e.clientX, e.clientY);
+    });
+    svg.addEventListener("pointerleave", () => { tip.hidden = true; lastDistName = null; });
+    window.addEventListener("scroll", () => { if (!tip.hidden) { tip.hidden = true; lastDistName = null; } }, { passive: true });
+  }
+
   function init() {
     mountSearch();
+    setupFloatingTooltip();
     loadCompareData().then(() => {
       syncCardActions();
       restoreFromUrl();

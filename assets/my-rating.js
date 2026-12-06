@@ -21,11 +21,11 @@
 
   const bySlug = new Map(rows.map(row => [row[0], row]));
   const bands = [
-    { min: 6.4, color: "#8BEAB5", text: "#0B1330", label: "6,4+ · лидеры" },
-    { min: 5.8, color: "#3DB88F", text: "#071612", label: "5,8–6,3 · хорошо" },
-    { min: 5.2, color: "#F4D76E", text: "#0B1330", label: "5,2–5,7 · средне" },
-    { min: 4.5, color: "#F5A04E", text: "#0B1330", label: "4,5–5,1 · ниже среднего" },
-    { min: 0,   color: "#EC5B4C", text: "#0B1330", label: "до 4,5 · слабо" }
+    { min: 6.4, color: "#8AD9B3", text: "#0B1330", label: "6,4+ · лидеры" },
+    { min: 5.8, color: "#4CA88B", text: "#071612", label: "5,8–6,3 · хорошо" },
+    { min: 5.2, color: "#DFC46B", text: "#0B1330", label: "5,2–5,7 · средне" },
+    { min: 4.5, color: "#D98E4F", text: "#0B1330", label: "4,5–5,1 · ниже среднего" },
+    { min: 0,   color: "#C85A53", text: "#0B1330", label: "до 4,5 · слабо" }
   ];
   const neutral = { color: "#223056", text: "#B4C1E4", label: "Вне бюджета" };
   const capLabels = { eco: "экология", tr: "метро и электрички" };

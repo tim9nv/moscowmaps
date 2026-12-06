@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GEOM_JS = ROOT / "assets/city-geom.js"
-VERSION = "20261205i"
+VERSION = "20261206a"
 MAP_PAGES = [
     "housing.html",
     "ecology.html",
