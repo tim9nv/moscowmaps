@@ -4,7 +4,7 @@
   if (!frame || !mapEl || !mapEl.hasAttribute("data-atlas")) return;
 
   const DATA_URL = "assets/timemachine-houses.json?v=20261206a";
-  const SPEED = 0.5;
+  const SPEED = 0.75;
   const ERAS = [
     { max: 1917, color: "#ffd86b", wave: "Купеческая Москва внутри Садового кольца" },
     { max: 1956, color: "#d98e4f", wave: "Сталинская реконструкция и вылетные магистрали" },

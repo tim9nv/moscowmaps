@@ -780,16 +780,16 @@
   }
 
   .home-layers {
-    order: 5;
+    order: 6;
   }
 
   .home-map-col {
-    order: 6;
+    order: 5;
     position: static;
   }
 
   .home-map-col #house-map {
-    height: clamp(330px, 56svh, 500px);
+    height: clamp(300px, 48svh, 430px);
   }
 
   #house-legend {
@@ -864,12 +864,45 @@
 }
 
 @media (max-width: 600px) {
+  .wrap.home-v2 {
+    padding-block: 10px 44px;
+    gap: 20px;
+  }
+
+  .home-stage {
+    gap: 10px;
+  }
+
+  .home-head h1 {
+    margin: 0 0 5px;
+    font-size: clamp(28px, 8vw, 36px) !important;
+  }
+
+  .home-lede {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .home-search label {
+    margin-bottom: 4px;
+    font-size: 11.5px;
+  }
+
+  .house-field input,
+  .house-field button {
+    min-height: 38px;
+    padding-block: 6px;
+  }
+
   .home-top6-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .home-layers button {
     flex: 1 1 calc(50% - 6px);
+    min-height: 34px;
+    padding: 5px 6px;
+    font-size: 12.5px;
   }
 }
 
