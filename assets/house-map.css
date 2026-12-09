@@ -96,9 +96,9 @@ main { padding-block: 34px 32px; }
   .house-header > div, main { width: calc(100% - 28px); }
   .house-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   main { padding-block: 19px 24px; }
-  .house-header > div { min-height: 50px; }
-  .house-header nav { gap: 10px; }
-  .house-header nav a { font-size: 12px; }
+  .house-header > div { min-height: 50px; flex-direction: column; align-items: flex-start; padding-block: 8px; }
+  .house-header nav { width: 100%; min-width: 0; flex-wrap: wrap; gap: 0 14px; }
+  .house-header nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
   .house-header > div, .house-header .brand { gap: 7px; }
   .house-header .brand { font-size: 14px; white-space: nowrap; }
   .house-header nav a { white-space: nowrap; }

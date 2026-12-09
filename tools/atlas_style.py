@@ -417,7 +417,7 @@ def main():
         s = re.sub(r'assets/timemachine\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/timemachine.css?v=20261206f', s)
         s = re.sub(r'assets/home-swipe\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-swipe.js?v=20261206a', s)
         s = re.sub(r'assets/home-intro-tm\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-intro-tm.js?v=20261206e', s)
-        s = re.sub(r'assets/house-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.css?v=20261205f', s)
+        s = re.sub(r'assets/house-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/house-map.css?v=20261209-header', s)
         s = re.sub(r'assets/atlas-map\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.js?v=20261205f', s)
         s = re.sub(r'assets/atlas-map\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/atlas-map.css?v=20261205c', s)
         s = re.sub(r'assets/home-atlas\.js(?:\?v=[A-Za-z0-9_-]+)?', 'assets/home-atlas.js?v=20261206f', s)
