@@ -346,15 +346,28 @@ TG = ('<!--TG--><a class="tg" href="https://t.me/mskatlas_ru" target="_blank" re
       '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">'
       '<path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 13.1l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.6 2.8c.9-.3 1.6.2 1.3 1.5z"/></svg></a><!--TG-END-->')
 
+IG = ('<!--IG--><a class="tg instagram" href="https://www.instagram.com/msk_atlas/" target="_blank" rel="noopener" '
+      'title="Атлас Москвы в Instagram" aria-label="Атлас Москвы в Instagram">'
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
+      '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>'
+      '<circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><!--IG-END-->')
+
+
+def social_links(document):
+    """Keep the verified Instagram link beside Telegram without rebuilding page styles."""
+    document = re.sub(r'<!--IG-->.*?<!--IG-END-->', '', document, flags=re.S)
+    return re.sub(r'(<!--TG-->.*?<!--TG-END-->)', lambda m: m.group(1) + IG, document, count=1, flags=re.S)
+
 
 def shared_widgets(document, prefix):
     if '<header class="topbar">' not in document:
         return document
+    document = social_links(document)
     document = re.sub(r'<link rel="stylesheet" href="[^"]*assets/site-navigation\.css(?:\?[^"]*)?">', '', document)
     document = re.sub(r'<script defer src="[^"]*assets/site-navigation\.js(?:\?[^"]*)?"></script>', '', document)
     document = re.sub(r'<!--ATLAS-COMPARE-->.*?<!--ATLAS-COMPARE-END-->', '', document, flags=re.S)
-    nav_assets = (f'<link rel="stylesheet" href="{prefix}assets/site-navigation.css?v=20261204">'
-                  f'<script defer src="{prefix}assets/site-navigation.js?v=20261204"></script>')
+    nav_assets = (f'<link rel="stylesheet" href="{prefix}assets/site-navigation.css?v=20261210-social">'
+                  f'<script defer src="{prefix}assets/site-navigation.js?v=20261210-social"></script>')
     cmp_assets = (f'<!--ATLAS-COMPARE--><link rel="stylesheet" href="{prefix}assets/compare.css?v=20261206a">'
                   f'<script defer src="{prefix}assets/compare.js?v=20261206a"></script><!--ATLAS-COMPARE-END-->')
     return document.replace('</head>', nav_assets + cmp_assets + '</head>', 1)

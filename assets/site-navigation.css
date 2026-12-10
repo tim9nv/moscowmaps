@@ -1,5 +1,10 @@
 /* Narrow headers keep the same section links as the desktop navigation, styled in Atlas system tokens. */
 .topbar .atlas-nav-toggle { display: none; }
+.topbar .tg { width: 44px !important; height: 44px !important; box-sizing: border-box; flex: none; }
+.topbar .instagram { margin-left: 0 !important; }
+.atlas-feedback-footer { width: min(1240px, calc(100% - 32px)); margin: 24px auto; padding-block: 12px; border-top: 1px solid #27376b; font-size: 14px; }
+.atlas-feedback-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold, #ffd86b); text-underline-offset: 3px; }
+.atlas-feedback-footer a:focus-visible { outline: 2px solid #ffd86b; outline-offset: 3px; }
 .topbar.atlas-nav-compact { overflow: visible; }
 .topbar.atlas-nav-compact .in {
   display: flex !important;
@@ -75,8 +80,8 @@
 }
 .topbar.atlas-nav-compact .tg {
   align-self: center !important;
-  width: 36px !important;
-  height: 36px !important;
+  width: 44px !important;
+  height: 44px !important;
   margin-left: 0 !important;
   box-sizing: border-box;
 }
@@ -124,4 +129,8 @@
 .topbar.atlas-nav-compact .tabs a[aria-current="page"] {
   border-left-color: var(--gold, #ffd86b);
   background: rgba(255, 216, 107, 0.08) !important;
+}
+@media (max-width: 380px) {
+  .topbar.atlas-nav-compact .atlas-nav-toggle { width: 44px; padding-inline: 0; }
+  .topbar.atlas-nav-compact .atlas-nav-toggle span { display: none; }
 }

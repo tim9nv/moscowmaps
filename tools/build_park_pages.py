@@ -6,6 +6,7 @@
 """
 import json, re, os, gzip, base64, math, html, datetime, sys
 from pathlib import Path
+from park_visit_guides import apply_visit_guide, guide_ready
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAT = f'{REPO}/parks/catalog'
 BASE = 'https://www.mskatlas.ru'
@@ -258,9 +259,10 @@ for p in parks:
 </body>
 </html>
 '''
+    page = apply_visit_guide(page, sl)
     os.makedirs(f'{REPO}/parks/{sl}', exist_ok=True)
     open(f'{REPO}/parks/{sl}/index.html', 'w', encoding='utf-8').write(page)
-    if not empty: urls.append(f'{BASE}/parks/{sl}/')
+    if not empty or guide_ready(sl): urls.append(f'{BASE}/parks/{sl}/')
 json.dump(parks, open(f'{CAT}/parks.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 write_district_map(parks, PARKS)
 sm = open(f'{REPO}/sitemap.xml', encoding='utf-8').read()
