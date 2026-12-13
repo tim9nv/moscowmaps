@@ -21,7 +21,7 @@ function wallsOf(b){
   const [x,y]=v[i],[u,w]=v[(i+1)%v.length],dx=u-x,dy=w-y,L=Math.hypot(dx,dy);
   if(!L)continue;
   const nx=dy/L,ny=-dx/L;
-  faces.push({x:(x+u)/2+nx*.08,y:(y+w)/2+ny*.08,nx,ny,L,dx,dy})
+  faces.push({i,x:(x+u)/2+nx*.08,y:(y+w)/2+ny*.08,nx,ny,L,dx,dy})
  }
  return b.walls=faces.sort((a,b)=>b.L*Math.max(.06,.6+b.ny)-a.L*Math.max(.06,.6+a.ny))
 }
@@ -85,17 +85,27 @@ function sunInfo(){
  $('#timeline').style.setProperty('--pos',(m/14.4)+'%');
  request()
 }
-// One choice per compass direction. Keep individual wall segments selectable on the map.
-const sideNames=['Север','Северо-восток','Восток','Юго-восток','Юг','Юго-запад','Запад','Северо-запад'];
-const bearing=f=>Math.round(Math.atan2(f.nx,-f.ny)*4/Math.PI+8)%8;
-function mainSides(b){
- if(b.sides)return b.sides;
- const sides=new Map();
- for(const f of wallsOf(b)){
-  const i=bearing(f);
-  if(!sides.has(i)||sides.get(i).L<f.L)sides.set(i,f);
+// Group consecutive straight edges, including a wall split at the ring origin.
+// Retain the original segments for point-specific shadow calculations.
+function wallRuns(b){
+ if(b.runs)return b.runs;
+ const edges=wallsOf(b).slice().sort((a,b)=>a.i-b.i),runs=[];
+ const aligned=(a,b)=>a.nx*b.nx+a.ny*b.ny>.985;
+ for(const f of edges){
+  const last=runs.at(-1);
+  if(last&&aligned(last[0],f))last.push(f);else runs.push([f])
  }
- return b.sides=sides
+ if(runs.length>1&&runs.at(-1).every(f=>aligned(runs[0][0],f)))runs[0].unshift(...runs.pop());
+ return b.runs=runs
+}
+function nearestWall(b,click){
+ let face,distance=Infinity;
+ for(const w of wallsOf(b)){
+  const [x,y]=screen([w.x,w.y]),u=click[0]-x,v=click[1]-y;
+  const d=Math.hypot(Math.max(0,Math.abs((u*w.dx+v*w.dy)/w.L)-k*w.L/2),u*w.nx+v*w.ny);
+  if(d<distance){distance=d;face=w}
+ }
+ return {face,distance}
 }
 function updateProbe(b,face){
  if(!b){probe=null;$('#sample').hidden=true;$('#hint').hidden=false;$('#hint').textContent='Выберите жилой дом для расчёта по этажам';sunInfo();return}
@@ -103,7 +113,6 @@ function updateProbe(b,face){
  const f=Math.max(1,Math.min(+floorInput.value||1,floors||1));
  if(probe?.b!==b){
   floorInput.replaceChildren(...Array.from({length:floors||1},(_,i)=>new Option(floors?(i+1)+' этаж':'1,5 м',i+1)));
-  $('#side').replaceChildren(...Array.from(mainSides(b).keys()).sort().map(i=>new Option(sideNames[i],i)));
  }
  floorInput.value=f;floorInput.disabled=floors<2;
  $('#lower').disabled=f<=1;
@@ -111,7 +120,6 @@ function updateProbe(b,face){
  probe=targetFor(b,face||wallsOf(b)[0],f);
  $('#sample').hidden=false;$('#hint').hidden=true;
  $('#sampleName').textContent=b[4]||'Жилой дом';
- $('#side').value=bearing(probe.face);
  const day=daily(probe,dateInput.value);
  $('#hours').textContent='≈ '+period(day.lit)+' за день';
  $('#timeline').replaceChildren(...day.hours.map(a=>{let i=document.createElement('i');i.style.background=!a?'#ffcf68':a==='night'?'#060f22':a==='back'?'#334663':'#927bbf';return i}));
@@ -120,19 +128,12 @@ function updateProbe(b,face){
 function sunSelect(b,focus,click){
  let faces=wallsOf(b);
  if(!faces.length)return;
- let face=faces[0];
- if(click){
-  let best=Infinity;
-  for(let w of faces){
-   const [x,y]=screen([w.x,w.y]),u=(click[0]-x)/k,v=(click[1]-y)/k;
-   const d=Math.hypot(Math.max(0,Math.abs((u*w.dx+v*w.dy)/w.L)-w.L/2),u*w.nx+v*w.ny);
-   if(d<best){best=d;face=w}
-  }
- }
+ const face=click?nearestWall(b,click).face:faces[0];
  updateProbe(b,face)
  const space=H-$('#sample').offsetHeight-6;
  if(focus){
-  k=Math.max(.35,Math.min(2.2,(W-85)/(2*b.radius+35),space/(2*b.radius+65)));
+  const [l,t,r,d]=bounds(b[0]);
+  k=Math.max(.035,Math.min(3,(W-118)/(r-l+10),Math.max(40,space-48)/(d-t+50)));
   x0=-b.c[0]*k;y0=-b.c[1]*k+space*.46-H*.53
  }else{
   const [x,y]=screen([face.x,face.y]);
@@ -164,6 +165,12 @@ function sunMark(){
  if(sunFrame.grade>0){
   ctx.save();ctx.setLineDash([6,5]);ctx.lineWidth=2;ctx.strokeStyle='#ffcb54';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+sunFrame.x*(W+H),y+sunFrame.y*(W+H));ctx.stroke();ctx.restore()
  }
+ const ring=probe.b[0],run=wallRuns(probe.b).find(parts=>parts.includes(probe.face));
+ ctx.save();ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();
+ ctx.moveTo(...screen(ring[run[0].i]));
+ for(const f of run)ctx.lineTo(...screen(ring[(f.i+1)%ring.length]));
+ ctx.strokeStyle='#101731';ctx.lineWidth=7;ctx.stroke();
+ ctx.strokeStyle='#ffda50';ctx.lineWidth=4;ctx.stroke();ctx.restore();
  ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle='#ffcf68';ctx.fill();ctx.strokeStyle='#101731';ctx.lineWidth=2;ctx.stroke()
 }
 function pauseSun(){clearInterval(daytimer);daytimer=null;$('#runDay').textContent='▶'}
@@ -176,7 +183,17 @@ function toggleSun(on){
  request()
 }
 $('#sun').onclick=()=>{if(!solar)toggleSun(true)};
-$('#side').onchange=e=>updateProbe(selected,mainSides(selected).get(+e.target.value));
+for(const [id,delta] of [['prevWall',-1],['nextWall',1]]){
+ $('#'+id).onclick=()=>{
+  const runs=wallRuns(selected),i=runs.findIndex(parts=>parts.includes(probe.face));
+  const next=runs[(i+delta+runs.length)%runs.length];
+  const f=next.reduce((a,b)=>a.L>=b.L?a:b);
+  updateProbe(selected,f);
+  const [x,y]=screen([f.x,f.y]),bottom=H-$('#sample').offsetHeight-24;
+  x0+=Math.max(18,Math.min(W-64,x))-x;
+  y0+=Math.max(18,Math.min(bottom,y))-y
+ }
+}
 $('#clearSun').onclick=()=>clearChoice();
 floorInput.onchange=()=>updateProbe(selected,probe.face);
 for(const [id,delta] of [['lower',-1],['higher',1]]){

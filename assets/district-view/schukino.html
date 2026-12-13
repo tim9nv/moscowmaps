@@ -26,7 +26,10 @@ dialog{background:#12233e;color:white;border:1px solid #6f8399;max-width:min(430
 #sample{padding:5px 10px 6px}
 #sample #clearSun{font-size:18px;border:none;background:transparent;min-height:32px;width:32px}
 #hours{color:#ffda80;font-size:12px;white-space:nowrap;margin-left:auto}
-#side{width:46%;max-width:180px}
+#windows{display:flex;align-items:center;justify-content:space-between;gap:3px;width:43%;max-width:164px;font-weight:600}
+#sample #windows button{font-size:21px;padding:0;width:40px}
+#wallHint{display:block;color:#d4deed;font-size:12px;margin:5px 0 2px}
+#wallHint::before{content:"";display:inline-block;width:15px;height:4px;border-radius:4px;background:#ffda50;vertical-align:middle;margin-right:6px}
 #level{display:flex;gap:3px;align-items:center}
 #level button{width:40px;font-size:18px;padding:0}
 #level select{width:86px;text-align:center}
@@ -47,10 +50,10 @@ dialog{background:#12233e;color:white;border:1px solid #6f8399;max-width:min(430
 @media(max-width:430px){
  #sunPanel{padding:7px 8px 4px}#sample{padding:4px 8px;left:6px;right:6px;bottom:4px}
  #sunPanel #alt{font-size:11px}#sunPanel .time-buttons button{padding:4px;min-width:39px}
- #level button{width:38px}#level select{width:78px}#sample #side{width:43%}
+ #level button{width:38px}#level select{width:78px}
  #sunPanel input[type=date]{padding:4px;width:120px}
 }
-@media(max-width:350px){#level select{width:74px}#level button{width:35px}#sunPanel .time-buttons{gap:3px}#sunPanel #clock{font-size:17px}#sample #side{width:40%}#hours{font-size:11px}}
+@media(max-width:350px){#level select{width:74px}#level button{width:35px}#sunPanel .time-buttons{gap:3px}#sunPanel #clock{font-size:17px}#hours{font-size:11px}}
 @media(max-height:500px) and (orientation:landscape){body:has(#sunPanel:not([hidden])){display:grid;grid-template-columns:1fr 315px;grid-template-rows:auto 1fr}header{grid-column:1/-1}#sunPanel{align-self:center}main{height:100%}}
 @media(max-height:700px){
  main:has(#sample:not([hidden])) form:not(:focus-within):not(:has(#results button)){width:44px}
@@ -64,7 +67,8 @@ dialog{background:#12233e;color:white;border:1px solid #6f8399;max-width:min(430
 <aside><button id="plus" aria-label="Приблизить">+</button><button id="minus" aria-label="Отдалить">−</button><button id="reset" aria-label="Весь район">⟲</button></aside>
 <small id="hint"></small><div id="detail" hidden><button id="close" aria-label="Закрыть">×</button><div id="desc"></div><nav><button id="inspect">Крупнее</button><button id="compare">Сравнить</button><a id="near" target="_top">Что рядом ↗</a></nav></div><div id="sample" hidden>
 <div class="row"><strong id="sampleName"></strong><strong id="hours"></strong><button id="clearSun" aria-label="Снять выбор">×</button></div>
-<div class="row"><select id="side" aria-label="Сторона дома"></select><div id="level"><button id="lower" aria-label="Этаж ниже">−</button><select id="sunFloor" aria-label="Этаж"></select><button id="higher" aria-label="Этаж выше">+</button></div></div>
+<div class="row"><div id="windows" role="group" aria-label="Куда выходят окна?" aria-describedby="wallHint"><button id="prevWall" aria-label="Предыдущая стена">‹</button>Окна<button id="nextWall" aria-label="Следующая стена">›</button></div><div id="level"><button id="lower" aria-label="Этаж ниже">−</button><select id="sunFloor" aria-label="Этаж"></select><button id="higher" aria-label="Этаж выше">+</button></div></div>
+<small id="wallHint">Нажмите на стену со стороны ваших окон</small>
 <div id="timeline" aria-label="Прямое солнце за сутки отмечено жёлтым"></div><div class="row status"><span id="shadeStatus"></span><button hidden id="influence">Влияние</button></div></div></main>
 <footer id="sunPanel" hidden>
 <div class="row"><input type="date" id="sunDate" value="2026-03-21" min="2020-01-01" max="2040-12-31" aria-label="Дата"><select id="seasons" aria-label="Сезон"><option value="2026-03-21">Весна</option><option value="2026-06-21">Лето</option><option value="2026-09-23">Осень</option><option value="2026-12-21">Зима</option></select><button id="darker">Мало солнца</button></div>
@@ -77,7 +81,7 @@ dialog{background:#12233e;color:white;border:1px solid #6f8399;max-width:min(430
 <table><thead><tr><th>Дата</th><th>С домом</th><th>Без него</th></tr></thead><tbody id="impactRows"></tbody></table>
 <p>Прямое солнце за день. Во второй модели убрано только выделенное фиолетовым здание. Остальные препятствия сохранены. Шаг 10 минут. Это оценка для одной точки, а не для всей квартиры.</p></dialog>
 <dialog id="howSun"><form method="dialog"><button>Закрыть</button></form><b>Как читать карту</b>
-<p>На плане тени на земле. Нажмите на дом ближе к нужной стене. Точка отмечает середину выбранного участка фасада, пунктир направлен к солнцу. Фиолетовым выделено здание, закрывающее луч.</p>
+<p>Куда выходят окна? Нажмите на нужную стену дома или выберите её стрелками «Окна». Жёлтая линия выделяет стену. Для расчёта берём одну точку на ней, отмеченную кружком. Пунктир направлен к солнцу. Фиолетовым выделено здание, закрывающее луч.</p>
 <p>Полоса показывает сутки с 00 до 24 часов по Москве. Жёлтый — прямое солнце, фиолетовый — тень здания, серый — обратная сторона дома, тёмный — ночь. Длительность оценена с шагом 10 минут.</p>
 <p>Высота по данным Атласа или 3 м за этаж. Для окна берём середину этажа. Здания без высоты и этажности не отбрасывают тень. Для дома без этажности проверяем точку на высоте 1,5 м.</p>
 <p>Модель использует сегодняшние контуры, без снесённых домов, растительности, перепадов высот, облаков и балконов. На краях района и при низком солнце часть препятствий может отсутствовать. Расчёт прямых лучей не определяет освещённость квартиры или соответствие нормативам.</p>
@@ -131,7 +135,7 @@ function numberLabels(stack,labels){
  if(k<.82)return;
  ctx.font='600 12px system-ui';ctx.textAlign='center';
  for(const {b,h,a} of stack.slice().reverse().sort((a,b)=>Number(b.b===selected)-Number(a.b===selected))){
-  if(!b[3]||!b[4])continue;
+  if(!b[3]||!b[4]||(solar&&b===selected))continue;
   const n=b[4].split(', ').at(-1);if(n.length>12)continue;
   let [x,y]=screen(b.c);
   const spans=[];
@@ -201,7 +205,7 @@ function wallsOf(b){
   const [x,y]=v[i],[u,w]=v[(i+1)%v.length],dx=u-x,dy=w-y,L=Math.hypot(dx,dy);
   if(!L)continue;
   const nx=dy/L,ny=-dx/L;
-  faces.push({x:(x+u)/2+nx*.08,y:(y+w)/2+ny*.08,nx,ny,L,dx,dy})
+  faces.push({i,x:(x+u)/2+nx*.08,y:(y+w)/2+ny*.08,nx,ny,L,dx,dy})
  }
  return b.walls=faces.sort((a,b)=>b.L*Math.max(.06,.6+b.ny)-a.L*Math.max(.06,.6+a.ny))
 }
@@ -265,17 +269,27 @@ function sunInfo(){
  $('#timeline').style.setProperty('--pos',(m/14.4)+'%');
  request()
 }
-// One choice per compass direction. Keep individual wall segments selectable on the map.
-const sideNames=['Север','Северо-восток','Восток','Юго-восток','Юг','Юго-запад','Запад','Северо-запад'];
-const bearing=f=>Math.round(Math.atan2(f.nx,-f.ny)*4/Math.PI+8)%8;
-function mainSides(b){
- if(b.sides)return b.sides;
- const sides=new Map();
- for(const f of wallsOf(b)){
-  const i=bearing(f);
-  if(!sides.has(i)||sides.get(i).L<f.L)sides.set(i,f);
+// Group consecutive straight edges, including a wall split at the ring origin.
+// Retain the original segments for point-specific shadow calculations.
+function wallRuns(b){
+ if(b.runs)return b.runs;
+ const edges=wallsOf(b).slice().sort((a,b)=>a.i-b.i),runs=[];
+ const aligned=(a,b)=>a.nx*b.nx+a.ny*b.ny>.985;
+ for(const f of edges){
+  const last=runs.at(-1);
+  if(last&&aligned(last[0],f))last.push(f);else runs.push([f])
  }
- return b.sides=sides
+ if(runs.length>1&&runs.at(-1).every(f=>aligned(runs[0][0],f)))runs[0].unshift(...runs.pop());
+ return b.runs=runs
+}
+function nearestWall(b,click){
+ let face,distance=Infinity;
+ for(const w of wallsOf(b)){
+  const [x,y]=screen([w.x,w.y]),u=click[0]-x,v=click[1]-y;
+  const d=Math.hypot(Math.max(0,Math.abs((u*w.dx+v*w.dy)/w.L)-k*w.L/2),u*w.nx+v*w.ny);
+  if(d<distance){distance=d;face=w}
+ }
+ return {face,distance}
 }
 function updateProbe(b,face){
  if(!b){probe=null;$('#sample').hidden=true;$('#hint').hidden=false;$('#hint').textContent='Выберите жилой дом для расчёта по этажам';sunInfo();return}
@@ -283,7 +297,6 @@ function updateProbe(b,face){
  const f=Math.max(1,Math.min(+floorInput.value||1,floors||1));
  if(probe?.b!==b){
   floorInput.replaceChildren(...Array.from({length:floors||1},(_,i)=>new Option(floors?(i+1)+' этаж':'1,5 м',i+1)));
-  $('#side').replaceChildren(...Array.from(mainSides(b).keys()).sort().map(i=>new Option(sideNames[i],i)));
  }
  floorInput.value=f;floorInput.disabled=floors<2;
  $('#lower').disabled=f<=1;
@@ -291,7 +304,6 @@ function updateProbe(b,face){
  probe=targetFor(b,face||wallsOf(b)[0],f);
  $('#sample').hidden=false;$('#hint').hidden=true;
  $('#sampleName').textContent=b[4]||'Жилой дом';
- $('#side').value=bearing(probe.face);
  const day=daily(probe,dateInput.value);
  $('#hours').textContent='≈ '+period(day.lit)+' за день';
  $('#timeline').replaceChildren(...day.hours.map(a=>{let i=document.createElement('i');i.style.background=!a?'#ffcf68':a==='night'?'#060f22':a==='back'?'#334663':'#927bbf';return i}));
@@ -300,19 +312,12 @@ function updateProbe(b,face){
 function sunSelect(b,focus,click){
  let faces=wallsOf(b);
  if(!faces.length)return;
- let face=faces[0];
- if(click){
-  let best=Infinity;
-  for(let w of faces){
-   const [x,y]=screen([w.x,w.y]),u=(click[0]-x)/k,v=(click[1]-y)/k;
-   const d=Math.hypot(Math.max(0,Math.abs((u*w.dx+v*w.dy)/w.L)-w.L/2),u*w.nx+v*w.ny);
-   if(d<best){best=d;face=w}
-  }
- }
+ const face=click?nearestWall(b,click).face:faces[0];
  updateProbe(b,face)
  const space=H-$('#sample').offsetHeight-6;
  if(focus){
-  k=Math.max(.35,Math.min(2.2,(W-85)/(2*b.radius+35),space/(2*b.radius+65)));
+  const [l,t,r,d]=bounds(b[0]);
+  k=Math.max(.035,Math.min(3,(W-118)/(r-l+10),Math.max(40,space-48)/(d-t+50)));
   x0=-b.c[0]*k;y0=-b.c[1]*k+space*.46-H*.53
  }else{
   const [x,y]=screen([face.x,face.y]);
@@ -344,6 +349,12 @@ function sunMark(){
  if(sunFrame.grade>0){
   ctx.save();ctx.setLineDash([6,5]);ctx.lineWidth=2;ctx.strokeStyle='#ffcb54';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+sunFrame.x*(W+H),y+sunFrame.y*(W+H));ctx.stroke();ctx.restore()
  }
+ const ring=probe.b[0],run=wallRuns(probe.b).find(parts=>parts.includes(probe.face));
+ ctx.save();ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();
+ ctx.moveTo(...screen(ring[run[0].i]));
+ for(const f of run)ctx.lineTo(...screen(ring[(f.i+1)%ring.length]));
+ ctx.strokeStyle='#101731';ctx.lineWidth=7;ctx.stroke();
+ ctx.strokeStyle='#ffda50';ctx.lineWidth=4;ctx.stroke();ctx.restore();
  ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle='#ffcf68';ctx.fill();ctx.strokeStyle='#101731';ctx.lineWidth=2;ctx.stroke()
 }
 function pauseSun(){clearInterval(daytimer);daytimer=null;$('#runDay').textContent='▶'}
@@ -356,7 +367,17 @@ function toggleSun(on){
  request()
 }
 $('#sun').onclick=()=>{if(!solar)toggleSun(true)};
-$('#side').onchange=e=>updateProbe(selected,mainSides(selected).get(+e.target.value));
+for(const [id,delta] of [['prevWall',-1],['nextWall',1]]){
+ $('#'+id).onclick=()=>{
+  const runs=wallRuns(selected),i=runs.findIndex(parts=>parts.includes(probe.face));
+  const next=runs[(i+delta+runs.length)%runs.length];
+  const f=next.reduce((a,b)=>a.L>=b.L?a:b);
+  updateProbe(selected,f);
+  const [x,y]=screen([f.x,f.y]),bottom=H-$('#sample').offsetHeight-24;
+  x0+=Math.max(18,Math.min(W-64,x))-x;
+  y0+=Math.max(18,Math.min(bottom,y))-y
+ }
+}
 $('#clearSun').onclick=()=>clearChoice();
 floorInput.onchange=()=>updateProbe(selected,probe.face);
 for(const [id,delta] of [['lower',-1],['higher',1]]){
@@ -434,7 +455,7 @@ function draw(){
  }
  for(const {b,a,h} of stack.sort((a,b)=>a.y-b.y)){
   const [,f,y,home]=b,marked=b===selected||b===pinned;
-  const c=solar?(b===selected?'#ffbf3e':b===blocker?'#b479ee':!metres(b)?'#8c96a0':sunFrame.grade<=0?'#687c9b':home?'#fffdf1':'#c3c4bb'):b===selected?'#fff':b===pinned?'#f976ab':home&&y?colors[era(y)]:home?'#9ca8b7':'#4c6176';
+  const c=solar?(b===selected?'#2a72a3':b===blocker?'#b479ee':!metres(b)?'#8c96a0':sunFrame.grade<=0?'#687c9b':home?'#fffdf1':'#c3c4bb'):b===selected?'#fff':b===pinned?'#f976ab':home&&y?colors[era(y)]:home?'#9ca8b7':'#4c6176';
   const top=ridge(b,a,h),eaves=h-(top?.rise||0);
   if(h>0){
    const faces=[];
@@ -526,7 +547,7 @@ cv.onpointermove=e=>{let prev=fingers.get(e.pointerId);if(!prev)return;let x=e.o
  if(before){let now=pair();zoom(now[1]/Math.max(1,before[1]));turn(before[0]-now[0],now[2]-before[2])}
  else if(right)turn(dx*.008,dy);else if(moved){x0+=dx;y0+=dy;request()}};
 cv.onpointercancel=e=>fingers.delete(e.pointerId);
-cv.onpointerup=e=>{fingers.delete(e.pointerId);if(moved)return;let r=cv.width/W;for(let i=hits.length-1;i>=0;i--){let [b,p]=hits[i];if(ctx.isPointInPath(p,e.offsetX*r,e.offsetY*r))return select(b,false,[e.offsetX,e.offsetY])}clearChoice()};
+cv.onpointerup=e=>{fingers.delete(e.pointerId);if(moved)return;let r=cv.width/W;for(let i=hits.length-1;i>=0;i--){let [b,p]=hits[i];if(ctx.isPointInPath(p,e.offsetX*r,e.offsetY*r))return select(b,false,[e.offsetX,e.offsetY])}if(solar&&probe&&nearestWall(selected,[e.offsetX,e.offsetY]).distance<=14)return select(selected,false,[e.offsetX,e.offsetY]);clearChoice()};
 new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let r=Math.min(2,devicePixelRatio);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);if(solar&&selected){const keep=probe?.face;sunSelect(selected,true);if(keep)updateProbe(selected,keep)}else reset(true)}).observe(cv);
 hint();update()
 if(location.hash==='#sun'||location.hash.startsWith('#sun/')){
