@@ -13,6 +13,23 @@ const categories = (window.parkGuide && window.parkGuide.categories) || {
   transport: ["Транспорт", "Т", "#843e4e"],
 };
 const get = id => document.getElementById(id);
+// Both bespoke guides and the catalogue share this map heading. Leave the
+// original map and route controls in place, the larger layers load on demand.
+function addParkSceneLink() {
+  const heading = get("map-title");
+  const slug = location.pathname.match(/\/parks\/([a-z0-9-]+)(?:\/index\.html|\/)?$/)?.[1];
+  if (!heading || !slug || slug === "catalog" || get("park-scene-link")) return;
+  const link = document.createElement("a");
+  link.id = "park-scene-link";
+  link.href = "../catalog/scene.html#" + slug;
+  link.innerHTML = '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10"/></svg>Объёмная карта';
+  link.style.cssText = "display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 15px;border-radius:12px;background:#aee9b9;color:#103529;font-size:15px;line-height:1.35;font-weight:600;text-decoration:none";
+  const row = heading.parentElement;
+  row.style.cssText += ";display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px";
+  heading.style.margin = "0";
+  row.append(link);
+}
+addParkSceneLink();
 const normalize = text => text.toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/[№\s]+/g, "");
 const motionOk = () => !window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const status = get("status");

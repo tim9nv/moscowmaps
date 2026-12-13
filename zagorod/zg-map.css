@@ -1,0 +1,31 @@
+.zg-explorer{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(270px,1fr);gap:14px;align-items:stretch}
+.zg-explorer #zgmap{width:100%;isolation:isolate;scroll-margin-top:76px}
+.zg-access{font-size:15px;line-height:1.55;max-width:80ch;margin:12px 0 16px}
+.zg-access a{color:#ffdc81}
+.zg-panel{border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;max-height:clamp(380px,62vh,620px);min-width:0;overflow:hidden}
+.zg-selected{padding:15px 16px;background:#152548;overflow:auto;max-height:55%;font-size:15px;line-height:1.4;overflow-wrap:anywhere;flex-shrink:0}
+.zg-selected p{margin:6px 0;color:#d1dff6}
+.zg-selected a,.zg-actions a,.zg-actions button{color:#ffdc81}
+.zg-actions{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;font-size:15px;margin-bottom:12px}
+.zg-actions a,.zg-actions button{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.zg-actions button{font:inherit;background:none;border:none;padding:0;cursor:pointer}
+.zg-actions a.zg-scene{border:1px solid #ffdc81;border-radius:9px;padding:8px 14px;text-decoration:none}
+.zg-stops{overflow:auto;overscroll-behavior:contain}
+.zg-stop{border:0;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;color:inherit;min-height:48px;font:inherit;font-size:15px;line-height:1.3;cursor:pointer;padding:10px 12px;overflow-wrap:anywhere}
+.zg-stop:hover,.zg-stop[aria-pressed=true]{background:#243863;color:#ffe193}
+.zg-stop[aria-pressed=true]{box-shadow:inset 3px 0 #ffe193}
+.zg-num{display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:20px;padding:0 6px;box-sizing:border-box;color:white;background:#22614c;font-weight:600;font-size:12px}
+#zgmap .zg-picked{outline:4px solid #ffb82c;border-radius:30px;outline-offset:3px}
+.zg-explorer button:focus-visible,.zg-actions button:focus-visible{outline:2px solid #ffdc81;outline-offset:-3px}
+#zgfilters.zg-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#zgfilters.zg-filters[hidden]{display:none}
+#zgfilters.zg-filters button{max-width:100%;min-height:40px;white-space:normal}
+#zgfilters .cat-badge,.zg-stop .cat-badge{flex-shrink:0}
+@media(max-width:760px){
+  .zg-explorer{display:block}
+  .zg-explorer #zgmap{height:clamp(245px,44svh,410px);border-bottom-left-radius:0;border-bottom-right-radius:0}
+  .zg-panel{margin-top:-1px;border-radius:0 0 14px 14px;max-height:none}
+  .zg-selected{max-height:26svh;padding:12px 14px}
+  .zg-stops{max-height:210px}
+  .zg-actions{gap:4px 14px}
+}

@@ -19,10 +19,110 @@
     else s.textContent = "WC";
     return s;
   }
+  // Individual trip pages. The overview keeps its own map and filters.
+  function tripMap(m, el) {
+    var bar = document.getElementById("zgfilters"), layer = L.layerGroup().addTo(m);
+    var stopList = [], nearby = [], filter = "route", selected = null, scene = el.dataset.scene;
+    var visible = [], buttons = new Map(), markers = new Map();
+    function element(tag, cls, label) {
+      var e = document.createElement(tag); e.className = cls;
+      if (label) e.textContent = label;
+      return e;
+    }
+    function button(cls, label, action) {
+      var e = element("button", cls, label); e.type = "button"; e.addEventListener("click", action); return e;
+    }
+    var row = element("div", "zg-actions");
+    if (scene) {
+      var a = element("a", "zg-scene", "Объёмная карта парка ↗");
+      a.href = "../../parks/catalog/scene.html#z-" + scene;
+      row.append(a);
+    }
+    row.append(button("zg-reset", "Весь маршрут", function () { show("route"); }));
+    var directions = element("a", "", "Как добраться");
+    directions.href = "#getting-there"; row.append(directions);
+    bar.before(row);
+    var grid = element("div", "zg-explorer"), side = element("div", "zg-panel");
+    var info = element("div", "zg-selected"), list = element("div", "zg-stops");
+    info.setAttribute("aria-live", "polite");
+    list.setAttribute("role", "group"); list.setAttribute("aria-label", "Выбрать точку на карте");
+    el.before(grid); grid.append(el, side); side.append(info, list);
+    m.invalidateSize({pan:false});
+    function icon(p) {
+      var lab = element("span", "", p.label);
+      return p.type === "route" ? L.divIcon({className:"poi-icon route-pin",html:lab,iconSize:[p.label.length > 2 ? 40 : 29,29]})
+        : L.divIcon({className:"poi-icon", html:badge(p.type,15),iconSize:[28,28]});
+    }
+    function updateDetails(p) {
+      info.replaceChildren();
+      if (!p) {
+        info.append(element("strong", "", (filter === "route" ? "Точки маршрута" : CATS[filter][0])+" · "+visible.length));
+        info.append(element("p", "", filter === "route" ? "Выберите место на карте или в списке." : "Объекты поблизости по данным OpenStreetMap. Проверьте доступ перед визитом."));
+        return;
+      }
+      info.append(element("strong", "", p.title));
+      if (p.text) info.append(element("p", "", p.text));
+      var a = element("a", "", "Проложить путь пешком ↗");
+      a.href = "https://yandex.ru/maps/?rtext=~"+p.xy.join(",")+"&rtt=pd"; a.target="_blank"; a.rel="noopener";
+      info.append(a);
+    }
+    function choose(p, fromList) {
+      if (selected) {
+        buttons.get(selected).setAttribute("aria-pressed","false");
+        markers.get(selected).getElement().classList.remove("zg-picked");
+        markers.get(selected).setZIndexOffset(0);
+      }
+      selected = p;
+      var b = buttons.get(p), flag = markers.get(p);
+      b.setAttribute("aria-pressed","true"); flag.getElement().classList.add("zg-picked");flag.setZIndexOffset(2000);
+      updateDetails(p);
+      list.scrollTop += b.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      m.setView(p.xy, Math.max(16, m.getZoom()), {animate:false});
+      if (matchMedia("(max-width: 760px)").matches || fromList && el.getBoundingClientRect().top < 0) {
+        el.scrollIntoView({block:"start",behavior:"instant"});
+      }
+    }
+    function show(key) {
+      filter = key; selected = null;
+      Array.from(bar.children).forEach(function (b) { b.setAttribute("aria-pressed",String(key === b.dataset.key)); });
+      buttons.clear();markers.clear();layer.clearLayers();list.replaceChildren();
+      visible = key === "route" ? stopList : nearby.filter(function (p) {return p.type === key;});
+      visible.forEach(function (p,i) {
+        var marker = L.marker(p.xy,{icon:icon(p),title:p.title,alt:p.title}).on("click",function(){choose(p,false);}).addTo(layer);
+        markers.set(p,marker);
+        var b = button("zg-stop", "", function(){choose(p,true);});
+        b.setAttribute("aria-pressed","false");
+        b.append(key === "route" ? element("span","zg-num",p.label) : badge(p.type,14), element("span","",p.title));
+        list.append(b); buttons.set(p,b);
+      });
+      updateDetails(null);
+      m.fitBounds(visible.map(function(p){return p.xy;}),{padding:[35,35],maxZoom:16,animate:false});
+    }
+    function chip(key,label) {
+      var b=button("", "", function(){show(key);});
+      b.dataset.key=key; b.setAttribute("aria-pressed",String(key === filter));
+      if (CATS[key]) b.append(badge(key,13));
+      b.append(label);bar.append(b);
+    }
+    stopList=ZG.points.map(function (p,i){return {xy:p.slice(0,2),title:p[2],text:p[3],type:"route",label:p[5]||String(i+1)};});
+    chip("route","Главное · "+stopList.length);bar.hidden=false;show("route");
+    if (!ZG.places) return;
+    fetch(ZG.places).then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(data){
+      var count={};
+      data.places.forEach(function(p){
+        var k=p[2];if(!CATS[k])return;
+        count[k]=(count[k]||0)+1;
+        var name=p[3]||CATS[k][0]+" № "+count[k];
+        nearby.push({xy:p.slice(0,2),type:k,title:name,text:"OpenStreetMap · "+data.date});
+      });
+      Object.keys(CATS).forEach(function(k){if(count[k])chip(k,CATS[k][0]+" · "+count[k]);});
+    }).catch(function(){bar.after(element("small","zg-warning","Точки поблизости не загрузились. Основной маршрут доступен."));});
+  }
   addEventListener("load", function () {
     var el = document.getElementById("zgmap"); if (!window.L || !el || !window.ZG) return;
     var m = L.map(el, { scrollWheelZoom: true, zoomSnap: 0.25 }); m.attributionControl.setPrefix(false);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
+    if (ZG.numbered && document.getElementById("zgfilters")) return tripMap(m,el);
     var b = [];
     ZG.points.forEach(function (p, i) {
       var lab = ZG.numbered ? (p[5] || String(i + 1)) : "★";

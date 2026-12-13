@@ -720,7 +720,8 @@ def place_page(p):
 </body>
 </html>
 '''
-    return add_navigation(enrich_place(out, p['slug']))
+    from zagorod_scene_links import trip_map
+    return trip_map(add_navigation(enrich_place(out, p['slug'])), p['slug'])
 
 HUBPT = {'sergiev-posad': (56.31069, 38.13021), 'kolomna': (55.1058, 38.7633), 'arhangelskoe': (55.78858, 37.28593), 'abramtsevo': (56.23721, 37.96611), 'zvenigorod': (55.72818, 36.81626), 'novyy-ierusalim': (55.92171, 36.84546), 'melihovo': (55.11483, 37.64675), 'dmitrov': (56.3433, 37.51969), 'muranovo': (56.18071, 37.90213), 'ostafevo': (55.4943, 37.50364), 'tarusa-polenovo': (54.7482, 37.2357), 'nikola-lenivets': (54.74834, 35.59855), 'etnomir': (55.2453, 36.42757), 'kochevnik': (56.24126, 38.05318), 'vorobi': (55.15854, 36.77783), 'zaraysk': (54.75752, 38.87168), 'zubry': (54.91524, 37.56884), 'serednikovo': (55.9286, 37.2414), 'fermy': (56.18458, 37.33589), 'serpuhov': (54.91662, 37.40271), 'borovsk': (55.20708, 36.48233), 'mozhaysk-borodino': (55.5179, 35.82266), 'egorevsk': (55.38405, 39.03469), 'klin': (56.33502, 36.73328), 'monino': (55.83279, 38.184), 'senezh': (56.19947, 36.99796), 'gorki-leninskie': (55.50772, 37.76797), 'pereslavl-zalesskiy': (56.73637, 38.85286), 'rostov-velikiy': (57.18464, 39.41632), 'uglich': (57.52869, 38.31733)}
 def _brg(p):
