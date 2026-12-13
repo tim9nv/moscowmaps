@@ -1,0 +1,166 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Отрадное · Как рос район</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d192e;color:#f2f6ff;font:14px system-ui;display:flex;flex-direction:column;height:100dvh;overflow:hidden}header,footer{padding:14px 18px;background:#101e36}header,.row,nav{display:flex;align-items:center;gap:8px}header,.row{justify-content:space-between}header>div{min-width:0}header small{white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}h1{font:600 24px Georgia;margin:0}small{color:#bacbe0;font-size:12px}button,input,a{font:inherit;color:inherit;border:1px solid #425672;border-radius:9px;background:#172b47;padding:9px 12px;cursor:pointer;text-decoration:none}button:hover,a:hover{border-color:white}button[aria-pressed=true],#play{background:#ffda80;color:#14243b;border-color:transparent;font-weight:650}main{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}form{position:absolute;top:12px;left:12px;width:min(310px,75%);z-index:2}input[type=search]{width:100%;background:#102039f5;cursor:text;font-size:16px}input::placeholder{color:#c6d6e7}#results button{display:block;width:100%;text-align:left;background:#172b47}aside{position:absolute;top:12px;right:10px;display:grid;gap:5px}aside button{font-size:19px;width:40px;height:40px;padding:0}#detail{position:absolute;bottom:8px;left:10px;right:10px;background:#102039f7;border:1px solid #526989;border-radius:12px;padding:10px 12px;max-width:510px}#detail button,#detail a{font-size:13px;padding:7px 9px}#detail nav{margin-top:7px;flex-wrap:wrap}#close{float:right}#stamp{font-size:25px;color:#ffda80;font-weight:700;font-variant-numeric:tabular-nums}#bars{height:30px;display:flex;align-items:end;gap:0;margin:6px 6px 0}#bars i{flex:1;border-radius:2px 2px 0 0}#year{width:100%;accent-color:#ffd479;margin:0;padding:0}#legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin:7px 0}#legend b:before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:4px}#hint{position:absolute;bottom:7px;left:10px;background:#0c1a31dc;padding:5px 8px;border-radius:5px;pointer-events:none}footer a{border:0;padding:0;background:none;text-decoration:underline}footer small{display:block;font-size:11px}
+@media(max-width:540px){header,footer{padding:10px}h1{font-size:clamp(15px,4.7vw,19px)}nav{gap:4px}button{padding:9px}#legend{gap:7px;font-size:10px}#hint{font-size:10px}#count{font-size:12px}#play{font-size:12px}#detail{font-size:13px}#bars{height:22px}}
+</style>
+<header><div><small>ОТРАДНОЕ · 3D</small><h1>Как рос район</h1></div><nav><button id="city" aria-pressed="true">Город</button><button id="plan" aria-pressed="false">План</button></nav></header>
+<main><canvas aria-label="Дома района. Выберите дом на карте или найдите по адресу"></canvas>
+<form><input id="q" autocomplete="off" type="search" aria-label="Адрес дома" placeholder="Улица и номер дома"><div id="results"></div></form>
+<aside><button id="plus" aria-label="Приблизить">+</button><button id="minus" aria-label="Отдалить">−</button><button id="reset" aria-label="Весь район">⟲</button></aside>
+<small id="hint"></small><div id="detail" hidden><button id="close" aria-label="Закрыть">×</button><div id="desc"></div><nav><button id="compare">Сравнить</button><a id="near" target="_top">Что рядом ↗</a></nav></div></main>
+<footer><div class="row"><span id="stamp"></span><span id="count"></span><button id="play">▶ По годам</button></div><div id="bars"></div><input id="year" type="range" min="1952" max="2025" value="2025" aria-label="Год постройки до"><div class="row"><small>1952</small><small>Жилые дома по году постройки</small><small>2025</small></div>
+<div id="legend"></div><small>Только сохранившиеся дома. Модель высоты — 3 м на этаж. Окна показаны схематично. Серым показаны прочие здания и дома без даты. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></small></footer>
+<script>
+const data=/*DATA*/, $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d'),year=$('#year'),q=$('#q'),res=$('#results');
+let W,H,k,scale=1,angle=-.32,pitch=.87,x0=0,y0=0,selected,pinned,timer,frame,hits=[],city=true;
+const colors=['#8cd9e9','#52c7ae','#ffcc74','#ef9276','#cbabff'],era=y=>y<1960?0:y<1980?1:y<2000?2:y<2015?3:4;
+$('#legend').innerHTML=['до 1960','1960–79','1980–99','2000–14','с 2015'].map((l,i)=>'<b style="--c:'+colors[i]+'">'+l+'</b>').join('');
+const homes=data.h.filter(b=>b[3]),dated=homes.filter(b=>b[2]),all=data.edge.flat();
+function bounds(list){let x=list.map(p=>p[0]),y=list.map(p=>p[1]);return [Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}
+for(const b of data.h){let [l,t,r,d]=bounds(b[0]);b.c=[(l+r)/2,(t+d)/2];b.radius=Math.hypot(r-l,d-t)/2;
+ const ring=b[0];if(ring.reduce((sum,[x,y],i)=>{const [u,v]=ring[(i+1)%ring.length];return sum+x*v-y*u},0)<0)ring.reverse()}
+const bars=Array.from({length:+year.max-Number(year.min)+1},(_,i)=>{let n=dated.filter(b=>b[2]===1952+i).length,e=document.createElement('i');e.style.height=(n?Math.min(100,10+Math.sqrt(n)*14):2)+'%';e.title=(1952+i)+' · '+n;$('#bars').append(e);return e});
+function update(){
+ let y=+year.value;$('#stamp').textContent=y;$('#count').textContent=dated.filter(b=>b[2]<=y).length+' из '+dated.length+' с датой';
+ bars.forEach((b,i)=>b.style.background=i+1952<=y?colors[era(i+1952)]:'#364761');
+ if(pinned&&pinned[2]>y){pinned=null;hint();clearChoice()}if(selected&&selected[2]>y)clearChoice();request()
+}
+function rotate([x,y]){return [x*Math.cos(angle)-y*Math.sin(angle),(x*Math.sin(angle)+y*Math.cos(angle))*Math.cos(pitch)]}
+function screen(p){let [x,y]=rotate(p);return [W/2+x0+k*x,H*.53+y0+k*y]}
+function fit(){let [l,t,r,d]=bounds(all.map(rotate));k=Math.min((W-24)/(r-l),(H-94)/(d-t))*scale;x0=-(l+r)*k/2;y0=-(t+d)*k/2+9}
+function path(a){let p=new Path2D();for(const [x,y] of a)p.lineTo(x,y);return p}
+function fill(p,c){ctx.fillStyle=c;ctx.fill(p)}
+function stroke(p,c,w){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke(p)}
+function request(){if(!frame)frame=requestAnimationFrame(draw)}
+// Orthographic projection uses the same pixels per metre on all three axes.
+function heightOf(b){return city&&b[1]?3*b[1]*k*Math.sin(pitch):0}
+function facade(a,b,h,f,c,home,marked){
+ const [x,y]=a,[u,v]=b,w=x-u;
+ if(w<.02)return;
+ const wall=path([[x,y],[u,v],[u,v-h],[x,y-h]]);wall.closePath();
+ const slope=(y-v)/w;
+ fill(wall,c);fill(wall,slope>0?'#14233e52':'#0a1a377c');
+ if(home&&f>0&&w>2&&h>3){
+  ctx.save();ctx.translate(u,v-h);ctx.transform(1,slope,0,1,0,0);
+  const step=h/f, span=Math.hypot(w,(y-v)/Math.cos(pitch))/k;
+  const cols=Math.max(1,Math.round(span/3.5)),bay=w/cols;
+  if(step>=2.1&&bay>=1.8&&span>=2){
+   ctx.fillStyle='#102039ab';
+   for(let j=0;j<f;j++)for(let n=0;n<cols;n++){
+    const left=(n+.2)*bay,top=(j+.21)*step;
+    ctx.fillRect(left,top,bay*.59,step*.53);
+    if(bay>7&&step>5){
+     ctx.fillStyle='#d5efff88';ctx.fillRect(left,top+step*.53,bay*.62,.7);
+     ctx.fillRect(left+bay*.29,top,.65,step*.53);ctx.fillStyle='#102039ab'
+    }
+   }
+  }else if(step>1.3){
+   ctx.fillStyle='#11233b55';for(let j=0;j<f;j++)ctx.fillRect(0,(j+.28)*step,w,step*.5)
+  }
+  ctx.fillStyle='#101e373d';ctx.fillRect(0,0,w,Math.min(1.6,step*.18));ctx.restore()
+ }
+ if(marked)stroke(wall,'#fff9',.8);
+ return wall
+}
+function draw(){
+ frame=0;hits=[];ctx.fillStyle='#0b172a';ctx.fillRect(0,0,W,H);
+ const edge=new Path2D();for(const ring of data.edge){const part=path(ring.map(screen));part.closePath();edge.addPath(part)}ctx.fillStyle='#1c3046';ctx.fill(edge,'evenodd');
+ for(let r of data.green)fill(path(r.map(screen)),'#1e574e');
+ for(let [type,n,r] of data.roads)stroke(path(r.map(screen)),type<=2?'#647991':'#3e566f',Math.max(1,k*(type<=2?17:9)));
+ stroke(edge,'#8eafc9',1.2);
+ const stack=[];
+ for(const b of data.h){
+  if(b[3]&&b[2]>+year.value)continue;
+  const [x,y]=screen(b.c),pad=b.radius*k+2,h=heightOf(b);
+  if(x+pad<0||x-pad>W||y+pad<0||y-pad-h>H)continue;
+  const a=b[0].map(screen);
+  stack.push({b,a,h,y});
+  if(h>1){
+   const dx=h*.31,dy=h*.18;
+   const shadow=path(a.map(([u,v])=>[u+dx,v+dy]));shadow.closePath();
+   for(let i=0;i<a.length;i++){
+    const [u,v]=a[i],[r,s]=a[(i+1)%a.length];
+    if((r-u)*dy-(s-v)*dx>0){
+     shadow.moveTo(u,v);shadow.lineTo(r,s);shadow.lineTo(r+dx,s+dy);shadow.lineTo(u+dx,v+dy);shadow.closePath()
+    }
+   }
+   fill(shadow,'#020a1e55')
+  }
+ }
+ for(const {b,a,h} of stack.sort((a,b)=>a.y-b.y)){
+  const [,f,y,home]=b,marked=b===selected||b===pinned;
+  const c=b===selected?'#fff':b===pinned?'#f976ab':home&&y?colors[era(y)]:home?'#9ca8b7':'#4c6176';
+  if(h>0){
+   const faces=[];
+   for(let i=0;i<a.length;i++){
+    const start=a[i],end=a[(i+1)%a.length];
+    if(start[0]>end[0])faces.push([start,end,start[1]+end[1]])
+   }
+   for(const [start,end] of faces.sort((a,b)=>a[2]-b[2])){
+    const wall=facade(start,end,h,f,c,home,marked);
+    if(home&&wall)hits.push([b,wall])
+   }
+  }
+  const roof=path(a.map(([u,v])=>[u,v-h]));roof.closePath();
+  fill(roof,c);
+  if(h>9&&k>.6){
+   ctx.save();ctx.clip(roof);stroke(roof,'#1a2e4455',Math.min(5,k*1.6));ctx.restore()
+  }
+  stroke(roof,marked?'#fff':home&&k>.6?'#f2ffffaa':'#14253b',marked?1.6:.45);
+  if(home)hits.push([b,roof])
+ }
+ ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#132237';ctx.fillStyle='white';
+ const labels=[];
+ for(const point of data.stations){
+  const [x,y]=screen(point),label='Ⓜ '+point[2],w=ctx.measureText(label).width/2;
+  if(x<w||x>W-w||y<18||y>H-10||labels.some(([u,v,r])=>Math.abs(u-x)<w+r+6&&Math.abs(v-y)<18))continue;
+  ctx.strokeText(label,x,y);ctx.fillText(label,x,y);labels.push([x,y,w])
+ }
+}
+</script>
+<script>
+function stop(){clearInterval(timer);timer=null;$('#play').textContent='▶ По годам'}
+function clearChoice(){selected=null;$('#detail').hidden=true;$('#hint').hidden=false;request()}
+function select(b,focus){
+ stop();selected=b;res.replaceChildren();q.blur();if(b[2]>+year.value)year.value=b[2];update();
+ if(focus){const pts=b[0].map(rotate),[l,t,r,d]=bounds(pts);
+ k=Math.min(4,(W-82)/Math.max(1,r-l),Math.max(100,H-186)/Math.max(1,d-t+3*b[1]*Math.sin(pitch)));
+ x0=-(l+r)*k/2;y0=-(t+d)*k/2+heightOf(b)/2-H*.11}
+ $('#hint').hidden=true;$('#detail').hidden=false;$('#desc').replaceChildren();
+ for(const h of pinned&&pinned!==b?[pinned,b]:[b]){
+  let line=document.createElement('div'),title=document.createElement('strong');title.textContent=h[4]||'Жилой дом';line.append(title,document.createElement('br'),(h[2]?h[2]+' г.':'Год неизвестен')+' · '+(h[1]?h[1]+' эт.':'Этажность неизвестна'));$('#desc').append(line)
+ }
+ $('#compare').textContent=pinned?'Снять сравнение':'Сравнить';
+ $('#near').hidden=!b[5];$('#near').href=(location.protocol==='file:'?'https://www.mskatlas.ru/':'../../')+'nearby-home.html#'+new URLSearchParams({p:b[7]+','+b[8],id:b[5],cell:b[6],address:b[4]})
+}
+$('#compare').onclick=()=>{if(pinned){pinned=null;hint();select(selected,false)}else{pinned=selected;clearChoice();q.value='';$('#hint').textContent='Выберите второй дом на карте или через поиск'}};
+function hint(){$('#hint').textContent=matchMedia('(pointer:coarse)').matches?'Нажмите на дом · Двумя пальцами меняйте вид':'Выберите дом · Правая кнопка мыши — поворот и наклон'}
+$('#close').onclick=()=>{pinned=null;clearChoice();hint()};
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/корпус|корп/g,'к').replace(/улица|ул\.|[\s.,-]/g,'');
+q.oninput=()=>{res.replaceChildren();let v=norm(q.value);if(!v)return;let matches=homes.filter(b=>norm(b[4]).includes(v)).sort((a,b)=>a[4].length-b[4].length);
+ for(const b of matches.slice(0,5)){let e=document.createElement('button');e.type='button';e.textContent=b[4];e.onclick=()=>{q.value=b[4];select(b,true)};res.append(e)}
+ if(!matches.length){let e=document.createElement('button');e.type='button';e.textContent='Адрес не найден · Выбрать на карте';e.onclick=()=>res.replaceChildren();res.append(e)}
+};
+$('form').onsubmit=e=>{e.preventDefault();res.firstChild?.click()};
+year.oninput=()=>{stop();update()};
+$('#play').onclick=()=>{if(timer)return stop();pinned=null;clearChoice();hint();if(+year.value===2025)year.value=1952;update();$('#play').textContent='Ⅱ Пауза';timer=setInterval(()=>{year.stepUp();update();if(+year.value===2025)stop()},Math.min(170,14000/(year.max-year.min+1)))};
+function mode(active){city=active;$('#city').setAttribute('aria-pressed',active);$('#plan').setAttribute('aria-pressed',!active)}
+function reset(closeUp=false){angle=city?-.32:0;pitch=city?.87:0;scale=closeUp&&city?2.45:1;fit();if(closeUp&&city){k=Math.max(.22,Math.min(.42,k));const [u,v]=rotate(data.center);x0=-u*k;y0=-v*k}request()}
+$('#reset').onclick=()=>{pinned=null;clearChoice();q.value='';hint();reset()};
+for(let id of ['city','plan'])$('#'+id).onclick=()=>{mode(id==='city');reset(true);if(selected)select(selected,true)};
+function zoom(v,u=0,w=0){let m=Math.min(9,Math.max(.035,k*v))/k;k*=m;x0=u+(x0-u)*m;y0=w+(y0-w)*m;request()}
+$('#plus').onclick=()=>zoom(1.45);$('#minus').onclick=()=>zoom(1/1.45);
+cv.onwheel=e=>{if(!e.ctrlKey&&window!==top)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX-W/2,e.offsetY-H*.53)};
+cv.oncontextmenu=e=>e.preventDefault();
+const fingers=new Map();let moved,origin,right;
+function pair(){let [a,b]=fingers.values(),x=b[0]-a[0],y=b[1]-a[1];return [Math.atan2(y,x),Math.hypot(x,y),(a[1]+b[1])/2]}
+function turn(delta,dy){let a=-x0/k,b=-y0/k/Math.cos(pitch),p=[a*Math.cos(angle)+b*Math.sin(angle),b*Math.cos(angle)-a*Math.sin(angle)];angle-=delta;pitch=Math.max(0,Math.min(1.23,pitch-dy*.006));mode(pitch>0);let [u,v]=rotate(p);x0=-u*k;y0=-v*k;request()}
+cv.onpointerdown=e=>{res.replaceChildren();q.blur();cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.offsetX,e.offsetY]);origin=[e.offsetX,e.offsetY];right=e.button===2;moved=right||fingers.size>1};
+cv.onpointermove=e=>{let prev=fingers.get(e.pointerId);if(!prev)return;let x=e.offsetX,y=e.offsetY,dx=x-prev[0],dy=y-prev[1],before=fingers.size===2&&pair();if(Math.hypot(x-origin[0],y-origin[1])>4)moved=true;fingers.set(e.pointerId,[x,y]);
+ if(before){let now=pair();zoom(now[1]/Math.max(1,before[1]));turn(before[0]-now[0],now[2]-before[2])}
+ else if(right)turn(dx*.008,dy);else if(moved){x0+=dx;y0+=dy;request()}};
+cv.onpointercancel=e=>fingers.delete(e.pointerId);
+cv.onpointerup=e=>{fingers.delete(e.pointerId);if(moved)return;let r=cv.width/W;for(let i=hits.length-1;i>=0;i--){let [b,p]=hits[i];if(ctx.isPointInPath(p,e.offsetX*r,e.offsetY*r))return select(b,false)}clearChoice()};
+new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let r=Math.min(2,devicePixelRatio);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);reset(true)}).observe(cv);
+hint();update()
+</script></html>

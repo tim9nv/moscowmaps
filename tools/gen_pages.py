@@ -2,11 +2,42 @@ import json, re, os, math, html, sys
 from pathlib import Path
 
 from district_environment import relief_section
-from shapely.geometry import shape
 
 import os as _os
 TOOLS=_os.path.dirname(_os.path.abspath(__file__)); DATA=_os.path.join(TOOLS,'data'); ROOT=_os.path.dirname(TOOLS)
 REPO = ROOT
+
+def district_view(document, sl):
+    """Insert the district viewer without regenerating unrelated page content."""
+    document = re.sub(r'<section id="district-view".*?</section>', '', document, count=1, flags=re.S)
+    if '<h1' in document:
+        marker = next((token for token in ('<p class="lead">', '<section class="map"') if token in document), None)
+        if not marker:
+            raise ValueError("Не найдено место для 3D-карты района")
+        view = ('<section id="district-view" style="width:100%;margin:12px 0">'
+                '<iframe title="Район в 3D — как рос район" src="../../assets/district-view/{sl}.html" '
+                'style="display:block;width:100%;height:clamp(580px,82svh,740px);box-sizing:border-box;border:1px solid #334964;border-radius:16px"></iframe>'
+                '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;padding:10px 0">'
+                '<a href="../../assets/district-view/{sl}.html">На весь экран ↗</a>'
+                '<a href="#homes-map">Шум, рельеф и другие слои ↓</a></div></section>')
+        document = document.replace(marker,view.replace("{sl}",sl)+marker,1)
+    if sl != "otradnoe":
+        return document
+    sheet = '<link rel="stylesheet" href="../../assets/otradnoe-growth.css?v=20261212">'
+    if sheet not in document:
+        document = document.replace('</head>', sheet + '\n</head>', 1)
+    return re.sub(r'(assets/atlas\.js\?v=[\w-]+)(?:&growth=\d+)?', r'\1&growth=20261212', document)
+
+if sys.argv[1:] in (['--otradnoe-pilot'], ['--district-views']):
+    pattern = 'otradnoe' if sys.argv[1]=='--otradnoe-pilot' else '*'
+    for target in Path(REPO,'rayon').glob(pattern+'/index.html'):
+        source = target.read_bytes().decode('utf-8')
+        updated = district_view(source, target.parent.name)
+        if source != updated:
+            target.write_bytes(updated.encode('utf-8'))
+    sys.exit()
+
+from shapely.geometry import shape
 ENVIRONMENT_ONLY = sys.argv[1:] == ['--environment-only']
 BASE = 'https://www.mskatlas.ru'
 s = open(f'{REPO}/index.html', encoding='utf-8').read()
@@ -246,7 +277,8 @@ def page(f):
             f'<section class="scores">{"".join(tiles)}</section>\n' + pc + '\n'
             f'<section class="map" style="position:relative"><div class="zb" id="zb"><button data-z="in" aria-label="Приблизить">+</button><button data-z="out" aria-label="Отдалить">−</button><button data-z="reset" aria-label="Сбросить масштаб">⟲</button></div><svg id="dm" viewBox="0 0 600 460" role="img" aria-label="Карта района {E(n)}: улицы, станции, рельеф и источники загрязнения рядом"></svg><div class="small" style="padding:0 14px 8px">Приближайте двумя пальцами или колесом с Ctrl. Клик по соседнему району откроет его страницу.</div><div class="legend" id="dlg"></div></section>\n'
             + '\n'.join(sec) + f'\n{foot(2)}\n</main>\n<script src="../../assets/city-relief.js?v=20261123"></script>\n<script>window.ATLAS_ROOT="../../";window.ATLAS_DISTRICT="{sl}";(function(){{var done=0;function go(){{if(done)return;done=1;var a=document.createElement("script");a.src="../../assets/d3/d3-7.8.5.min.js";a.onload=function(){{var b=document.createElement("script");b.src="../../assets/atlas.js?v=20261203-tap";document.body.appendChild(b)}};document.body.appendChild(a)}}var el=document.getElementById("dm");if("IntersectionObserver" in window&&el){{new IntersectionObserver(function(e,o){{if(e.some(function(x){{return x.isIntersecting}})){{o.disconnect();go()}}}},{{rootMargin:"600px"}}).observe(el)}}else go()}})();</script>\n<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]}, ensure_ascii=False)}</script>\n</body>\n</html>\n')
-    return head(title, desc, canon, 2, f'{BASE}/rayon/gerb/{sl}.png' if local_arms(sl) else None) + body
+    document = head(title, desc, canon, 2, f'{BASE}/rayon/gerb/{sl}.png' if local_arms(sl) else None) + body
+    return district_view(document, sl)
 
 def index_page():
     by = {}

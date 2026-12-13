@@ -609,7 +609,7 @@ async function drawDMap(f){
       }));
       return matches.length===1?{row:matches[0],cell}:null;
     }
-    let selectedHouse=null, reviewData=null;
+    let selectedHouse=null, reviewData=null, growth=null;
     const searchForm=document.createElement("form");
     searchForm.className="district-house-search";
     searchForm.setAttribute("role","search");
@@ -635,6 +635,7 @@ async function drawDMap(f){
       infoDetails.textContent=[feature?.[2]?"Год постройки "+feature[2]:"Год постройки неизвестен",
         feature?.[3]?"Этажей: "+feature[3]:null,feature?null:"Адресная точка"].filter(Boolean).join(" · ");
       infoDetails.hidden=false;
+      growth?.house(feature?.[2],feature?.[1].map(poly=>vertices(poly[0]).map(([x,y])=>[y/1e5,x/1e5])));
       nearbyLink.href=ATLAS_ROOT+"nearby-home.html#"+params;
       nearbyLink.hidden=false;
       info.hidden=false;
@@ -646,6 +647,7 @@ async function drawDMap(f){
       .then(module=>{cancelSearch=module.mount(searchForm,p.slug,closeHouse,showResult);searchForm.hidden=false})
       .catch(()=>{searchForm.hidden=true});
     function closeHouse(){
+      growth?.house();
       foundHouse.selectAll("*").remove();
       selectedHouse?.classList.remove("is-selected");
       selectedHouse=null;
@@ -679,6 +681,7 @@ async function drawDMap(f){
         selectedHouse?.classList.remove("is-selected");
         selectedHouse=event.currentTarget;
         selectedHouse.classList.add("is-selected");
+        growth?.house(b[2],[vertices(b[0],...data.o.map(v=>Math.round(v*1e5))).map(([x,y])=>[y/1e5,x/1e5])]);
         const source=b[5]<0?"Поадресная сверка":b[5]>0?"Дом.МинЖКХ":"OpenStreetMap";
         const details=[b[2]?source:null,b[1]?"Этажей: "+b[1]:null].filter(Boolean);
         info.hidden=false;
@@ -731,7 +734,8 @@ async function drawDMap(f){
     }
     function set(k){
       mode=k; Object.keys(btn).forEach(x=>btn[x].attr("aria-pressed",String(x===k)));
-      if(k!=="age")closeHouse();
+      if(k!=="age"&&!growth)closeHouse();
+      growth?.onMode(k);
       dmG.classed("is-age",k==="age");
       const houses=k!=="relief";
       if(houses&&data&&!drawn)draw();
@@ -776,6 +780,15 @@ async function drawDMap(f){
     fetch(ATLAS_ROOT + "assets/dmap/" + p.slug + ".json?v=20261122-house-tap").then(r=>r.ok?r.json():null).then(d=>{
       if(!d||!svg.node().isConnected||!d.b.some(b=>b[3])){bar.style("display","none");return}
       data=d; set(selectedMode); fixZb(); addEventListener("resize",fixZb);
+      if(p.slug==="otradnoe"&&window.ATLAS_DISTRICT==="otradnoe"){
+        import(new URL(ATLAS_ROOT+"assets/otradnoe-growth.js?v=20261212",document.baseURI).href)
+          .then(module=>{
+            if(!sv.isConnected)return;
+            growth=module.mount({data,info,nearbyLink,bar:bar.node(),strip:strip.node(),sv,
+              houses:()=>dmG.selectAll("path.h").nodes(),selectAge:()=>btn.age.node().click()});
+            controlsObserver.observe(growth.panel);
+          }).catch(error=>console.warn("Не удалось открыть историю Отрадного",error));
+      }
     }).catch(()=>{bar.style("display","none")});
   }
   // Школы, детские сады, поликлиники: слои для каждого района, выключены при открытии.
