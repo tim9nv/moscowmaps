@@ -5,13 +5,49 @@
 
 #detail{max-height:calc(100% - 18px);overflow:auto}#desc a{background:none;color:#b5e5ff;text-decoration:underline;border:0;padding:0;font:inherit}#desc>div+div{margin-top:5px;border-top:1px solid #415375;padding-top:5px}
 @media(max-width:430px){#detail nav{gap:4px}#detail nav>*{padding:7px 5px;font-size:12px}#detail{padding:8px}#desc{font-size:12px}}
+
+[hidden]{display:none!important}
+#sunPanel{font-size:13px;padding:10px 14px}#sunPanel .row{gap:5px}
+#sunPanel input,#sunPanel select,#sunPanel button,#sample button,#sample input{font:inherit;border:1px solid #495c76;color:inherit;background:#203253;min-width:0;padding:7px;border-radius:8px}
+#sunPanel input[type=range]{width:100%;margin:2px 0;padding:0;accent-color:#ffd475;height:28px}
+#sunPanel input[type=date]{width:132px;color-scheme:dark}#sunPanel small{margin-top:5px}
+#clock{font-size:19px;color:#ffda80;font-weight:bold}#sample{position:absolute;bottom:6px;left:8px;right:8px;max-width:510px;background:#0d1b32f5;border:1px solid #4b5c77;padding:8px 11px;border-radius:12px;font-size:13px}
+#sampleName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sample .row{gap:4px}#level input{width:53px;padding:5px}#timeline{height:9px;display:flex;position:relative;margin:7px 0 4px}#timeline i{flex:1}
+#timeline:after{content:'';position:absolute;top:-3px;height:15px;width:2px;background:white;left:var(--pos)}
+#shadeStatus{display:block;color:#ffdf91;margin-top:3px}#sample #clearSun{padding:3px 8px}
+dialog{background:#12233e;color:white;border:1px solid #6f8399;max-width:min(430px,93%);border-radius:16px;max-height:90%;font-size:14px;line-height:1.55}dialog::backdrop{background:#071227a8}dialog form{position:static;width:auto;float:right}dialog a{display:inline;padding:0;background:none;text-decoration:underline;border:0}#candidates button{display:block;width:100%;margin-top:5px}
+@media(max-width:480px){header nav button{padding:9px 7px;font-size:13px}header h1{font-size:16px}#sunPanel{padding:8px;font-size:12px}#sample{font-size:12px}#sunPanel .row>*{padding:6px 4px}#sunPanel input[type=date]{width:122px}#hours{font-size:11px}}
+@media(max-width:354px){header h1{font-size:14px}header nav button{padding:8px 5px}#sample{padding:6px}#sunPanel .row>*{padding:5px 3px}}
+#sample #influence{padding:4px 7px;background:#523c7c;white-space:nowrap}#impact table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}#impact td,#impact th{padding:6px 2px;text-align:left;border-bottom:1px solid #415573}#impact tr:first-child td{color:#ffd47c}#impact th{font-weight:500;color:#d4deed}
 </style>
-<header><div><small>ОТРАДНОЕ · 3D</small><h1>Как рос район</h1></div><nav><button id="city" aria-pressed="true">Город</button><button id="plan" aria-pressed="false">План</button></nav></header>
+<header><div><small>ОТРАДНОЕ · 3D</small><h1 id="heading">Как рос район</h1></div><nav><button id="city" aria-pressed="true">Город</button><button id="plan" aria-pressed="false">План</button><button id="sun" aria-pressed="false">Солнце</button></nav></header>
 <main><canvas aria-label="Дома района. Выберите дом на карте или найдите по адресу"></canvas>
 <form><input id="q" autocomplete="off" type="search" aria-label="Адрес дома" placeholder="Улица и номер дома"><div id="results"></div></form>
 <aside><button id="plus" aria-label="Приблизить">+</button><button id="minus" aria-label="Отдалить">−</button><button id="reset" aria-label="Весь район">⟲</button></aside>
-<small id="hint"></small><div id="detail" hidden><button id="close" aria-label="Закрыть">×</button><div id="desc"></div><nav><button id="inspect">Крупнее</button><button id="compare">Сравнить</button><a id="near" target="_top">Что рядом ↗</a></nav></div></main>
-<footer><div class="row"><span id="stamp"></span><span id="count"></span><button id="play">▶ По годам</button></div><div id="bars"></div><input id="year" type="range" min="1952" max="2025" value="2025" aria-label="Год постройки до"><div class="row"><small>1952</small><small>Жилые дома по году постройки</small><small>2025</small></div>
+<small id="hint"></small><div id="detail" hidden><button id="close" aria-label="Закрыть">×</button><div id="desc"></div><nav><button id="inspect">Крупнее</button><button id="compare">Сравнить</button><a id="near" target="_top">Что рядом ↗</a></nav></div><div id="sample" hidden>
+<div class="row"><strong id="sampleName"></strong><button id="clearSun" aria-label="Снять выбор">×</button></div>
+<div class="row"><button id="side"></button><label id="level">Этаж <input type="number" id="sunFloor" min="1" value="1" aria-label="Этаж"></label><strong id="hours"></strong></div>
+<div id="timeline" aria-label="Прямое солнце за сутки отмечено жёлтым"></div><div class="row"><span id="shadeStatus"></span><button hidden id="influence">Влияние</button></div></div></main>
+<footer id="sunPanel" hidden>
+<div class="row"><input type="date" id="sunDate" value="2026-03-21" min="2020-01-01" max="2040-12-31" aria-label="Дата"><select id="seasons" aria-label="Сезон"><option value="2026-03-21">Весна</option><option value="2026-06-21">Лето</option><option value="2026-09-23">Осень</option><option value="2026-12-21">Зима</option></select><button id="darker">Мало солнца</button></div>
+<div class="row"><strong id="clock"></strong>МСК<span id="alt"></span><button id="runDay" aria-label="Проиграть день">▶</button></div>
+<input type="range" min="0" max="1430" step="10" value="750" id="minute" aria-label="Время по Москве">
+<div class="row"><small>00:00</small><span>Жёлтый · прямое солнце</span><small>24:00</small></div>
+<div class="row"><small>Расчёт по зданиям без деревьев и рельефа</small><button id="method">О расчёте</button></div>
+</footer>
+<dialog id="impact"><form method="dialog"><button>Закрыть</button></form><strong id="blockingName"></strong><p id="blockingInfo"></p>
+<table><thead><tr><th>Дата</th><th>С домом</th><th>Без него</th></tr></thead><tbody id="impactRows"></tbody></table>
+<p>Прямое солнце за день. Во второй модели убрано только выделенное фиолетовым здание. Остальные препятствия сохранены. Шаг 10 минут. Это оценка для одной точки, а не для всей квартиры.</p></dialog>
+<dialog id="howSun"><form method="dialog"><button>Закрыть</button></form><b>Как читать карту</b>
+<p>На плане тени на земле. Нажмите на дом ближе к нужной стене. Точка отмечает середину выбранного участка фасада, пунктир направлен к солнцу. Фиолетовым выделено здание, закрывающее луч.</p>
+<p>Полоса показывает сутки с 00 до 24 часов по Москве. Жёлтый — прямое солнце, фиолетовый — тень здания, серый — обратная сторона дома, тёмный — ночь. Длительность оценена с шагом 10 минут.</p>
+<p>Высота по данным Атласа или 3 м за этаж. Для окна берём середину этажа. Здания без высоты и этажности не отбрасывают тень. Для дома без этажности проверяем точку на высоте 1,5 м.</p>
+<p>Модель использует сегодняшние контуры, без снесённых домов, растительности, перепадов высот, облаков и балконов. На краях района и при низком солнце часть препятствий может отсутствовать. Расчёт прямых лучей не определяет освещённость квартиры или соответствие нормативам.</p>
+<a target="_blank" rel="noopener" href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">Положение солнца по формулам NOAA ↗</a></dialog>
+<dialog id="shadowList"><form method="dialog"><button>Закрыть</button></form><b>Где чаще тень</b>
+<p>Проверяем одну точку первого этажа на длинном фасаде, предпочтительно южном. Для каждой из четырёх дат 2026 года (21 марта, 21 июня, 23 сентября, 21 декабря) здания закрывают не менее половины возможного прямого солнца. Показываем до 15 примеров.</p>
+<p>Процент — наибольшая доля времени с прямым солнцем за эти даты от времени, когда лучи могли бы попасть на стену. Шаг 20 минут. Выберите адрес и проверьте нужный этаж.</p><div id="candidates"></div></dialog>
+<footer id="history"><div class="row"><span id="stamp"></span><span id="count"></span><button id="play">▶ По годам</button></div><div id="bars"></div><input id="year" type="range" min="1952" max="2025" value="2025" aria-label="Год постройки до"><div class="row"><small>1952</small><small>Жилые дома по году постройки</small><small>2025</small></div>
 <div id="legend"></div><small>Только сохранившиеся дома. Высота по данным источников или ≈ 3 м на этаж. Крыши и окна схематичны. Серые здания вне статистики. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a target="_blank" rel="noopener" href="https://tochno.st/datasets/gisgkh">ГИС ЖКХ / «Если быть точным»</a></small></footer>
 <script>
 const data=/*DATA*/, $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d'),year=$('#year'),q=$('#q'),res=$('#results');
@@ -104,15 +140,17 @@ function facade(a,b,h,f,c,home,marked){
  if(marked)stroke(wall,'#fff9',.8);
  return wall
 }
+/*SUN*/
 function draw(){
- frame=0;hits=[];ctx.fillStyle='#0b172a';ctx.fillRect(0,0,W,H);
- const edge=new Path2D();for(const ring of data.edge){const part=path(ring.map(screen));part.closePath();edge.addPath(part)}ctx.fillStyle='#1c3046';ctx.fill(edge,'evenodd');
- for(let r of data.green)fill(path(r.map(screen)),'#1e574e');
- for(let [type,n,r] of data.roads)stroke(path(r.map(screen)),type<=2?'#647991':'#3e566f',Math.max(1,k*(type<=2?17:9)));
+ frame=0;hits=[];ctx.fillStyle=solar?'#aab68e':'#0b172a';ctx.fillRect(0,0,W,H);
+ const edge=new Path2D();for(const ring of data.edge){const part=path(ring.map(screen));part.closePath();edge.addPath(part)}ctx.fillStyle=solar?'#e7d8ac':'#1c3046';ctx.fill(edge,'evenodd');
+ for(let r of data.green)fill(path(r.map(screen)),solar?'#94bd86':'#1e574e');
+ for(let [type,n,r] of data.roads)stroke(path(r.map(screen)),solar?'#fff5dc':type<=2?'#647991':'#3e566f',Math.max(1,k*(type<=2?17:9)));
  stroke(edge,'#8eafc9',1.2);
+ if(solar)sunShadows();
  const stack=[];
  for(const b of data.h){
-  if(b[3]&&b[2]>+year.value)continue;
+  if(!solar&&b[3]&&b[2]>+year.value)continue;
   const [x,y]=screen(b.c),pad=b.radius*k+2,h=heightOf(b);
   if(x+pad<0||x-pad>W||y+pad<0||y-pad-h>H)continue;
   const a=b[0].map(screen);
@@ -131,7 +169,7 @@ function draw(){
  }
  for(const {b,a,h} of stack.sort((a,b)=>a.y-b.y)){
   const [,f,y,home]=b,marked=b===selected||b===pinned;
-  const c=b===selected?'#fff':b===pinned?'#f976ab':home&&y?colors[era(y)]:home?'#9ca8b7':'#4c6176';
+  const c=solar?(b===selected?'#ffbf3e':b===blocker?'#b479ee':!metres(b)?'#8c96a0':sunFrame.grade<=0?'#687c9b':home?'#fffdf1':'#c3c4bb'):b===selected?'#fff':b===pinned?'#f976ab':home&&y?colors[era(y)]:home?'#9ca8b7':'#4c6176';
   const top=ridge(b,a,h),eaves=h-(top?.rise||0);
   if(h>0){
    const faces=[];
@@ -167,13 +205,14 @@ function draw(){
   if(x<w||x>W-w||y<18||y>H-10||labels.some(([u,v,r])=>Math.abs(u-x)<w+r+6&&Math.abs(v-y)<18))continue;
   ctx.strokeText(label,x,y);ctx.fillText(label,x,y);labels.push([x,y,w])
  }
+ if(solar)sunMark()
 }
 </script>
 <script>
 function stop(){clearInterval(timer);timer=null;$('#play').textContent='▶ По годам'}
-function clearChoice(){selected=null;$('#detail').hidden=true;$('#hint').hidden=false;request()}
-function select(b,focus){
- stop();selected=b;res.replaceChildren();q.blur();if(b[2]>+year.value)year.value=b[2];update();
+function clearChoice(){selected=null;if(solar)updateProbe(null);$('#detail').hidden=true;$('#hint').hidden=false;request()}
+function select(b,focus,click){
+ stop();selected=b;res.replaceChildren();q.blur();if(solar){sunSelect(b,focus,click);return}if(b[2]>+year.value)year.value=b[2];update();
  if(focus){const pts=b[0].map(rotate),[l,t,r,d]=bounds(pts);
  k=Math.min(4,(W-82)/Math.max(1,r-l),Math.max(100,H-186)/Math.max(1,d-t+metres(b)*Math.sin(pitch)));
  x0=-(l+r)*k/2;y0=-(t+d)*k/2+heightOf(b)/2-H*.11}
@@ -207,22 +246,25 @@ $('form').onsubmit=e=>{e.preventDefault();res.firstChild?.click()};
 year.oninput=()=>{stop();update()};
 $('#play').onclick=()=>{if(timer)return stop();pinned=null;clearChoice();hint();if(+year.value===2025)year.value=1952;update();$('#play').textContent='Ⅱ Пауза';timer=setInterval(()=>{year.stepUp();update();if(+year.value===2025)stop()},Math.min(170,14000/(year.max-year.min+1)))};
 function mode(active){city=active;$('#city').setAttribute('aria-pressed',active);$('#plan').setAttribute('aria-pressed',!active)}
-function reset(closeUp=false){angle=city?-.32:0;pitch=city?.87:0;scale=closeUp&&city?2.45:1;fit();if(closeUp&&city){k=Math.max(.22,Math.min(.42,k));const [u,v]=rotate(data.center);x0=-u*k;y0=-v*k}request()}
+function reset(closeUp=false){angle=city?-.32:0;pitch=city?.87:0;scale=closeUp&&city?2.45:1;fit();if(closeUp&&(city||solar)){k=Math.max(.22,Math.min(.42,k));const [u,v]=rotate(data.center);x0=-u*k;y0=-v*k}request()}
 $('#reset').onclick=()=>{pinned=null;clearChoice();q.value='';hint();reset()};
-for(let id of ['city','plan'])$('#'+id).onclick=()=>{mode(id==='city');reset(true);if(selected)select(selected,true)};
+for(let id of ['city','plan'])$('#'+id).onclick=()=>{if(solar)toggleSun(false);mode(id==='city');reset(true);if(selected)select(selected,true)};
 function zoom(v,u=0,w=0){let m=Math.min(9,Math.max(.035,k*v))/k;k*=m;x0=u+(x0-u)*m;y0=w+(y0-w)*m;request()}
 $('#plus').onclick=()=>zoom(1.45);$('#minus').onclick=()=>zoom(1/1.45);
 cv.onwheel=e=>{if(!e.ctrlKey&&window!==top)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX-W/2,e.offsetY-H*.53)};
 cv.oncontextmenu=e=>e.preventDefault();
 const fingers=new Map();let moved,origin,right;
 function pair(){let [a,b]=fingers.values(),x=b[0]-a[0],y=b[1]-a[1];return [Math.atan2(y,x),Math.hypot(x,y),(a[1]+b[1])/2]}
-function turn(delta,dy){let a=-x0/k,b=-y0/k/Math.cos(pitch),p=[a*Math.cos(angle)+b*Math.sin(angle),b*Math.cos(angle)-a*Math.sin(angle)];angle-=delta;pitch=Math.max(0,Math.min(1.23,pitch-dy*.006));mode(pitch>0);let [u,v]=rotate(p);x0=-u*k;y0=-v*k;request()}
+function turn(delta,dy){if(solar)return;let a=-x0/k,b=-y0/k/Math.cos(pitch),p=[a*Math.cos(angle)+b*Math.sin(angle),b*Math.cos(angle)-a*Math.sin(angle)];angle-=delta;pitch=Math.max(0,Math.min(1.23,pitch-dy*.006));mode(pitch>0);let [u,v]=rotate(p);x0=-u*k;y0=-v*k;request()}
 cv.onpointerdown=e=>{res.replaceChildren();q.blur();cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.offsetX,e.offsetY]);origin=[e.offsetX,e.offsetY];right=e.button===2;moved=right||fingers.size>1};
 cv.onpointermove=e=>{let prev=fingers.get(e.pointerId);if(!prev)return;let x=e.offsetX,y=e.offsetY,dx=x-prev[0],dy=y-prev[1],before=fingers.size===2&&pair();if(Math.hypot(x-origin[0],y-origin[1])>4)moved=true;fingers.set(e.pointerId,[x,y]);
  if(before){let now=pair();zoom(now[1]/Math.max(1,before[1]));turn(before[0]-now[0],now[2]-before[2])}
  else if(right)turn(dx*.008,dy);else if(moved){x0+=dx;y0+=dy;request()}};
 cv.onpointercancel=e=>fingers.delete(e.pointerId);
-cv.onpointerup=e=>{fingers.delete(e.pointerId);if(moved)return;let r=cv.width/W;for(let i=hits.length-1;i>=0;i--){let [b,p]=hits[i];if(ctx.isPointInPath(p,e.offsetX*r,e.offsetY*r))return select(b,false)}clearChoice()};
-new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let r=Math.min(2,devicePixelRatio);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);reset(true)}).observe(cv);
+cv.onpointerup=e=>{fingers.delete(e.pointerId);if(moved)return;let r=cv.width/W;for(let i=hits.length-1;i>=0;i--){let [b,p]=hits[i];if(ctx.isPointInPath(p,e.offsetX*r,e.offsetY*r))return select(b,false,[e.offsetX,e.offsetY])}clearChoice()};
+new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let r=Math.min(2,devicePixelRatio);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);if(solar&&selected){const keep=probe?.face;sunSelect(selected,true);if(keep)updateProbe(selected,keep)}else reset(true)}).observe(cv);
 hint();update()
+if(location.hash==='#sun'||location.hash.startsWith('#sun/')){
+ requestAnimationFrame(()=>{toggleSun(true);const id=location.hash.split('/')[1];const b=homes.find(h=>h[5]===id);if(b){q.value=b[4];select(b,true)}})
+}
 </script></html>

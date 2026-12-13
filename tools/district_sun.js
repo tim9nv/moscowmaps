@@ -1,0 +1,199 @@
+// NOAA General Solar Position Calculations, Moscow UTC+3. World coordinates: east, south, up.
+// https://gml.noaa.gov/grad/solcalc/solareqns.PDF
+let solar=false,probe=null,sunFrame=null,blocker=null,daytimer=null;
+const minute=$('#minute'),dateInput=$('#sunDate'),floorInput=$('#sunFloor');
+const RAD=Math.PI/180;
+function sunVector(date,minutes){
+ const d=new Date(date+'T00:00:00Z'),y=d.getUTCFullYear(),t0=Date.UTC(y,0,1);
+ const gamma=2*Math.PI*((d-t0)+(minutes-720)*60000)/(Date.UTC(y+1,0,1)-t0);
+ const c=Math.cos,s=Math.sin;
+ const eq=229.18*(.000075+.001868*c(gamma)-.032077*s(gamma)-.014615*c(2*gamma)-.040849*s(2*gamma));
+ const dec=.006918-.399912*c(gamma)+.070257*s(gamma)-.006758*c(2*gamma)+.000907*s(2*gamma)-.002697*c(3*gamma)+.00148*s(3*gamma);
+ const lat=data.lat*RAD,ha=((minutes+eq+4*data.lon-180)/4-180)*RAD;
+ const east=-c(dec)*s(ha),south=s(lat)*c(dec)*c(ha)-c(lat)*s(dec),up=s(lat)*s(dec)+c(lat)*c(dec)*c(ha);
+ const horiz=Math.hypot(east,south);
+ return {x:east/horiz,y:south/horiz,grade:up/horiz,alt:Math.asin(up)/RAD}
+}
+function wallsOf(b){
+ if(b.walls)return b.walls;
+ const v=b[0],faces=[];
+ for(let i=0;i<v.length;i++){
+  const [x,y]=v[i],[u,w]=v[(i+1)%v.length],dx=u-x,dy=w-y,L=Math.hypot(dx,dy);
+  if(!L)continue;
+  const nx=dy/L,ny=-dx/L;
+  faces.push({x:(x+u)/2+nx*.08,y:(y+w)/2+ny*.08,nx,ny,L,dx,dy})
+ }
+ return b.walls=faces.sort((a,b)=>b.L*Math.max(.06,.6+b.ny)-a.L*Math.max(.06,.6+a.ny))
+}
+function targetFor(b,face,floor){
+ const z=b[1]?(floor-.5)*metres(b)/b[1]:1.5;
+ const near=[];
+ for(const a of data.h){
+  const high=metres(a)-z;if(high<=0)continue;
+  const dx=a.c[0]-face.x,dy=a.c[1]-face.y;
+  if(dx*face.nx+dy*face.ny < -a.radius)continue;
+  near.push({a,dx,dy,high})
+ }
+ return {b,face,z,near}
+}
+// Test the line from a specific facade point to the sun against each footprint.
+function traceSun(target,sun){
+ if(sun.grade<=0)return 'night';
+ const {face,near}=target,{x,y,grade}=sun;
+ if(x*face.nx+y*face.ny<=0)return 'back';
+ let first=null,best=Infinity;
+ for(const {a,dx,dy,high} of near){
+  const along=dx*x+dy*y;
+  if(along+a.radius<=0||along-a.radius>=Math.min(best,high/grade)||Math.abs(dx*y-dy*x)>a.radius)continue;
+  const v=a[0];
+  for(let i=0,j=v.length-1;i<v.length;j=i++){
+   const ux=v[i][0]-v[j][0],uy=v[i][1]-v[j][1],den=x*uy-y*ux;
+   if(Math.abs(den)<1e-8)continue;
+   const ax=v[j][0]-face.x,ay=v[j][1]-face.y;
+   const t=(ax*uy-ay*ux)/den,frac=(ax*y-ay*x)/den;
+   if(t>.01&&t<best&&frac>=0&&frac<=1&&t*grade<high){best=t;first=a}
+  }
+ }
+ return first
+}
+function daily(target,date){
+ let lit=0,possible=0;
+ const hours=[];
+ for(let m=5;m<1440;m+=10){
+  const shade=traceSun(target,sunVector(date,m));
+  hours.push(shade);
+  if(!shade)lit+=10;
+  if(shade!=='night'&&shade!=='back')possible+=10
+ }
+ return {lit,possible,hours}
+}
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const period=m=>m<60?m+' мин':Math.floor(m/60)+' ч'+(m%60?' '+m%60+' мин':'');
+function sunInfo(){
+ if(!solar)return;
+ const m=+minute.value;
+ sunFrame=sunVector(dateInput.value,m);
+ const shade=probe&&traceSun(probe,sunFrame);
+ blocker=Array.isArray(shade)?shade:null;
+ $('#clock').textContent=hm(m);
+ $('#alt').textContent=sunFrame.grade<=0?'Ночь':'Солнце '+sunFrame.alt.toFixed(0)+'°';
+ $('#shadeStatus').textContent=shade==='night'?'Солнце за горизонтом':shade==='back'?'Солнце с другой стороны':blocker?'Тень · '+(blocker===selected?'свой дом':blocker[4]||'соседнее здание'):'Прямое солнце';
+ $('#influence').hidden=!blocker||blocker===selected;
+ $('#timeline').style.setProperty('--pos',(m/14.4)+'%');
+ request()
+}
+function updateProbe(b,face){
+ if(!b){probe=null;$('#sample').hidden=true;$('#hint').hidden=false;$('#hint').textContent='Выберите жилой дом для расчёта по этажам';sunInfo();return}
+ const f=Math.max(1,Math.min(+floorInput.value||1,b[1]||1));
+ floorInput.max=b[1]||1;floorInput.value=f;floorInput.disabled=!b[1];
+ probe=targetFor(b,face||wallsOf(b)[0],f);
+ const dir=['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'][Math.round(Math.atan2(probe.face.nx,-probe.face.ny)*4/Math.PI+8)%8];
+ $('#sample').hidden=false;$('#hint').hidden=true;
+ $('#sampleName').textContent=b[4]||'Жилой дом';
+ $('#side').textContent='Фасад '+dir+' ↻';
+ $('#level').firstChild.textContent=b[1]?'Этаж ':'1,5 м ';
+ const day=daily(probe,dateInput.value);
+ $('#hours').textContent='≈ '+period(day.lit)+' за день';
+ $('#timeline').replaceChildren(...day.hours.map(a=>{let i=document.createElement('i');i.style.background=!a?'#ffcf68':a==='night'?'#060f22':a==='back'?'#334663':'#927bbf';return i}));
+ sunInfo()
+}
+function sunSelect(b,focus,click){
+ let faces=wallsOf(b);
+ if(!faces.length)return;
+ let face=faces[0];
+ if(click){
+  let best=Infinity;
+  for(let w of faces){
+   const [x,y]=screen([w.x,w.y]),u=(click[0]-x)/k,v=(click[1]-y)/k;
+   const d=Math.hypot(Math.max(0,Math.abs((u*w.dx+v*w.dy)/w.L)-w.L/2),u*w.nx+v*w.ny);
+   if(d<best){best=d;face=w}
+  }
+ }
+ if(focus){
+  k=Math.max(.45,Math.min(2.2,(W-60)/(2*b.radius+35),(H-125)/(2*b.radius+65)));
+  x0=-b.c[0]*k;y0=-b.c[1]*k-H*.115
+ }
+ updateProbe(b,face)
+}
+function sunShadows(){
+ if(sunFrame.grade<=0){ctx.fillStyle='#06102ad6';ctx.fillRect(0,0,W,H);return}
+ const cast=new Path2D(),{x,y,grade}=sunFrame;
+ for(const b of data.h){
+  if(!metres(b))continue;
+  const size=k*metres(b)/grade,dx=-x*size,dy=-y*size;
+  const [u,v]=screen(b.c),pad=b.radius*k;
+  if(Math.max(u,u+dx)<-pad||Math.min(u,u+dx)>W+pad||Math.max(v,v+dy)<-pad||Math.min(v,v+dy)>H+pad)continue;
+  const a=b[0].map(screen);
+  for(let i=0;i<a.length;i++){
+   const [l,t]=a[i],[r,s]=a[(i+1)%a.length];
+   if((r-l)*dy-(s-t)*dx<=0)continue;
+   cast.moveTo(l,t);cast.lineTo(r,s);cast.lineTo(r+dx,s+dy);cast.lineTo(l+dx,t+dy);cast.closePath()
+  }
+  const cap=path(a.map(([r,s])=>[r+dx,s+dy]));cap.closePath();cast.addPath(cap)
+ }
+ fill(cast,'#10173599')
+}
+function sunMark(){
+ if(!probe)return;
+ const [x,y]=screen([probe.face.x,probe.face.y]);
+ if(sunFrame.grade>0){
+  ctx.save();ctx.setLineDash([6,5]);ctx.lineWidth=2;ctx.strokeStyle='#ffcb54';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+sunFrame.x*(W+H),y+sunFrame.y*(W+H));ctx.stroke();ctx.restore()
+ }
+ ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle='#ffcf68';ctx.fill();ctx.strokeStyle='#101731';ctx.lineWidth=2;ctx.stroke()
+}
+function pauseSun(){clearInterval(daytimer);daytimer=null;$('#runDay').textContent='▶'}
+function toggleSun(on){
+ stop();pauseSun();pinned=null;solar=on;$('#sample').hidden=true;$('#detail').hidden=true;$('#sunPanel').hidden=!on;$('#history').hidden=on;$('#sun').setAttribute('aria-pressed',on);$('#heading').textContent=on?'Свет и тень':'Как рос район';
+ if(on){
+  mode(false);$('#plan').setAttribute('aria-pressed',false);angle=pitch=0;
+  if(selected)sunSelect(selected,true);else{reset(true);updateProbe(null)}
+ }else{probe=null;blocker=null;hint()}
+ request()
+}
+$('#sun').onclick=()=>{if(!solar)toggleSun(true)};
+$('#side').onclick=()=>{
+ const faces=wallsOf(selected).filter(f=>f.L>=Math.min(4,probe.face.L));updateProbe(selected,faces[(faces.indexOf(probe.face)+1)%faces.length])
+};
+$('#clearSun').onclick=()=>clearChoice();
+floorInput.onchange=()=>{floorInput.value=Math.round(+floorInput.value||1);updateProbe(selected,probe.face)};
+dateInput.onchange=()=>{if(!dateInput.value||!dateInput.validity.valid)dateInput.value='2026-03-21';$('#seasons').value=dateInput.value;updateProbe(selected,probe?.face)};
+minute.oninput=()=>{pauseSun();sunInfo()};
+$('#runDay').onclick=()=>{if(daytimer)return pauseSun();$('#runDay').textContent='Ⅱ';if(+minute.value>1200)minute.value=240;daytimer=setInterval(()=>{minute.stepUp();sunInfo();if(+minute.value>=1430)pauseSun()},130)};
+$('#seasons').onchange=e=>{dateInput.value=e.target.value;dateInput.onchange()};
+$('#method').onclick=()=>$('#howSun').showModal();
+$('#darker').onclick=async()=>{
+ const dialog=$('#shadowList'),items=$('#candidates');items.textContent='Считаем…';dialog.showModal();
+ const result=[],dates=['2026-03-21','2026-06-21','2026-09-23','2026-12-21'];
+ const samples=dates.map(d=>Array.from({length:72},(_,i)=>sunVector(d,i*20+10)).filter(v=>v.grade>0));
+ for(let i=0;i<homes.length;i++){
+  if(i%20===0){await new Promise(r=>setTimeout(r,0));if(!dialog.open)return}
+  const b=homes[i],face=wallsOf(b)[0];if(!b[4]||!b[1]||!face)continue;
+  const t=targetFor(b,face,1);
+  const fraction=samples.map(vectors=>{
+   const available=vectors.filter(v=>v.x*face.nx+v.y*face.ny>0);
+   return available.length<6?1:available.filter(v=>!traceSun(t,v)).length/available.length
+  });
+  const max=Math.max(...fraction);
+  if(max<=.5)result.push({b,max})
+ }
+ items.replaceChildren();
+ for(const {b,max} of result.sort((a,b)=>a.max-b.max).slice(0,15)){
+  const el=document.createElement('button');el.textContent=b[4]+' · до '+Math.ceil(max*100)+'%';
+  el.onclick=()=>{dialog.close();floorInput.value=1;q.value=b[4];select(b,true)};items.append(el)
+ }
+ if(!result.length)items.textContent='На четырёх контрольных датах таких точек не найдено.'
+};
+$('#influence').onclick=()=>{
+ if(!probe||!blocker||selected===blocker)return;
+ pauseSun();
+ const other=blocker,without={...probe,near:probe.near.filter(o=>o.a!==other)};
+ $('#blockingName').textContent=other[4]||'Здание напротив';
+ $('#blockingInfo').textContent=(other[9]?.m?'Высота ':'Расчётная высота ≈ ')+metres(other).toLocaleString('ru-RU')+' м. Сравнение для выбранной точки на фасаде дома '+(selected[4]||'без адреса')+'.';
+ const body=$('#impactRows');body.replaceChildren();
+ const year=dateInput.value.slice(0,4);
+ for(const d of new Set([dateInput.value, ...['03-21','06-21','09-23','12-21'].map(md=>year+'-'+md)])){
+  const row=body.insertRow(),a=daily(probe,d).lit,b=daily(without,d).lit;
+  for(const text of [d.slice(5).split('-').reverse().join('.'),period(a),period(b)])row.insertCell().textContent=text
+ }
+ $('#impact').showModal()
+};
