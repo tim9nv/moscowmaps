@@ -695,7 +695,7 @@ async function drawDMap(f){
         selectedHouse=event.currentTarget;
         selectedHouse.classList.add("is-selected");
         growth?.house(b[2],[vertices(b[0],...data.o.map(v=>Math.round(v*1e5))).map(([x,y])=>[y/1e5,x/1e5])]);
-        const source=b[5]==="gis"?"ГИС ЖКХ":b[5]==="review2026"?"Поадресная сверка":b[5]<0?"Поадресная сверка":b[5]>0?"Дом.МинЖКХ":"OpenStreetMap";
+        const source=typeof b[5]==="string"&&b[5].startsWith("wd:")?"Викиданные":b[5]==="gis"?"ГИС ЖКХ":b[5]==="review2026"?"Поадресная сверка":b[5]<0?"Поадресная сверка":b[5]>0?"Дом.МинЖКХ":"OpenStreetMap";
         const details=[b[2]?source:null,b[1]?"Этажей: "+b[1]:null].filter(Boolean);
         info.hidden=false;
         infoTitle.textContent=b[2]?"Год постройки "+b[2]:"Год постройки неизвестен";
@@ -742,7 +742,7 @@ async function drawDMap(f){
         }
       });
       hs.append("title").text(b=>{
-        const source=b[5]==="gis"?" (ГИС ЖКХ)":b[5]==="review2026"?" (поадресная сверка)":b[5]<0?" (поадресная сверка)":b[5]>0?" (Дом.МинЖКХ)":"";
+        const source=typeof b[5]==="string"&&b[5].startsWith("wd:")?" (Викиданные)":b[5]==="gis"?" (ГИС ЖКХ)":b[5]==="review2026"?" (поадресная сверка)":b[5]<0?" (поадресная сверка)":b[5]>0?" (Дом.МинЖКХ)":"";
         return "Жилой дом"+(b[2]?" · "+b[2]+" г."+source:"")+(b[1]?" · этажей: "+b[1]:"")+(b[4]!=null?" · "+["тихо","шум доносится","шумно","у трассы или станции"][b[4]]:"");
       });
       drawn=true;

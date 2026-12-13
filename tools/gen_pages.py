@@ -8,20 +8,29 @@ TOOLS=_os.path.dirname(_os.path.abspath(__file__)); DATA=_os.path.join(TOOLS,'da
 REPO = ROOT
 
 def district_view(document, sl):
-    """Insert the district viewer without regenerating unrelated page content."""
+    """Insert the district viewer below the district header without blocking LCP."""
     document = re.sub(r'assets/atlas\.js\?v=[\w-]+', 'assets/atlas.js?v=20261213s', document)
     document = re.sub(r'<section id="district-view".*?</section>', '', document, count=1, flags=re.S)
-    if '<h1' in document:
-        marker = next((token for token in ('<p class="lead">', '<section class="map"') if token in document), None)
-        if not marker:
-            raise ValueError("Не найдено место для 3D-карты района")
-        view = ('<section id="district-view" style="width:100%;margin:12px 0">'
-                '<iframe title="Район в 3D — как рос район" src="../../assets/district-view/{sl}.html" '
-                'style="display:block;width:100%;height:clamp(580px,82svh,740px);box-sizing:border-box;border:1px solid #334964;border-radius:16px"></iframe>'
-                '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;padding:10px 0">'
-                '<a href="../../assets/district-view/{sl}.html">На весь экран ↗</a>'
-                '<a href="#homes-map">Шум, рельеф и другие слои ↓</a></div></section>')
-        document = document.replace(marker,view.replace("{sl}",sl)+marker,1)
+    marker = '<section class="map"'
+    if marker not in document:
+        raise ValueError("Не найдено место для 3D-карты района")
+    view = (
+        '<section id="district-view" class="dv-box" aria-label="3D-карта и инсоляция района">'
+        '<div class="dv-head">'
+        '<div class="dv-title"><b>3D-застройка и «Свет и тень»</b>'
+        '<span>Годы постройки, высоты домов и часы солнца по окнам</span></div>'
+        '<div class="dv-actions">'
+        '<a class="dv-btn dv-btn-sun" href="../../assets/district-view/{sl}.html#sun">Солнце и тень ↗</a>'
+        '<a class="dv-btn" href="../../assets/district-view/{sl}.html">3D на весь экран ↗</a>'
+        '</div></div>'
+        '<iframe class="dv-frame" loading="lazy" title="Район в 3D — застройка и солнце" '
+        'src="../../assets/district-view/{sl}.html"></iframe>'
+        '<div class="dv-foot">'
+        '<a href="#homes-map">Шум, рельеф и другие слои ↓</a>'
+        '<a href="../../sun.html">Проверить другой адрес Москвы →</a>'
+        '</div></section>'
+    )
+    document = document.replace(marker, view.replace("{sl}", sl) + marker, 1)
     if sl != "otradnoe":
         return document
     sheet = '<link rel="stylesheet" href="../../assets/otradnoe-growth.css?v=20261212">'

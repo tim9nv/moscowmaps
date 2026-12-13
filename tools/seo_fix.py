@@ -30,12 +30,14 @@ TABS = {
                      'Рельеф Москвы по Copernicus DEM, включая Зеленоград. Высоты, горизонтали, данные по районам и оценки микроклимата.'),
     'new-moscow.html': ('Новая Москва на карте: поселения, экология, транспорт',
                         'Поселения Новомосковского и Троицкого округов на карте: рельеф, экология и транспорт. Чем Новая Москва отличается от старой.'),
+    'sun.html': ('Солнце и тень в Москве: 3D-карта инсоляции по всей карте города',
+                 'Бесплатная 3D-карта солнца и теней по всей Москве: более 190 000 зданий в 125 районах, Новой Москве и Зеленограде. Выберите дом, стену и этаж для расчёта прямого солнца.'),
     'index.html': (None, None),
 }
 OG = {'index.html': 'home', 'housing.html': 'housing', 'ecology.html': 'ecology', 'transport.html': 'transport',
       'roads.html': 'transport', 'social.html': 'social', 'parks.html': 'parks', 'sport.html': 'sport',
       'climate.html': 'climate', 'new-moscow.html': 'new-moscow', 'reyting/index.html': 'reyting',
-      'rayon/index.html': 'home', 'house-map.html': 'home', 'nearby-home.html': 'home', 'atlas-map.html': 'home'}
+      'rayon/index.html': 'home', 'house-map.html': 'home', 'nearby-home.html': 'home', 'atlas-map.html': 'home', 'sun.html': 'home'}
 OG['zagorod/bez-mashiny/index.html'] = 'zagorod'
 PARK_TWINS = {
     'park-nikulino': ('Парк Никулино у памятника Скобелеву',
@@ -205,7 +207,7 @@ def ensure_schema(s, path):
             ],
         }
     else:
-        kind = 'WebApplication' if path in ('house-map.html', 'nearby-home.html', 'atlas-map.html') else 'WebPage'
+        kind = 'WebApplication' if path in ('house-map.html', 'nearby-home.html', 'atlas-map.html', 'sun.html') else 'WebPage'
         node = {'@type': kind, 'name': title, 'description': desc, 'url': url, 'inLanguage': 'ru'}
         if kind == 'WebApplication':
             node['applicationCategory'] = 'UtilitiesApplication'

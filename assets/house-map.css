@@ -25,7 +25,8 @@ button { cursor: pointer; }
 .house-header > div, .house-header .brand, .house-header nav { display: flex; align-items: center; gap: 18px; }
 .house-header > div { min-height: 58px; justify-content: space-between; }
 .house-header .brand { gap: 8px; color: var(--text); font-family: Literata, Georgia, serif; text-decoration: none; }
-.house-header nav a { font-size: 14px; color: var(--muted); }
+.house-header nav a { font-size: 14px; color: var(--muted); min-height: 38px; display: inline-flex; align-items: center; }
+@media (pointer: coarse) { .house-header nav a { min-height: 44px; } }
 main { padding-block: 34px 32px; }
 .house-intro h1 { font: 400 clamp(30px, 4vw, 52px)/1.12 Literata, Georgia, serif; margin: 0; }
 .house-intro p { margin: 12px 0 24px; color: var(--muted); }

@@ -109,12 +109,12 @@ function showCard(feature, title, districtId, point, cell, address = title) {
   ui.district.hidden = !slug;
   if (slug) ui.district.href = 'rayon/' + slug + '/#dm';
   ui.card.querySelector('.sun-link')?.remove();
-  if (feature && slug) {
+  if (feature) {
     const sun = document.createElement('a');
     sun.className = 'sun-link';
     sun.hidden = true;
     ui.district.after(sun);
-    showSunLink(sun, slug, feature[0]);
+    showSunLink(sun, slug, feature[0], point);
   }
   if (houseLinks.length) {
     const params = new URLSearchParams({p: point.map(value => value.toFixed(6)).join(',')});
@@ -145,6 +145,9 @@ function showCard(feature, title, districtId, point, cell, address = title) {
   if(citation==='gis'){
     ui.source.textContent='ГИС ЖКХ / «Если быть точным»';
     ui.source.href='https://tochno.st/datasets/gisgkh';
+  } else if(typeof citation === 'string' && citation.startsWith('wd:')){
+    ui.source.textContent='Викиданные';
+    ui.source.href='https://www.wikidata.org/wiki/' + encodeURIComponent(citation.slice(3));
   } else if(citation==='review2026'){
     ui.source.textContent='Сверка по адресу';
     ui.source.href='https://usachev.estate/complexes/dom-malevich';
@@ -261,7 +264,7 @@ function cellAt(location) {
 
 function classifyBuilding(row) {
   if (row[2]) return {era: periods.findIndex(p => row[2] <= p[0]), aux: false};
-  return {era: 6, aux: !row[3] && !(row[5] && row[5].length)};
+  return {era: 6, aux: !row[3] || row[3] <= 2};
 }
 
 function buildingStyle(row) {
@@ -272,10 +275,10 @@ function buildingStyle(row) {
   if (aux) {
     return {
       color: '#243554',
-      weight: .55,
+      weight: .6,
       opacity: activeEra === null ? .45 : .15,
-      fillColor: '#1a2742',
-      fillOpacity: activeEra === null ? .22 : .06
+      fillColor: '#253352',
+      fillOpacity: activeEra === null ? .28 : .08
     };
   }
   const fillColor = era < 6 ? periods[era][2] : '#5c6b90';
@@ -290,7 +293,7 @@ function buildingStyle(row) {
     weight: .9,
     opacity: .9,
     fillColor,
-    fillOpacity: era < 6 ? .84 : .55
+    fillOpacity: era < 6 ? .84 : .48
   };
 }
 

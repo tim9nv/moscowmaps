@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Парк на ладони · Атлас Москвы</title><link rel="icon" href="../../assets/logo.svg?v=2"><meta name="robots" content="noindex,follow"><meta name="theme-color" content="#0c1923">
+<title>Объёмные 3D-карты парков Москвы · Атлас Москвы</title><meta name="description" content="Интерактивные 3D-карты 216 парков Москвы и 13 загородных усадеб: павильоны, дорожки, водоёмы, 4 сезона, поворот, наклон и прогулки."><link rel="canonical" href="https://www.mskatlas.ru/parks/catalog/scene.html"><link rel="icon" href="../../assets/logo.svg?v=2"><meta name="robots" content="index,follow"><meta name="theme-color" content="#070D22">
 <style>
 @font-face{font-family:Plex;font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20BD;src:url(../../assets/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Plex;font-weight:400;font-display:swap;unicode-range:U+0400-052F;src:url(../../assets/fonts/ibm-plex-sans-cyrillic-400-normal.woff2) format("woff2")}
@@ -9,181 +9,186 @@
 @font-face{font-family:Plex;font-weight:600;font-display:swap;unicode-range:U+0400-052F;src:url(../../assets/fonts/ibm-plex-sans-cyrillic-600-normal.woff2) format("woff2")}
 @font-face{font-family:Lit;font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20BD;src:url(../../assets/fonts/literata-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Lit;font-weight:400;font-display:swap;unicode-range:U+0400-052F;src:url(../../assets/fonts/literata-cyrillic-400-normal.woff2) format("woff2")}
+@font-face{font-family:Cond;font-weight:500;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20BD;src:url(../../assets/fonts/fira-sans-extra-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Cond;font-weight:500;font-display:swap;unicode-range:U+0400-052F;src:url(../../assets/fonts/fira-sans-extra-condensed-cyrillic-500-normal.woff2) format("woff2")}
+@font-face{font-family:Cond;font-weight:600;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20BD;src:url(../../assets/fonts/fira-sans-extra-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Cond;font-weight:600;font-display:swap;unicode-range:U+0400-052F;src:url(../../assets/fonts/fira-sans-extra-condensed-cyrillic-600-normal.woff2) format("woff2")}
 
 *{box-sizing:border-box}
-:root{--ink:#0c1923;--line:#30404a;--text:#f4f3e8;--mint:#aee9b9;--soft:#aabdc4;--lit:Lit,Georgia,serif}
-body{margin:0;color:var(--text);background:var(--ink);font:16px/1.42 Plex,Arial,sans-serif}
+:root{--ink:#070D22;--surface:#0B1430;--panel:#0F1A3C;--line:#27376B;--line-hi:#3A4A80;--text:#F2F5FF;--muted:#B4C1E4;--gold:#FFD86B;--gold-ink:#0B1330;--lit:Lit,Georgia,serif;--label:Cond,"Arial Narrow",sans-serif}
+html,body{overflow-x:hidden}
+body{margin:0;color:var(--text);background:var(--ink);font:16px/1.45 Plex,system-ui,sans-serif}
 button,input,a{font:inherit;color:inherit;touch-action:manipulation}
 button,a{-webkit-tap-highlight-color:transparent}
 button{border:0;background:none;cursor:pointer;padding:0}
 button:disabled{opacity:.42;cursor:default}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ec994c;outline-offset:2px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
-a{color:var(--mint);text-underline-offset:4px}
-svg{display:block;width:21px;height:21px;flex-shrink:0}
-h1,h2,p{margin:0}h1,h2{font-family:var(--lit);font-weight:400;line-height:1.13}
-body>header,main,footer{max-width:1800px;margin:auto;padding:0 clamp(16px,3vw,60px)}
-header,.brand,.modes,.weather,.mapbtn,.small,.card,.go,.right,.row,.metadata,.more,.zoom button,.scale,#guide,.scenenav,.tag,#legend{display:flex;align-items:center}
-header{height:80px;gap:26px;justify-content:space-between}
-.brand{font:22px var(--lit);gap:13px;letter-spacing:-.7px;white-space:nowrap}.brand svg{height:36px;width:36px;color:var(--mint)}
-.brand span{margin-left:7px;letter-spacing:0;border-left:1px solid var(--line);padding-left:18px;font:15px Plex,sans-serif;color:var(--soft)}
-.search{width:min(380px,40vw);position:relative;z-index:6}.search>svg{position:absolute;top:12px;left:15px;pointer-events:none;color:var(--mint)}
-input{padding:10px 40px 10px 48px;outline:none;width:100%;height:45px;border:1px solid #354952;border-radius:30px;background:#1a2a35}
-input::placeholder{color:#c3d1d5}
-#results{position:absolute;top:53px;right:0;width:max(100%,370px);max-width:92vw;max-height:min(480px,60vh);overflow:auto;background:#182b36;box-shadow:0 12px 24px #0005;border:1px solid #465562;border-radius:16px}
-#results button{padding:13px 15px;display:block;text-align:left;width:100%;border-bottom:1px solid var(--line)}
-#results button:hover,#results button:focus{background:#294353}small,.small{color:var(--soft);font-size:14px;display:block}
-main{display:grid;grid-template-columns:clamp(314px,26vw,420px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"heading map" "places map" "bottom bottom";column-gap:clamp(22px,2.4vw,48px)}
-.heading{grid-area:heading;border-top:1px solid var(--line);padding:24px 0 16px}
-.kicker{font-size:11px;letter-spacing:.17em;font-weight:600;color:var(--mint);text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.kicker:before{content:'';width:23px;height:1px;background:var(--mint)}
-h1{letter-spacing:-.035em;font-size:clamp(34px,3.8vw,60px);overflow-wrap:anywhere}
-h1.long{font-size:clamp(24px,2.4vw,38px)}h1.longer{font-size:clamp(21px,1.9vw,31px)}
-.metadata{gap:7px;margin:12px 0 0;color:#c1d1d6;font-size:15px;align-items:baseline}
-#note{margin-top:12px;font-size:14px;color:#ffdb97}#note:empty{display:none}
-#map{grid-area:map;min-width:0;position:relative;isolation:isolate;overflow:hidden;border-radius:23px;color:#173b35;align-self:stretch;background:#e6ecd9;min-height:clamp(600px,calc(100svh - 115px),1000px)}
+a{color:var(--gold);text-underline-offset:4px}
+svg{display:block;width:20px;height:20px;flex-shrink:0}
+h1,h2,p{margin:0}h1,h2{font-family:var(--lit);font-weight:400;line-height:1.12}
+body>header,main,footer{max-width:1800px;margin:auto;padding:0 clamp(14px,3vw,54px)}
+header,.brand,.modes,.weather,.mapbtn,.small,.card,.go,.right,.row,.metadata,.more,.zoom button,.scale,#guide,.scenenav,.tag,#legend,.park-actions,.cam-pad,.map-lenses{display:flex;align-items:center}
+header{height:76px;gap:22px;justify-content:space-between;border-bottom:1px solid #1a2854}
+.brand{text-decoration:none;font:500 15px var(--label);letter-spacing:.05em;text-transform:uppercase;gap:8px;white-space:nowrap;color:var(--text)}.brand svg{height:20px;width:20px;color:var(--gold)}
+.brand span{margin-left:6px;border-left:1px solid var(--line);padding-left:14px;font:400 14px Plex,sans-serif;text-transform:none;letter-spacing:0;color:var(--muted)}
+.search{width:min(390px,42vw);position:relative;z-index:20}.search>svg{position:absolute;top:12px;left:13px;pointer-events:none;color:var(--gold)}
+input{padding:9px 38px 9px 42px;outline:none;width:100%;height:44px;border:1px solid var(--line-hi);border-radius:4px;background:var(--surface);color:var(--text)}
+input::placeholder{color:var(--muted);opacity:.8}
+input:focus{border-color:var(--gold)}
+#results{position:absolute;top:50px;right:0;width:max(100%,370px);max-width:92vw;max-height:min(480px,62vh);overflow:auto;background:var(--surface);box-shadow:0 14px 32px rgba(2,6,20,.88);border:1px solid var(--gold);border-radius:4px}
+.res-hd{padding:8px 14px;font:600 12px/1 var(--label);letter-spacing:.09em;text-transform:uppercase;color:var(--gold);background:#09112b;border-bottom:1px solid var(--line)}
+#results button{padding:11px 14px;display:block;text-align:left;width:100%;border-bottom:1px solid #1e2d59}
+#results button:hover,#results button:focus{background:rgba(255,216,107,.12)}small,.small{color:var(--muted);font-size:13.5px;display:block}
+main{display:grid;grid-template-columns:clamp(312px,26vw,416px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"heading map" "places map" "bottom bottom";column-gap:clamp(22px,2.4vw,44px);padding-top:18px}
+.heading{grid-area:heading;padding:6px 0 14px}
+h1{letter-spacing:-.03em;font-size:clamp(32px,3.5vw,54px);overflow-wrap:anywhere}
+h1.long{font-size:clamp(24px,2.3vw,36px)}h1.longer{font-size:clamp(20px,1.85vw,29px)}
+.metadata{gap:7px;margin:10px 0 0;color:var(--muted);font-size:14.5px;align-items:baseline;font-variant-numeric:tabular-nums}
+#note{margin-top:10px;font-size:13.5px;color:var(--gold);line-height:1.4}#note:empty{display:none}
+#map{grid-area:map;min-width:0;position:relative;isolation:isolate;overflow:hidden;border-radius:4px;border:1px solid var(--line-hi);outline:1px solid var(--line);outline-offset:4px;color:#173b35;align-self:stretch;background:#e6ecd9;min-height:clamp(600px,calc(100svh - 115px),980px)}
 canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 #map canvas{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#viewAngle{position:absolute;top:76px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:20px;background:#102e2ceb;color:white;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;pointer-events:none}
-#gestures{color:var(--soft);font-size:13px;line-height:1.55;margin-top:12px}
+#viewAngle{position:absolute;top:68px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:3px;border:1px solid var(--line-hi);background:rgba(7,13,34,.92);color:var(--gold);white-space:nowrap;font:500 13px/1 var(--label);letter-spacing:.05em;text-transform:uppercase;font-variant-numeric:tabular-nums;pointer-events:none;z-index:8}
+#gestures{color:var(--muted);font-size:13px;line-height:1.55;margin-top:12px}
 #gestures .touch{display:none}
-@media(pointer:coarse),(max-width:760px){#gestures .touch{display:inline}#gestures .mouse{display:none}#viewAngle{top:60px}}
-.modes,.weather,.zoom,.mapbtn,#guide,#tip{position:absolute;background:rgba(255,255,247,.96);box-shadow:0 3px 12px #163c3720,0 1px 2px #163c371c;border-radius:14px}
-.modes,.weather{top:18px;padding:4px;gap:2px}.modes{left:18px}.weather{right:18px}
-.modes button,.weather button{border-radius:11px;display:flex;align-items:center;justify-content:center;height:39px;padding:0 12px;gap:6px;font-size:14px;font-weight:600}
-.modes button[aria-pressed=true],.weather button[aria-pressed=true],.mapbtn[aria-pressed=true]{color:white;background:#163f37}
-.weather button{padding:0 11px}.weather button:not([aria-pressed=true]) span{display:none}
-.weather button:first-child svg{color:#f4b740}.weather button:nth-child(2) svg{color:#dc7731}.weather button:nth-child(3) svg{color:#5d9bb5}.weather button:last-child svg{color:#7683c0}
-.weather button[aria-pressed=true] svg{color:#ffdc81}
-.modes button:hover,.weather button:hover,.zoom button:hover,.mapbtn:hover{background:#dce7dc}
-.zoom{right:18px;bottom:18px;overflow:hidden}.zoom button{width:45px;height:46px;justify-content:center}.zoom button+button{border-top:1px solid #d5ded2}
-.mapbtn{width:45px;height:45px;right:18px;bottom:171px;justify-content:center}
-.scale{position:absolute;left:23px;bottom:20px;align-items:flex-end;gap:15px;pointer-events:none;font-weight:600;font-size:12px}
-#north{pointer-events:auto;font:600 12px Plex;width:46px;height:62px;display:grid;place-items:center;align-content:center;gap:3px}
-#north svg{width:29px;height:35px}
-#bar{min-width:26px;white-space:nowrap;text-align:center;border-bottom:2px solid currentColor;position:relative;padding-bottom:2px}
+@media(pointer:coarse),(max-width:760px){#gestures .touch{display:inline}#gestures .mouse{display:none}#viewAngle{top:58px}}
+.modes,.weather,.zoom,.mapbtn,#guide,#tip,.cam-pad,.map-lenses{position:absolute;background:rgba(255,255,247,.96);border:1px solid rgba(23,59,53,.18);box-shadow:0 4px 14px rgba(7,13,34,.22);border-radius:4px;z-index:6}
+.night .modes,.night .weather,.night .zoom,.night .mapbtn,.night #guide,.night #tip,.night .cam-pad,.night #north,.night .map-lenses{background:rgba(11,20,48,.92);color:var(--text);border-color:var(--line-hi)}
+.modes,.weather{top:14px;padding:3px;gap:3px}.modes{left:14px}.weather{right:14px}
+.modes button,.weather button,.map-lenses button{border-radius:3px;display:flex;align-items:center;justify-content:center;height:36px;padding:0 11px;gap:6px;font:600 13px/1 var(--label);letter-spacing:.04em;text-transform:uppercase}
+.modes button[aria-pressed=true],.weather button[aria-pressed=true],.mapbtn[aria-pressed=true],.map-lenses button[aria-pressed=true]{color:var(--gold-ink);background:var(--gold)}
+.night .modes button[aria-pressed=true],.night .weather button[aria-pressed=true],.night .mapbtn[aria-pressed=true],.night .map-lenses button[aria-pressed=true]{color:var(--gold-ink);background:var(--gold)}
+.weather button{padding:0 10px;min-width:36px}
+@media(pointer:coarse){.weather button,.modes button,.brand,.more,#sharePark{min-height:44px}.zoom button,.mapbtn,.cam-pad button{min-width:44px;min-height:44px}}
+.weather button:not([aria-pressed=true]) span{display:none}
+.weather button:first-child svg{color:#d49015}.weather button:nth-child(2) svg{color:#dc7731}.weather button:nth-child(3) svg{color:#498aa8}.weather button:last-child svg{color:#5e6db0}
+.weather button[aria-pressed=true] svg{color:var(--gold-ink)}
+.modes button:hover,.weather button:hover,.zoom button:hover,.mapbtn:hover,.cam-pad button:hover,.map-lenses button:hover{background:#e7efe5}
+.night .modes button:hover,.night .weather button:hover,.night .zoom button:hover,.night .mapbtn:hover,.night .cam-pad button:hover,.night .map-lenses button:hover{background:#1b2d5c}
+.modes button[aria-pressed=true]:hover,.weather button[aria-pressed=true]:hover,.mapbtn[aria-pressed=true]:hover,.map-lenses button[aria-pressed=true]:hover{background:var(--gold)}
+.map-lenses{top:14px;left:50%;transform:translateX(-50%);padding:3px;gap:2px}
+.map-lenses button{height:34px;padding:0 9px;font-size:12.5px}
+.zoom{right:14px;bottom:14px;overflow:hidden;flex-direction:column}.zoom button{width:40px;height:40px;justify-content:center}.zoom button+button{border-top:1px solid rgba(23,59,53,.14)}
+.night .zoom button+button{border-top-color:var(--line)}
+.mapbtn{width:40px;height:40px;right:14px;bottom:146px;justify-content:center}
+#visibility{bottom:194px}
+#locatePark{bottom:242px}
+#visibility[aria-pressed=false] svg{opacity:.55}
+#visibility[aria-pressed=false]:after{content:'';position:absolute;transform:rotate(-45deg);width:20px;border-top:2px solid currentColor}
+#visibility[aria-pressed=true]:not(:hover){background:rgba(255,255,247,.96);color:#173b35}
+.night #visibility[aria-pressed=true]:not(:hover){background:rgba(11,20,48,.92);color:var(--text)}
+.scale{position:absolute;left:14px;bottom:14px;align-items:flex-end;gap:10px;pointer-events:none;font-weight:600;font-size:12px;z-index:6}
+#north{pointer-events:auto;font:600 12px Plex;width:40px;height:52px;display:grid;place-items:center;align-content:center;gap:2px;background:rgba(255,255,247,.94);border:1px solid rgba(23,59,53,.18);border-radius:4px;color:#173b35;box-shadow:0 3px 10px rgba(7,13,34,.18)}
+.night #north{background:rgba(11,20,48,.92);color:var(--text);border-color:var(--line-hi)}
+#north svg{width:22px;height:25px}
+.cam-pad{position:static;pointer-events:auto;padding:3px;gap:2px;box-shadow:0 3px 10px rgba(7,13,34,.18)}
+.cam-pad button{height:34px;min-width:34px;padding:0 7px;border-radius:3px;display:grid;place-items:center;font:600 13px/1 var(--label);letter-spacing:.03em;text-transform:uppercase}
+#tiltBtn{min-width:44px}
+#bar{min-width:26px;white-space:nowrap;text-align:center;border-bottom:2px solid currentColor;position:relative;padding-bottom:2px;text-shadow:0 0 4px #f4f4e8}
 #bar:before,#bar:after{content:'';position:absolute;bottom:-1px;height:6px;border-left:2px solid currentColor}#bar:before{left:0}#bar:after{right:0}
 .night .scale,.night #caption{color:#e6f4f6}
-#guide,#tip{bottom:19px;left:50%;transform:translateX(-50%);padding:6px 9px;justify-content:space-between;gap:4px;min-height:48px;max-width:calc(100% - 135px)}
+.night #bar{text-shadow:0 0 4px #070D22}
+#guide,#tip{bottom:14px;left:50%;transform:translateX(-50%);padding:5px 8px;justify-content:space-between;gap:4px;min-height:44px;max-width:calc(100% - 140px)}
 #guide button{display:grid;place-items:center;width:34px;height:36px;flex-shrink:0}
-#guide span{font-size:14px;text-align:center;min-width:70px}#tip{padding:14px 18px;font-size:14px;min-width:180px;text-align:center}
-#caption{position:absolute;left:50%;transform:translateX(-50%);bottom:20px;font-size:12px;letter-spacing:.06em;pointer-events:none;opacity:.76;white-space:nowrap}
+#guide span{font-size:13.5px;text-align:center;min-width:68px}#tip{padding:10px 16px;font-size:14px;min-width:170px;text-align:center}
+#caption{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;font:500 12px/1 var(--label);letter-spacing:.07em;text-transform:uppercase;pointer-events:none;opacity:.82;white-space:nowrap;z-index:5}
 .places{grid-area:places;min-width:0;display:flex;flex-direction:column}
-.go{background:var(--mint);color:#103529;justify-content:center;gap:10px;min-height:48px;border-radius:13px;font-weight:600;width:100%}.go:hover{background:#d4fcba}
-#selection{margin-top:15px;padding:15px 34px 14px 16px;border-radius:14px;position:relative;background:#1b3337;box-shadow:inset 3px 0 var(--mint);max-height:180px;overflow:auto}
-#selection strong{font:18px/1.24 var(--lit)}#selection p{font-size:14px;color:#c7dcd7;margin-top:8px}#clear{position:absolute;right:4px;top:6px;width:32px;height:32px;display:grid;place-items:center}
-.row{margin:26px 0 12px;justify-content:space-between;gap:12px}.row h2{font-size:20px}.row small{color:var(--mint)}
-#cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-#cats button{padding:7px 11px;gap:6px;font-size:13px;border:1px solid #424e59;border-radius:28px;display:flex;align-items:center;min-height:36px}
-#cats button[aria-pressed=true]{color:var(--ink);background:#f8f6e8;border-color:#f8f6e8}
-#cats button span{font-size:12px;opacity:.75}
-#points{flex:1 1 175px;max-height:clamp(210px,37svh,440px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#466364 transparent}
-.card{width:100%;text-align:left;gap:12px;padding:12px 6px;border-top:1px solid var(--line);font-size:15px;line-height:1.25}
-.card:hover,.card.on{background:#1b303a}.card.on{color:var(--mint)}
-.card .num{border-radius:50%;display:grid;place-items:center;width:31px;height:31px;flex-shrink:0;font:600 14px Plex;color:#fff;background:var(--c)}
-.card svg{margin-left:auto;color:var(--soft);width:16px}
-.more{margin:16px 0 0;gap:8px;width:fit-content;font-size:14px}.more svg{width:17px}
+.park-actions{gap:8px;width:100%}
+.go{background:var(--gold);color:var(--gold-ink);justify-content:center;gap:8px;min-height:44px;border-radius:3px;font:600 14.5px/1 var(--label);letter-spacing:.06em;text-transform:uppercase;flex:1 1 auto;padding:0 14px;transition:filter .15s}.go:hover{filter:brightness(1.06)}
+.share-btn{min-height:44px;padding:0 13px;border:1px solid var(--line-hi);border-radius:3px;background:var(--panel);color:var(--gold);font:600 13.5px/1 var(--label);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;flex:none;transition:border-color .15s,background .15s}.share-btn:hover{border-color:var(--gold);background:rgba(255,216,107,.1)}
+#selection{margin-top:14px;padding:14px 36px 14px 15px;border-radius:3px;position:relative;background:var(--panel);border:1px solid var(--gold);max-height:190px;overflow:auto}
+#selection strong{font:18px/1.24 var(--lit);color:var(--text)}#selection p{font-size:14px;color:var(--muted);margin-top:7px}#clear{position:absolute;right:4px;top:6px;width:32px;height:32px;display:grid;place-items:center;color:var(--muted)}#clear:hover{color:var(--gold)}
+.row{margin:20px 0 10px;justify-content:space-between;gap:10px;flex-wrap:wrap}.row h2{font-size:20px}.row small{color:var(--gold);font-size:13px}
+#cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#cats button{padding:7px 10px;gap:6px;font:500 13px/1 var(--label);letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--text);display:flex;align-items:center;min-height:36px;transition:border-color .15s,color .15s}
+#cats button:hover{border-color:var(--gold);color:var(--gold)}
+#cats button[aria-pressed=true]{color:var(--gold-ink);background:var(--gold);border-color:var(--gold);font-weight:600}
+#cats button span{font-size:12px;opacity:.78}
+#points{flex:1 1 175px;max-height:clamp(220px,38svh,440px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-hi) transparent}
+.card{width:100%;text-align:left;gap:12px;padding:11px 6px;border-top:1px solid var(--line);font-size:15px;line-height:1.25;transition:background .12s}
+.card:hover,.card.on{background:rgba(255,216,107,.08)}.card.on{color:var(--gold)}
+.card .num{border-radius:3px;display:grid;place-items:center;min-width:29px;height:28px;padding:0 4px;flex-shrink:0;font:600 13px Plex;color:#fff;background:var(--c)}
+.card svg{margin-left:auto;color:var(--muted);width:16px}
+.more{margin:14px 0 0;gap:8px;width:fit-content;font:600 14px/1 var(--label);letter-spacing:.05em;text-transform:uppercase;color:var(--gold)}.more svg{width:16px}
 .bottom{grid-area:bottom;padding-top:20px}
-#legend{gap:9px 22px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+#legend{gap:9px 20px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .tag{gap:8px}.tag:before{content:'';width:20px;height:0;border-top:3px var(--style,solid) var(--color)}
-.bottom h2{font-size:26px;margin:32px 0 14px}
-#near{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-#near button{text-align:left;padding:14px 0;border-top:1px solid var(--line);color:var(--mint)}
-footer{color:var(--soft);font-size:13px;line-height:1.65;padding-top:20px;padding-bottom:28px}footer a{color:inherit}
-@media(min-width:901px) and (max-width:1100px){.weather button,.modes button{padding:0 9px}.modes,.weather{top:12px}.modes{left:12px}.weather{right:12px}#caption{display:none}}
+.bottom h2{font-size:24px;margin:28px 0 12px}
+#near{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#near button{text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--text);transition:border-color .15s}
+#near button:hover{border-color:var(--gold)}
+footer{color:var(--muted);font-size:13px;line-height:1.65;padding-top:20px;padding-bottom:28px}footer a{color:var(--gold)}
+@media(max-width:1180px){.map-lenses{display:none}}
+@media(min-width:901px) and (max-width:1120px){.weather button,.modes button{padding:0 8px}.modes,.weather{top:10px}.modes{left:10px}.weather{right:10px}#caption{display:none}}
 @media(max-width:900px){
- header{height:68px}.brand span{display:none}
- main{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "map" "places" "bottom";grid-template-rows:auto auto auto auto}
- .heading{padding:13px 0}.kicker{display:none}h1{font-size:35px}.metadata{font-size:14px;margin-top:7px}
- #map{height:clamp(390px,58svh,670px);min-height:0;border-radius:18px}
- .places{padding-top:12px}#points{flex-basis:auto;max-height:340px}
- #selection{margin:0 0 12px;order:-1}.go{min-height:46px}.row{margin-top:18px}
- .modes,.weather{top:12px}.modes{left:12px}.weather{right:12px}
- .zoom,.mapbtn{right:12px}.zoom{bottom:12px}.zoom button,.mapbtn{width:42px;height:42px}.mapbtn{bottom:150px}.scale{bottom:15px;left:12px;gap:4px}
+ header{height:64px}.brand span{display:none}
+ main{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "map" "places" "bottom";grid-template-rows:auto auto auto auto;padding-top:10px}
+ .heading{padding:6px 0 12px}h1{font-size:32px}.metadata{font-size:14px;margin-top:6px}
+ #map{height:clamp(400px,60svh,680px);min-height:0}
+ .places{padding-top:14px}#points{flex-basis:auto;max-height:340px}
+ #selection{margin:0 0 12px;order:-1}.row{margin-top:16px}
+ .modes,.weather{top:10px}.modes{left:10px}.weather{right:10px}
+ .zoom,.mapbtn{right:10px}.zoom{bottom:10px}.mapbtn{bottom:140px}#visibility{bottom:188px}#locatePark{bottom:236px}.scale{bottom:10px;left:10px;gap:6px}
  #caption{display:none}.guiding .scale{display:none}
 }
 @media(max-width:580px){
- header,body>header{gap:8px;height:60px}.brand{gap:7px;font-size:16px}.brand svg{width:25px;height:26px}
- .search{width:46%}input{font-size:16px;padding:6px 8px 6px 33px;height:39px}.search>svg{top:10px;left:10px;width:17px;height:19px}
- #results{top:47px;width:calc(100vw - 32px)}.metadata{font-size:13px}h1{font-size:31px}
- .weather,.modes{padding:3px;gap:0;top:9px}.weather{right:9px}.modes{left:9px}
- .weather button,.modes button{padding:0 9px;height:37px;font-size:13px;gap:4px}
- .modes button:first-child svg,.weather button span{display:none}
- #near{grid-template-columns:1fr;gap:0}
- #guide,#tip{left:calc(50% - 20px);bottom:12px;max-width:calc(100% - 76px)}
- #tip{min-width:160px}.zoom button,.mapbtn{width:38px;height:41px}.mapbtn{bottom:145px}.scale{left:8px;bottom:10px}
+ header,body>header{gap:8px;height:58px}.brand{font-size:14px;gap:6px}.brand svg{width:19px;height:19px}
+ .search{width:48%}input{font-size:16px;padding:6px 8px 6px 33px;height:39px}.search>svg{top:10px;left:10px;width:17px;height:18px}
+ #results{top:45px;width:calc(100vw - 28px)}.metadata{font-size:13px}h1{font-size:29px}
+ .weather,.modes{padding:3px;gap:2px;top:8px}.weather{right:8px}.modes{left:8px}
+ .weather button,.modes button{padding:0 8px;height:36px;font-size:12.5px;gap:4px}
+ .modes button svg,.weather button span{display:none}
+ #near{grid-template-columns:1fr;gap:8px}
+ #guide,#tip{left:calc(50% - 18px);bottom:10px;max-width:calc(100% - 86px)}
+ #tip{min-width:155px}.zoom button,.mapbtn{width:38px;height:38px}.mapbtn{bottom:134px}#visibility{bottom:178px}#locatePark{bottom:222px}.scale{left:8px;bottom:8px}
+ .cam-pad{display:none}
  #note{font-size:13px}.card{padding:10px 4px}#cats button{min-height:40px}
 }
 @media(max-width:382px){
- .weather button,.modes button {padding:0 7px}.modes button svg{display:none}
- .brand{font-size:15px}.search{width:43%}.search input{padding-left:30px}#q::placeholder{font-size:14px}
- .mapbtn,.zoom{right:8px}
-}
-.modes button[aria-pressed=true]:hover,.weather button[aria-pressed=true]:hover,.mapbtn[aria-pressed=true]:hover{background:#163f37}
-#sky{pointer-events:none}
-#visibility{bottom:225px}
-#visibility[aria-pressed=false] svg{opacity:.55}
-#visibility[aria-pressed=false]:after{content:'';position:absolute;transform:rotate(-45deg);width:22px;border-top:2px solid currentColor}
-#visibility[aria-pressed=true]:not(:hover){background:#fffef7;color:#173b35}
-@media(max-width:900px){#visibility{bottom:199px}}
-@media(max-width:580px){#visibility{bottom:194px}}
-@media(max-width:380px){#guide{gap:0;padding:4px}#guide button{width:30px}}
-.scale #north{background:#f8faefbf;border-radius:22px;height:53px;width:40px;padding:4px;color:#234039}
-.scale #north svg{width:24px;height:27px}
-#bar{text-shadow:0 0 4px #f4f4e8}.night #bar{text-shadow:0 0 4px #143234}
-@media(max-width:640px),(min-width:901px) and (max-width:1070px){
- .modes button svg{display:none}.modes button{padding:0 10px}
-}
-@media(max-width:465px){
- .weather button{padding:0 7px}.weather button svg{width:19px}
- .modes button{padding:0 7px;font-size:13px}
-}
-@media(max-width:402px){
- .modes button{padding:0 5px;font-size:12px}.weather button{padding:0 6px}
- .modes{left:6px}.weather{right:6px}
+ .weather button,.modes button{padding:0 6px}.brand{font-size:13px}.search{width:44%}.search input{padding-left:28px}#q::placeholder{font-size:14px}
+ .mapbtn,.zoom{right:7px}
 }
 @media(max-width:350px){
- .weather{top:auto;bottom:10px;right:55px}.modes{left:10px}
+ .weather{top:auto;bottom:8px;right:52px}.modes{left:8px}
  .guiding .weather{display:none}#bar{display:none}
  .scale{bottom:8px}
 }
-
+#sky{pointer-events:none}
 #pending{margin:18vh auto;text-align:center;padding:12px}
 #pending p{font-size:19px;margin-bottom:16px}
-#pending button{border:1px solid var(--mint);border-radius:16px;padding:8px 14px;margin:12px}
-.brand{text-decoration:none;letter-spacing:0;font:600 16px Plex,sans-serif;gap:8px}
-.brand svg{height:20px;width:20px}
-@media(max-width:390px){.brand{font-size:14px;gap:4px}}
-@media(max-width:350px){.brand{font-size:13px}}
+#pending button{border:1px solid var(--gold);border-radius:3px;padding:9px 16px;margin:12px;color:var(--gold)}
 body:has(#pending:not([hidden])) main,body:has(#pending:not([hidden])) footer{display:none}
 </style></head>
 <body>
-<header><a id="back" class="brand" href="./"><i data-icon="left"></i><b>К паркам</b><span>Атлас Москвы</span></a>
+<header><a id="back" class="brand" href="./"><i data-icon="left"></i><b>К паркам</b><span>Парк на ладони · Атлас Москвы</span></a>
 <div class="search"><i data-icon="search"></i><input id="q" type="search" autocomplete="off" placeholder="Найти парк" aria-label="Найти парк или район" aria-controls="results" aria-expanded="false"><div id="results" hidden></div></div></header>
 <div id="pending" role="status"><p>Загружаем карту…</p><button hidden id="retry">Повторить</button><a href="./">Каталог парков</a><noscript>Для интерактивной карты включите JavaScript.</noscript></div>
 <main>
-<section class="heading"><div class="kicker">Парк на ладони</div><h1></h1><p class="metadata" id="meta"></p><p id="note"></p></section>
+<section class="heading"><h1></h1><p class="metadata" id="meta"></p><p id="note"></p></section>
 <section id="map" aria-label="Интерактивная карта" aria-describedby="gestures">
 <canvas aria-label="Карта дорожек и мест. Все точки доступны в списке."></canvas>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="modes"><button id="city" title="Карта с наклоном" aria-pressed="true"><i data-icon="city"></i>Город</button><button id="flat" aria-pressed="false"><i data-icon="plan"></i>План</button></div>
+<div class="map-lenses" id="mapLenses" role="group" aria-label="Быстрые фильтры мест"></div>
 <div class="weather" aria-label="Оформление карты"></div>
 <div class="zoom"><button id="plus" aria-label="Приблизить"><i data-icon="plus"></i></button><button id="minus" aria-label="Отдалить"><i data-icon="minus"></i></button><button id="home" aria-label="Весь парк"><i data-icon="fit"></i></button></div>
+<button id="locatePark" class="mapbtn" title="Показать меня на карте" aria-label="Я на карте" aria-pressed="false"><i data-icon="gps"></i></button>
 <button id="ruler" class="mapbtn" title="Расстояние по прямой" aria-label="Измерить расстояние" aria-pressed="false"><i data-icon="ruler"></i></button>
 <button id="visibility" class="mapbtn" title="Скрыть места" aria-label="Показывать места" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
-<div class="scale"><button id="north" title="Повернуть парк на 90°" aria-label="Повернуть на 90 градусов">С<svg viewBox="0 0 28 36"><path fill="currentColor" d="M14 1L2 34 14 26 26 34Z"/><path fill="#f3f5dc" d="M14 5V24L22 30Z"/></svg></button><div id="bar"></div></div>
+<div class="scale"><button id="north" title="Повернуть парк на 90°" aria-label="Повернуть на 90 градусов">С<svg viewBox="0 0 28 36"><path fill="currentColor" d="M14 1L2 34 14 26 26 34Z"/><path fill="#f3f5dc" d="M14 5V24L22 30Z"/></svg></button><div class="cam-pad" role="group" aria-label="Поворот и наклон камеры"><button id="rotL" type="button" title="Повернуть влево (Q)" aria-label="Повернуть влево">⟲</button><button id="rotR" type="button" title="Повернуть вправо (E)" aria-label="Повернуть вправо">⟳</button><button id="tiltBtn" type="button" title="Изменить наклон 3D (R/F)" aria-label="Переключить наклон 3D">42°</button></div><div id="bar"></div></div>
 <span id="caption">Иллюстрация · Москва</span>
 <span id="viewAngle" hidden></span>
 <div id="tip" role="status" hidden></div>
 <div id="guide" hidden><button id="prev" aria-label="Назад"><i data-icon="left"></i></button><span></span><button id="next" aria-label="Дальше"><i data-icon="right"></i></button><button id="pause" aria-label="Пауза"></button><button id="end" aria-label="Завершить"><i data-icon="x"></i></button></div>
 </section>
 <section class="places">
-<button class="go" id="fly"></button><div id="selection" aria-live="polite" hidden><button id="clear" aria-label="Снять выделение"><i data-icon="x"></i></button><strong></strong><p></p></div>
+<div class="park-actions"><button class="go" id="fly"></button><button class="share-btn" id="sharePark" type="button" aria-label="Скопировать ссылку на парк">Поделиться</button></div><div id="selection" aria-live="polite" hidden><button id="clear" aria-label="Снять выделение"><i data-icon="x"></i></button><strong></strong><p></p></div>
 <div class="row"><h2>На карте и рядом</h2><small id="count"></small></div>
 <div id="cats"></div><div id="points"></div><a id="link" class="more">Подробнее о парке<i data-icon="arrow"></i></a>
 </section>
 <section class="bottom"><div id="legend"></div>
-<p id="gestures"><span class="mouse">Зажмите правую кнопку мыши. Двигайте вбок для поворота, вверх или вниз для наклона. Колесо меняет масштаб.</span><span class="touch">Поверните два пальца, чтобы развернуть карту. Ведите их вместе вверх или вниз для наклона. Разведите пальцы для приближения.</span> Кнопка «Весь парк» возвращает исходный вид.</p>
+<p id="gestures"><span class="mouse">Вращайте и наклоняйте правой кнопкой мыши или Shift + ЛКМ, кнопками ⟲ ⟳ 42° внизу слева, либо клавишами Q/E и R/F. Колесо меняет масштаб.</span><span class="touch">Поверните два пальца, чтобы развернуть карту. Ведите их вместе вверх или вниз для наклона. Разведите пальцы для приближения.</span> Кнопка «Весь парк» возвращает исходный вид.</p>
 <h2>Парки поблизости</h2><div id="near"></div></section>
 </main><footer>Контуры, дорожки и места · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>, <span id="sourceDate"></span> Точки и описания прогулок из Атласа. <span id="sources"></span><br>
 Деревья, миниатюры, сезоны и освещение условны. Расстояния по прямой. Доступность входов и состояние дорожек стоит проверить перед выходом. <a id="old" href="./">Все парки</a></footer>
@@ -191,27 +196,31 @@ body:has(#pending:not([hidden])) main,body:has(#pending:not([hidden])) footer{di
 'use strict';
 let data=[],sourceDate='',request=0;
 
-
 const $=s=>document.querySelector(s), map=$('#map'),cv=$('canvas'),ctx=cv.getContext('2d',{alpha:false}),q=$('#q'),list=$('#points');
 
 const ico={search:'M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
  box:'M12 2l10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10',plan:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17',
  plus:'M4 12h16M12 4v16',minus:'M4 12h16',fit:'M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6 M8 12h8M12 8v8',
+ gps:'M3 11l18-8-7 18-3-7-8-3z',
  ruler:'M2 16L16 2l6 6L8 22zM6 12l3 3m0-6 2 2m1-5 3 3',right:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',x:'M5 5l14 14M19 5L5 19',arrow:'M6 18L18 6M6 6h12v12',
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M4.6 4.6l1.5 1.5m11.8 11.8 1.5 1.5m0-14.8-1.5 1.5M6.1 17.9l-1.5 1.5',
  leaf:'M20 3C11 7 3 2 4 14q1 7 9 5 8-2 7-16ZM3 22l12-12M10 15l4 .3',snow:'M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3M3 7l18 10M4 11l3-2-1-4m14 8l-3 2 1 4M3 17 21 7M4 13l3 2-1 4m14-8l-3-2 1-4',moon:'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11ZM17 2v6m-3-3h6',fly:'M3 11l18-8-7 18-3-7zM11 14L21 3',city:'M2 21V8h7v13m0 0V3h8v18m0 0V11h5v10H2M5 12v1m0 3v1m8-10v1m0 3v1m0 3v1'};
 function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ico[k]+'"/></svg>'}
 document.querySelectorAll('i[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon));
-const cats={story:['Истории','#8354a5'],sight:['Памятные места','#a34932'],play:['Детям','#1662af'],wc:['Туалеты','#37576a'],food:['Еда','#ad581e'],view:['Виды','#08766b'],museum:['Музеи','#784395'],art:['Искусство','#b63761'],water:['Вода','#217a99']};
-const road={avenue:['Широкая дорожка или пешеходная улица','#fffbee'],paved:['Твёрдое покрытие','#fff8dc'],unknown:['Покрытие неизвестно','#d0d5bd'],unpaved:['Грунт','#c2935b'],boardwalk:['Настил','#9d7951'],steps:['Ступени','#ba5028']};
+const cats={story:['Истории','#d4a437'],sight:['Памятные места','#c44d38'],play:['Детям','#2674cc'],wc:['Туалеты','#426275'],food:['Еда','#d97724'],view:['Виды','#10897b'],museum:['Музеи','#7c52a8'],art:['Искусство','#c44170'],water:['Вода','#2088b8']};
+const lblTone={story:['#7c4e08','#ffe38f'],sight:['#24352d','#f4f6ff'],play:['#16447a','#a6d1ff'],wc:['#334857','#b8cbd8'],food:['#8f4506','#ffbe76'],view:['#09594f','#8ce8dc'],museum:['#4f2c73','#dec4ff'],art:['#7c1d43','#ffb3d0'],water:['#10557a','#9ee2ff']};
+const PRIMARY=new Set(['story','sight','museum','view']);
+const FEATURED=['vystavka-dostizheniy-narodnogo-hozyaystva','park-gorkogo','muzey-zapovednik-tsaritsyno','park-sokolniki','muzey-zapovednik-kolomenskoe','park-zaryade','botanicheskiy-sad','z-arhangelskoe'];
+const road={avenue:['Широкая дорожка или пешеходная улица','#fffbee'],paved:['Твёрдое покрытие','#fff8dc'],unknown:['Покрытие неизвестно','#b7c4ac'],unpaved:['Грунт','#c2935b'],boardwalk:['Настил','#9d7951'],steps:['Ступени','#ba5028']};
 const times=[
  ['Лето','sun','#e4ede3','#fbf7e9','#acd46b','#80bc69','#448354','#38abbb','#90dae0',['#2d8153','#60a53f','#388d67','#6aae53','#397f46','#99b832']],
  ['Осень','leaf','#f1e4d1','#fdf5db','#e4b85e','#c5ad62','#a8793a','#4aa0a9','#a8d7ce',['#ba402a','#dc711b','#cf9a0a','#a54e23','#e4ae1d','#858637']],
  ['Зима','snow','#cadfe6','#f4f9fa','#e7f2ef','#bbd8e6','#82aac4','#72b2cc','#bbecf8',['#759aaa','#90abb9','#8baec1','#438779','#6f929e','#8eafca']],
- ['Сумерки','moon','#11273c','#23465c','#39786d','#215d59','#123b3d','#226997','#61abc9',['#155452','#237160','#27566d','#29556a','#188479','#32675c']]
+ ['Сумерки','moon','#0b162d','#142644','#275c58','#164042','#0e2b34','#1d5685','#559bc4',['#164e4d','#1f6b5a','#234d63','#264d61','#15756b','#2c5f55']]
 ];
 const clamp=(a,b,c)=>Math.min(c,Math.max(a,b)),TAU=2*Math.PI;
 const fmt=d=>d>=1000?(d/1000).toFixed(1).replace('.',',')+' км':Math.round(d)+' м';
+const fmtWalk=d=>fmt(d)+' · ~'+Math.max(1,Math.round(d/75))+' мин пешком';
 const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/["«»]/g,'');
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function btn(parent,html,f,cls=''){let e=document.createElement('button');e.innerHTML=html;e.onclick=f;e.className=cls;parent.append(e);return e}
@@ -225,9 +234,10 @@ function bounds(arr){
  for(let [x,y] of arr){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
  return [a,b,c,d]
 }
-let park,W,H,dpr,land,trails,lakes,rivers,trees,grass,gravel,blocks,ways,boundsXY;
-let selected=-1,filter='',points=[],markers=[],labels=[],measure=false,dots=[],tour=[],step=-1,visible=true,autoplay=false,timer,hover=-1;
+let park,W,H,dpr,land,trails,lakes,rivers,trees,grass,gravel,blocks,ways,boundsXY,lanterns=[];
+let selected=-1,selectedBlock=null,filter='',points=[],markers=[],labels=[],measure=false,dots=[],tour=[],step=-1,visible=true,autoplay=false,timer,hover=-1;
 let season=0,mode='city',angle=0,factor=.74,cx=0,cy=0,z=1,base=1,bx=0,by=0,ay=0,anim=0,raf=0,compact=0;
+let gpsWatch=null,gpsUser=null;
 const DEG=Math.PI/180,defaultPitch=Math.acos(.74),maxPitch=69*DEG;
 let pitch=defaultPitch,elevation=1,manualView=false,angleHide;
 let cal,co,si,night=false;
@@ -236,6 +246,19 @@ function rot(x,y){return [x*co-y*si,x*si+y*co]}
 function screen(x,y){let [u,v]=rot(x-cx,y-cy);return [W/2+z*u,ay+z*v*factor]}
 function world(u,v){let x=(u-W/2)/z,y=(v-ay)/z/factor;return [cx+x*co+y*si,cy+y*co-x*si]}
 function trans(){ctx.translate(W/2,ay);ctx.scale(z,z*factor);ctx.rotate(angle);ctx.translate(-cx,-cy)}
+function buildingAt(wx,wy){
+ for(let k=blocks.length-1;k>=0;k--){
+  const b=blocks[k],[x0,y0,x1,y1]=b.box;
+  if(wx<x0||wx>x1||wy<y0||wy>y1)continue;
+  let inside=false,v=b.v;
+  for(let i=0,j=v.length-1;i<v.length;j=i++){
+   const [xi,yi]=v[i],[xj,yj]=v[j];
+   if((yi>wy)!==(yj>wy)&&wx<(xj-xi)*(wy-yi)/(yj-yi)+xi)inside=!inside
+  }
+  if(inside)return b
+ }
+ return null
+}
 function design(){
  const [x0,y0,x1,y1]=boundsXY,w=x1-x0,h=y1-y0,s=900/Math.max(w,h,1);
  let mask=document.createElement('canvas');mask.width=Math.ceil(w*s)+4;mask.height=Math.ceil(h*s)+4;
@@ -265,15 +288,39 @@ function form(){
  land=path(park.b,true);lakes=(w.p||[]).map(r=>path(r,true));rivers=path(w.l||[]);
  trails=Object.fromEntries(Object.entries(park.t).map(([k,v])=>[k,path(v)]));
  ways=park.roads||[];
- blocks=(park.houses||[]).map(([f,v,m])=>({f,v,m,p:path([v],true)}));
+ blocks=(park.houses||[]).map(([f,v,m=0,inside=0,roof=''],idx)=>{
+  let ring=v;
+  if(ring.reduce((s,[x,y],i)=>{const [u,t]=ring[(i+1)%ring.length];return s+x*t-y*u},0)<0)ring=ring.slice().reverse();
+  const [x0,y0,x1,y1]=bounds(ring);
+  return {f,v:ring,m,inside,roof,idx,c:[(x0+x1)/2,(y0+y1)/2],rad:Math.hypot(x1-x0,y1-y0)/2,box:[x0,y0,x1,y1],p:path([ring],true)}
+ });
+ // Precompute street lamp coordinates along avenues and paved paths (~48 m spacing)
+ lanterns=[];
+ const lGrid=new Set();
+ for(const kind of ['avenue','paved']){
+  for(const seg of park.t[kind]||[]){
+   let acc=20;
+   for(let i=1;i<seg.length;i++){
+    const [x1,y1]=seg[i-1],[x2,y2]=seg[i],len=Math.hypot(x2-x1,y2-y1);
+    if(len<1)continue;
+    while(acc<len&&lanterns.length<220){
+     const t=acc/len,lx=x1+(x2-x1)*t,ly=y1+(y2-y1)*t;
+     const gk=Math.round(lx/28)+','+Math.round(ly/28);
+     if(!lGrid.has(gk)){lGrid.add(gk);lanterns.push([lx,ly])}
+     acc+=48;
+    }
+    acc-=len;
+   }
+  }
+ }
  boundsXY=bounds(park.b.flat());
  design();
 }
 function projectCamera(){
  co=Math.cos(angle);si=Math.sin(angle);factor=Math.cos(pitch);
  elevation=Math.sin(pitch)/Math.sin(defaultPitch);
- // North is projected onto the tilted ground like the paths.
  $('#north').style.transform='rotate('+Math.atan2(si,co*factor)+'rad)';
+ const tb=$('#tiltBtn');if(tb)tb.textContent=Math.round(pitch/DEG)+'°';
 }
 function fit(){
  projectCamera();
@@ -288,7 +335,6 @@ function orient(){
  $('#viewAngle').hidden=true;
  angle=0;if(!W||mode==='flat')return;
  let best=-1,view=0;
- // Project the real outline in a few directions, including north-up.
  const exterior=[...park.b.flat(),...park.p];
  for(let deg of [0,-15,15,30,-30,45,-45,60,-60,75,-75,90]){
   let a=deg*Math.PI/180,u=Math.cos(a),v=Math.sin(a);
@@ -334,33 +380,32 @@ function backdrop(){
 }
 function streetLayer(){
  let roadPath=path(ways.map(v=>v[1]));ctx.save();trans();
- const width=clamp(4,z*10,20);
- ctx.strokeStyle=night?'#24394e':'#c3c4b8';ctx.lineWidth=(width+2)/z;ctx.stroke(roadPath);
- ctx.strokeStyle=night?'#516171':'#fffdf4';ctx.lineWidth=width/z;ctx.stroke(roadPath);
- ctx.restore();
-}
-function houses(){
- let iso=mode==='city',paint=night?'#648198':'#f9f8ef';
- let stack=blocks.map(({v,f,m})=>({f,m,a:v.map(([x,y])=>screen(x,y))})).sort((a,b)=>a.a[0][1]-b.a[0][1]);
- for(let {f,m,a} of stack){
-  let h=iso?(m||f*3)*z*Math.sin(pitch):0;
-  let p=path([a],true);ctx.save();ctx.translate(h*.42+1,2);ctx.fillStyle='#15364b23';ctx.fill(p);ctx.restore();
-  if(iso){for(let i=0;i<a.length;i++){let [x,y]=a[i],[u,v]=a[(i+1)%a.length];poly([[x,y],[u,v],[u,v-h],[x,y-h]],night?'#385569':u>x?'#bbbfbf':'#a1adb0')}}
-  ctx.save();ctx.translate(0,-h);ctx.fillStyle=paint;ctx.fill(p);ctx.strokeStyle=night?'#496477':'#c0c6c3';ctx.lineWidth=.8;ctx.stroke(p);ctx.restore()
+ const width=clamp(4,z*10.5,22);
+ ctx.strokeStyle=night?'#132238':'#b6b8ab';ctx.lineWidth=(width+3)/z;ctx.stroke(roadPath);
+ ctx.strokeStyle=night?'#354666':'#fbfaf2';ctx.lineWidth=width/z;ctx.stroke(roadPath);
+ if(z>=0.45){
+  ctx.setLineDash([7/z,9/z]);
+  ctx.strokeStyle=night?'#7c95c255':'#c2c3b5aa';
+  ctx.lineWidth=Math.max(.8,width*.11)/z;
+  ctx.stroke(roadPath);
+  ctx.setLineDash([]);
  }
+ ctx.restore();
 }
 function terrain(){
  const relief=(mode==='city'&&!ways.length&&!blocks.length),depth=relief?(compact?11:19)*Math.min(1.35,z/base)*elevation:0;
  if(depth>.1){
-  ctx.save();ctx.translate(5,depth+6);trans();ctx.fillStyle=night?'#081830':'#395537';ctx.shadowColor=night?'#07192b':'#1e453779';ctx.shadowBlur=28*dpr;ctx.fill(land,'evenodd');ctx.restore();
+  ctx.save();ctx.translate(5,depth+6);trans();ctx.fillStyle=night?'#071426':'#395537';ctx.shadowColor=night?'#050f1e':'#1e453779';ctx.shadowBlur=28*dpr;ctx.fill(land,'evenodd');ctx.restore();
   for(let i=depth+4*elevation;i>=1;i-=1.5){
-   ctx.save();ctx.translate(0,i);trans();ctx.fillStyle=night?'#0c353b':i>=depth?'#886844':i>depth*.65?'#bb956a':i>depth*.34?'#d8b27d':'#7c9645';
+   ctx.save();ctx.translate(0,i);trans();ctx.fillStyle=night?'#0d2f3a':i>=depth?'#886844':i>depth*.65?'#bb956a':i>depth*.34?'#d8b27d':'#7c9645';
    ctx.fill(land,'evenodd');ctx.restore()
   }
+ }else if(mode==='city'){
+  ctx.save();ctx.translate(3,4);trans();ctx.fillStyle=night?'#040a1860':'#1b3c3224';ctx.fill(land,'evenodd');ctx.restore();
  }
  ctx.save();trans();
  let [a,b,c,d]=boundsXY,g=ctx.createLinearGradient(a,b,c,d);g.addColorStop(0,cal[4]);g.addColorStop(1,cal[5]);ctx.fillStyle=g;ctx.fill(land,'evenodd');
- ctx.lineWidth=(relief?1.5:2)/z;ctx.strokeStyle=cal[6];ctx.stroke(land);
+ ctx.lineWidth=(relief?1.6:2.4)/z;ctx.strokeStyle=cal[6];ctx.stroke(land);
  ctx.save();ctx.clip(land,'evenodd');
  let m=Math.max(c-a,d-b)/900;
  for(let [x,y,size] of gravel){
@@ -375,7 +420,7 @@ function terrain(){
  for(let p of lakes){
   ctx.fillStyle=cal[7];ctx.fill(p,'evenodd');ctx.strokeStyle=cal[8];ctx.lineWidth=2/z;ctx.stroke(p);
   ctx.save();ctx.clip(p,'evenodd');ctx.translate(0,2/z);ctx.strokeStyle='#00566f4d';ctx.lineWidth=2/z;ctx.stroke(p);
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.strokeStyle='#eeffff74';ctx.lineWidth=1;ctx.beginPath();
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.strokeStyle=night?'#ffd86b3a':'#eeffff74';ctx.lineWidth=1;ctx.beginPath();
   for(let j=0;j<H;j+=14)for(let l=(j*19)%38;l<W;l+=42){ctx.moveTo(l,j);ctx.lineTo(l+8,j);ctx.moveTo(l+10,j-2);ctx.lineTo(l+14,j-2)}
   ctx.stroke();ctx.restore()
  }
@@ -383,17 +428,29 @@ function terrain(){
  let weight=clamp(.24,Math.pow(z/base,.4)*(compact?.68:1)*Math.pow(490/Math.max(300,d-b,c-a),.32),4.3);
  for(let pass=0;pass<2;pass++)for(let k of ['unknown','unpaved','paved','avenue','boardwalk','steps']){
    let p=trails[k];if(!p)continue;
-   let w=k==='avenue'?6.8:k==='paved'?4.3:k==='boardwalk'?3.5:k==='unpaved'?2.15:2.7;
-   ctx.lineWidth=Math.max(.56,(pass?w:w+1.6)*weight)/z;
-   ctx.strokeStyle=pass?(night?(k==='paved'?'#ffcd87':k==='steps'?'#ff8570':'#bfa487'):season===2&&k==='paved'?'#fdfcf8':road[k][1]):night?'#515344':'#38573456';
+   let w=k==='avenue'?7.2:k==='paved'?4.3:k==='boardwalk'?3.5:k==='unpaved'?2.15:2.4;
+   ctx.lineWidth=Math.max(.56,(pass?w:w+1.9)*weight)/z;
+   ctx.strokeStyle=pass?(night?(k==='paved'?'#ffcd87':k==='avenue'?'#f7d996':k==='steps'?'#ff8570':k==='unknown'?'#6d857e':'#bfa487'):season===2&&k==='paved'?'#fdfcf8':road[k][1]):night?'#203744':'#38573466';
+   if(pass&&k==='unknown')ctx.setLineDash([3/z,4/z]);
    ctx.stroke(p);
+   if(pass&&k==='unknown')ctx.setLineDash([]);
    if(pass&&k==='unpaved'&&weight>.7){ctx.setLineDash([2/z,3/z]);ctx.lineWidth=.85/z;ctx.strokeStyle='#785639';ctx.stroke(p);ctx.setLineDash([])}
    if(pass&&k==='avenue'&&weight>.8){ctx.setLineDash([4/z,5/z]);ctx.lineWidth=1/z;ctx.strokeStyle='#948b796b';ctx.stroke(p);ctx.setLineDash([])}
    if(pass&&['steps','boardwalk'].includes(k)&&weight>.62){ctx.setLineDash([.9/z,2.1/z]);ctx.strokeStyle='#ffeabe';ctx.stroke(p);ctx.setLineDash([])}
  }
- ctx.restore()
+ ctx.restore();
+ if(night&&lanterns.length){
+  const glowR=clamp(6,13*Math.pow(z/base,.45),24),close=z/base>=1.8;
+  for(const [lx,ly] of lanterns){
+   const [sx,sy]=screen(lx,ly);
+   if(sx<-glowR||sx>W+glowR||sy<-glowR||sy>H+glowR)continue;
+   const lg=ctx.createRadialGradient(sx,sy,0,sx,sy,glowR);
+   lg.addColorStop(0,'rgba(255,216,112,.26)');lg.addColorStop(1,'rgba(255,216,112,0)');
+   ellipse(sx,sy,glowR,glowR*.72,lg);
+   if(close)ellipse(sx,sy-(mode==='city'?4:0),1.7,1.7,'#ffe99c');
+  }
+ }
 }
-
 
 let sprites={};
 function sprite(k,v){
@@ -414,7 +471,7 @@ function sprite(k,v){
   }
  }else{
    let h=k===0?10:8,w=k===0?5.5:8;
-   let x0=0,y0=-h-4;
+   let y0=-h-4;
    let g=c.createRadialGradient(-w*.54,y0-h*.59,.1,0,y0,h*1.16);
    g.addColorStop(0,tint(col,winter?.86:night?.24:.42));g.addColorStop(.52,winter?'#dcebf1':col);g.addColorStop(1,tint(col,-.48));
    for(let i=0;i<11;i++){let a=TAU*i/11,s=.6+r()*.12;cir(Math.cos(a)*w*s,y0+Math.sin(a)*h*s,w*.44,h*.4,g)}
@@ -426,23 +483,110 @@ function sprite(k,v){
  }
  sprites[name]=canvas;return canvas
 }
-function vegetation(){
- if(mode==='flat')return;
- let objects=[],power=z/base,sz=clamp(5,Math.max(...[boundsXY[2]-boundsXY[0],boundsXY[3]-boundsXY[1]])*z/900*16,70);
- let ratio=mode==='city'?.75:1;
- for(let t of trees){
-   if(t.level>Math.min(1,(compact?.28:.47)*power**.45))continue;
-   let [x,y]=screen(t.x,t.y),s=sz*t.size*ratio;
-   if(x<-s||x>W+s||y<-s||y>H+s)continue;
-   objects.push({x,y,s,k:t.k,v:Math.floor(t.seed*3)})
- }
- objects.sort((a,b)=>a.y-b.y);
- for(let {x,y,s} of objects)ellipse(x+s*.18,y+.8,s*.34,s*.114,night?'#01182c56':'#27501942',-.25);
- for(let {x,y,s,k,v} of objects)ctx.drawImage(sprite(k,v),x-s*.463,y-s*1.1,s,s*1.22);
- if(night)for(let {x,y,s,k,v} of objects)if(v===2&&k<3){let gradient=ctx.createRadialGradient(x+5,y,0,x+5,y,6);
- gradient.addColorStop(0,'#ffec8a');gradient.addColorStop(1,'#ffe99500');ellipse(x+5,y,6,6,gradient)}
+function ridge(b,points,h){
+ const type=b.roof;
+ if(!type||!h||z<.24||type==='d')return null;
+ let ring=points.slice();
+ if(ring.length>4&&ring[0][0]===ring.at(-1)[0]&&ring[0][1]===ring.at(-1)[1])ring.pop();
+ if(ring.length!==4)return null;
+ const len=([x,y],[u,v])=>Math.hypot(x-u,(y-v)/Math.max(.25,factor));
+ if(len(ring[0],ring[1])<len(ring[1],ring[2]))ring.push(ring.shift());
+ const [a,b1,c,d]=ring,short=len(a,d),long=len(a,b1);
+ if(short<2||Math.abs(short-len(b1,c))>short*.18||Math.abs(long-len(c,d))>long*.18)return null;
+ const rise=Math.min(short*.26*Math.sin(pitch),h*.28,4.2*z*Math.sin(pitch));
+ const t=type==='p'?.5:type==='h'?Math.min(.5,short/long*.5):0;
+ const peaks=[t,1-t].map(f=>a.map((_,j)=>((1-f)*(a[j]+d[j])+f*(b1[j]+c[j]))/2-(j?h:0)));
+ return {rise,peaks,ring}
 }
-function model(x,y,kind,sz){
+function drawFacade(start,end,h,b,wallLight,wallShade){
+ const [x,y]=start,[u,v]=end,w=x-u;
+ if(w<.2)return;
+ const wall=new Path2D();
+ wall.moveTo(x,y);wall.lineTo(u,v);wall.lineTo(u,v-h);wall.lineTo(x,y-h);wall.closePath();
+ const ang=Math.atan2(y-v,w);
+ const shadeT=clamp(0,(.55+Math.sin(ang)*.38),1);
+ const topC=shadeT>.55?wallShade:wallLight;
+ const midY=(y+v)/2;
+ const fg=ctx.createLinearGradient(0,midY-h,0,midY);
+ fg.addColorStop(0,topC);
+ fg.addColorStop(1,night?'#0d182d':b.inside?'#9c8868':'#889493');
+ ctx.fillStyle=fg;
+ ctx.fill(wall);
+ // Warm architectural uplight for park pavilions in twilight
+ if(night&&b.inside&&h>5){
+  const ug=ctx.createLinearGradient(0,midY,0,midY-h*.72);
+  ug.addColorStop(0,'rgba(255,216,107,.24)');ug.addColorStop(1,'rgba(255,216,107,0)');
+  ctx.fillStyle=ug;ctx.fill(wall);
+ }
+ const fl=b.f||Math.max(1,Math.round((b.m||3.6)/3.2));
+ if(h>=7&&w>3&&fl>0&&(z>=0.42||b.inside)){
+  const slope=(y-v)/w;
+  ctx.save();ctx.translate(u,v-h);ctx.transform(1,slope,0,1,0,0);
+  const step=h/fl,span=Math.hypot(w,(y-v)/Math.max(.25,factor))/z;
+  const cols=Math.max(1,Math.round(span/3.8)),bay=w/cols;
+  if(step>=2.1&&bay>=1.8&&span>=2){
+   for(let j=0;j<fl;j++)for(let n=0;n<cols;n++){
+    const left=(n+.22)*bay,top=(j+.22)*step,litWin=night&&((b.idx*131+j*17+n*31)%11<(b.inside?6:4));
+    ctx.fillStyle=litWin?'#ffd86be0':night?'#0b1528c4':'#4353625c';
+    ctx.fillRect(left,top,bay*.56,step*.52);
+   }
+  }else if(step>1.2){
+   ctx.fillStyle=night?'#ffd86b5e':'#4a5a683a';
+   for(let j=0;j<fl;j++)ctx.fillRect(0,(j+.28)*step,w,step*.46);
+  }
+  ctx.fillStyle=night?'#08102166':'#2d3f3d28';ctx.fillRect(0,0,w,Math.min(1.8,step*.18));
+  ctx.restore();
+ }
+ ctx.strokeStyle=night?'#13223b88':'#5c6b6640';ctx.lineWidth=.6;ctx.stroke(wall);
+}
+function drawBuilding(b,a,h){
+ const ins=b.inside===1,winter=season===2;
+ const roofCol=night?(ins?'#3e597a':'#2b405a'):winter?(ins?'#f4f8fb':'#e2ebf0'):(ins?'#fcf6ea':'#e6e9e2');
+ const wallL=night?(ins?'#2e4666':'#21344d'):(ins?'#efe2ca':'#d2d8d4');
+ const wallS=night?(ins?'#1f314b':'#18273c'):(ins?'#cbb99b':'#b4bfbd');
+ const top=h>0?ridge(b,a,h):null,eaves=h-(top?.rise||0);
+ if(eaves>0.2){
+  const faces=[];
+  for(let i=0;i<a.length;i++){
+   const s=a[i],e=a[(i+1)%a.length];
+   if(s[0]>e[0])faces.push([s,e,s[1]+e[1]]);
+  }
+  faces.sort((p,q)=>p[2]-q[2]);
+  for(const [s,e] of faces)drawFacade(s,e,eaves,b,wallL,wallS);
+ }
+ const roofPts=a.map(([u,v])=>[u,v-eaves]);
+ const roof=path([roofPts],true);
+ const [rx0,ry0,rx1,ry1]=bounds(roofPts);
+ const rg=ctx.createLinearGradient(rx0,ry0,rx1,ry1);
+ rg.addColorStop(0,roofCol);
+ rg.addColorStop(1,night?(ins?'#2b405c':'#1d2e44'):winter?'#dce6ec':ins?'#ebe0cb':'#d5dad3');
+ ctx.fillStyle=rg;ctx.fill(roof);
+ if(eaves>10&&z>.5&&!top){
+  ctx.save();ctx.clip(roof);ctx.strokeStyle=night?'#101d3288':'#8a969044';ctx.lineWidth=Math.min(4.5,z*1.5);ctx.stroke(roof);ctx.restore();
+ }
+ ctx.strokeStyle=b===selectedBlock?'#FFD86B':night?(ins?'#6889b0':'#496280'):season===1&&ins?'#d9a84e':ins?'#b7a88e':'#a8b3ae';ctx.lineWidth=b===selectedBlock?2.2:1.05;ctx.stroke(roof);
+ // Roof skylight / penthouse volume for large flat-roofed buildings at close zoom
+ if(b.rad>=16&&z>=0.46&&!top&&h>8&&b.roof!=='d'){
+  const [sx,sy]=screen(...b.c),rw=clamp(4,b.rad*z*.24,18),rh=rw*Math.max(.45,factor),lh=Math.min(4.5,h*.14);
+  poly([[sx-rw,sy-eaves],[sx+rw,sy-eaves],[sx+rw,sy-eaves-lh],[sx-rw,sy-eaves-lh]],wallL);
+  poly([[sx-rw,sy-eaves-lh],[sx+rw,sy-eaves-lh],[sx+rw*.85,sy-eaves-lh-rh*.6],[sx-rw*.85,sy-eaves-lh-rh*.6]],night?'#4b698c':'#f4f2e8');
+ }
+ if(top){
+  const [u,v]=top.peaks,peaks=[u,v,v,u],ring=top.ring.map(([x,y])=>[x,y-eaves]);
+  for(const i of [0,1,2,3].sort((i,j)=>ring[i][1]+ring[(i+1)%4][1]-ring[j][1]-ring[(j+1)%4][1])){
+   const j=(i+1)%4,plane=path([[ring[i],ring[j],peaks[j],peaks[i]]],true);
+   ctx.fillStyle=roofCol;ctx.fill(plane);
+   ctx.fillStyle=ring[i][0]>ring[j][0]?(night?'#0d192e66':'#2c3b362b'):(night?'#6b8bb533':'#ffffff45');
+   ctx.fill(plane);
+   ctx.strokeStyle=night?'#182944':'#7e8b8566';ctx.lineWidth=.65;ctx.stroke(plane);
+  }
+ }else if(b.roof==='d'&&h>2&&z>.32){
+  const [sx,sy]=screen(...b.c),rx=clamp(4,b.rad*z*.36,24),ry=rx*Math.max(.45,factor);
+  ellipse(sx,sy-eaves,rx,ry,night?'#4b698c':'#dfd3ba');
+  ellipse(sx-rx*.15,sy-eaves-ry*.35,rx*.78,ry*.78,night?'#6285ad':'#f5ebd6');
+ }
+}
+function model(x,y,kind,sz,name=''){
  ctx.save();ctx.translate(x,y);ctx.scale(sz,sz);
  let winter=season===2,lit=night?'#ffd36b':'#f9eacf';
  function slab(x,y,w,h,d,c){
@@ -451,7 +595,18 @@ function model(x,y,kind,sz){
   poly([[x,y-h],[x+w,y-h],[x+w+d,y-h-d*.58],[x+d,y-h-d*.58]],tint(c,.38))
  }
  ellipse(3,3,18,6,'#24402f52',-.18);
- if(kind==='play'){
+ const isFountain=kind==='water'||/фонтан|дружба народов|каменный цветок/i.test(name);
+ if(isFountain){
+  if(night)ellipse(0,-3,21,10,'rgba(255,216,107,.16)');
+  ellipse(0,0,18,8,'#b39472');ellipse(0,-3,18,8,'#f0e2ca');ellipse(0,-3,14.5,6.2,'#46a7b8');
+  ellipse(0,-6,8,3.6,night?'#e0b862':'#d4c29a');ellipse(0,-8,7,3,'#6ad2e3');
+  line(0,-8,0,-17,'#e9be63',3.2);
+  ellipse(0,-17,4.2,2,'#ffe496');
+  for(const dx of [-5,-2.5,2.5,5]){
+   ctx.beginPath();ctx.moveTo(0,-17);ctx.quadraticCurveTo(dx,-24,dx*1.7,-8);
+   ctx.strokeStyle='rgba(195,244,255,.82)';ctx.lineWidth=1.35;ctx.stroke();
+  }
+ }else if(kind==='play'){
    ellipse(0,0,18,8,'#ce9751');ellipse(0,-1.7,18,8,winter?'#e1e9ee':'#f2ca76');
    for(let dx of [-10,-2])line(dx,-3,dx,-16,'#732e21',2.2);
    slab(-11,-9,10,2,4,'#cf6039');
@@ -462,10 +617,9 @@ function model(x,y,kind,sz){
  }else if(kind==='sight'||kind==='art'){
    slab(-12,5,18,3,7,'#c7ab8a');slab(-8,0,12,4,5,'#b7b1a2');
    poly([[-5,-4],[2,-4],[1,-23],[-1.5,-27],[-4,-22]],'#ece2c8');poly([[2,-4],[5,-6],[4,-23],[-1.5,-27],[1,-23]],'#8b978d')
- }else if(kind==='view'||kind==='water'){
+ }else if(kind==='view'){
    ellipse(0,0,15,7,'#bc9771');ellipse(0,-3,15,7,'#ffecd3');ellipse(0,-3,12,5,'#61b8c2');
-   if(kind==='view'){line(-8,-3,-5,-16,'#234758',3);line(-3,-16,10,-20,'#234758',5);line(9,-23,10,-17,'#528da1',3)}
-   else{line(0,-3,0,-12,'#6aecff',2);ellipse(0,-14,2,2,'#aae6fb')}
+   line(-8,-3,-5,-16,'#234758',3);line(-3,-16,10,-20,'#234758',5);line(9,-23,10,-17,'#528da1',3);
  }else{
    let c=kind==='wc'?'#478585':kind==='food'?'#d35c3a':'#566cac';
    slab(-11,4,16,13,7,'#ffdfaa');slab(-12,-9,18,3,8,c);
@@ -475,47 +629,178 @@ function model(x,y,kind,sz){
  }
  ctx.restore()
 }
-function placeDots(){
- markers=[];labels=[];
+function drawCatIcon(k,x,y,r,inkCol){
+ ctx.save();ctx.translate(x,y);ctx.strokeStyle=inkCol;ctx.fillStyle=inkCol;ctx.lineWidth=1.55;ctx.lineCap='round';ctx.lineJoin='round';
+ const s=r*.52;
+ if(k==='wc'){
+  ctx.font='700 '+Math.round(r*.72)+'px Plex';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('WC',0,.5);
+ }else if(k==='food'){
+  ctx.beginPath();ctx.moveTo(-s*.5,-s);ctx.lineTo(-s*.5,s);ctx.moveTo(-s*.85,-s);ctx.lineTo(-s*.85,-s*.15);ctx.lineTo(-s*.15,-s*.15);ctx.lineTo(-s*.15,-s);
+  ctx.moveTo(s*.55,-s);ctx.lineTo(s*.55,s);ctx.moveTo(s*.55,-s);ctx.quadraticCurveTo(s*1.05,-s*.4,s*.55,0);ctx.stroke();
+ }else if(k==='museum'){
+  ctx.beginPath();ctx.moveTo(-s,-.2*s);ctx.lineTo(0,-s);ctx.lineTo(s,-.2*s);ctx.closePath();
+  ctx.moveTo(-s*.85,s);ctx.lineTo(s*.85,s);
+  ctx.moveTo(-s*.6,0);ctx.lineTo(-s*.6,s);ctx.moveTo(0,0);ctx.lineTo(0,s);ctx.moveTo(s*.6,0);ctx.lineTo(s*.6,s);ctx.stroke();
+ }else if(k==='view'){
+  ctx.beginPath();ctx.moveTo(-s*1.05,0);ctx.quadraticCurveTo(0,-s*1.05,s*1.05,0);ctx.quadraticCurveTo(0,s*1.05,-s*1.05,0);ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,s*.34,0,TAU);ctx.fill();
+ }else if(k==='water'){
+  ctx.beginPath();ctx.moveTo(0,-s);ctx.quadraticCurveTo(s*.95,s*.1,0,s);ctx.quadraticCurveTo(-s*.95,s*.1,0,-s);ctx.fill();
+ }else if(k==='play'){
+  ctx.beginPath();ctx.moveTo(-s*.9,s*.8);ctx.lineTo(-s*.35,-s*.7);ctx.lineTo(s*.25,-s*.7);ctx.lineTo(s*.9,s*.8);ctx.moveTo(-s*.55,.1*s);ctx.lineTo(s*.55,.1*s);ctx.stroke();
+ }else if(k==='art'){
+  ctx.beginPath();ctx.moveTo(0,-s);ctx.lineTo(s*.8,0);ctx.lineTo(0,s);ctx.lineTo(-s*.8,0);ctx.closePath();ctx.stroke();
+ }else{
+  ctx.beginPath();
+  for(let j=0;j<10;j++){
+   const rad=j%2?s*.44:s*.98,ang=j*Math.PI/5-Math.PI/2;
+   j?ctx.lineTo(Math.cos(ang)*rad,Math.sin(ang)*rad):ctx.moveTo(Math.cos(ang)*rad,Math.sin(ang)*rad);
+  }
+  ctx.closePath();ctx.fill();
+ }
+ ctx.restore();
+}
+function hudZones(){
+ const mRect=map.getBoundingClientRect(),zones=[];
+ for(const s of ['.modes','.weather','.map-lenses','.scale','.zoom','#locatePark','#ruler','#visibility','#caption','#guide','#tip']){
+  const el=$(s);if(!el||el.hidden)continue;
+  const r=el.getBoundingClientRect();
+  if(r.width>0&&r.height>0)zones.push([r.left-mRect.left-4,r.top-mRect.top-4,r.right-mRect.left+4,r.bottom-mRect.top+4]);
+ }
+ return zones
+}
+function prepareMarkers(){
+ markers=[];
  if(!visible)return;
  const scale=Math.min(1.45,Math.pow(z/base,.42))*(compact?.74:1);
- let busy=points.length>28;
- let stepPx=(compact?33:39)*(busy&&z/base<2.8?(compact?1.50:1.75):1),flat=mode==='flat';
- let order=points.slice().sort((i,j)=>(j===selected)-(i===selected));
- for(let i of order){
-  let [u,v,k]=park.p[i],[x,y]=screen(u,v);
+ const flat=mode==='flat',detail=z/base>=2.2||filter!==''||park.p.length<=24;
+ const stepPx=(compact?32:38)*(park.p.length>28&&z/base<2.8?(compact?1.45:1.68):1);
+ const order=points.slice().sort((i,j)=>(j===selected)-(i===selected)||(j===hover)-(i===hover));
+ for(const i of order){
+  const [u,v,k]=park.p[i];
+  if(!detail&&i!==selected&&i!==hover&&!PRIMARY.has(k))continue;
+  const [x,y]=screen(u,v);
   if(x<-26||x>W+26||y<-25||y>H+36)continue;
-  const sy=y-(flat?0:34*scale);
-  let group=markers.find(m=>Math.hypot(m.x-x,m.sy-sy)<stepPx);
+  const sy=y-(flat?0:30*scale);
+  const group=markers.find(m=>Math.hypot(m.x-x,m.sy-sy)<stepPx);
   if(group&&i!==selected){group.count++;continue}
-  markers.push({i,x,y,sy,k,count:1})
+  markers.push({i,x,y,sy,k,count:1,u,v,scale,name:park.p[i][3]})
  }
- ctx.font='600 13px Plex';ctx.textAlign='center';ctx.textBaseline='alphabetic';
- if(!flat)for(let m of markers.slice().sort((a,b)=>a.y-b.y))if(m.count===1||m.i===selected)model(m.x,m.y,m.k,scale);
- for(let {i,x,y,sy,k,count} of markers.slice().reverse()){
-  let sel=i===selected,cluster=count>1&&!sel,r=sel?17:compact?12:14;
-  let col=cats[k][1];if(sel)ellipse(x,sy,r+7,r+7,'#ffbd337d');
-  ctx.shadowColor='#172b4266';ctx.shadowBlur=6*dpr;ctx.shadowOffsetY=2*dpr;
-  ellipse(x,sy,r+2,r+2,'#fffef7');ctx.shadowColor='transparent';ctx.shadowOffsetY=0;ctx.shadowBlur=0;
-  if(cluster)ellipse(x+2,sy-2,r+2,r+2,'#fffef7');
-  ellipse(x,sy,r,r,cluster?'#173e37':col);
-  ctx.fillStyle='#fff';ctx.font='600 '+(cluster||i>98?11:13)+'px Plex';ctx.fillText(cluster?'×'+count:String(i+1),x,sy+4);
+ const countEl=$('#count');
+ if(countEl){
+  countEl.textContent=!points.length?'':!detail?points.length+' · приблизьте для кафе и WC':points.length+' из '+park.p.length;
  }
- let taken=markers.map(m=>[m.x-17,m.sy-18,m.x+17,m.sy+20]);
- for(let {i,x,y,sy,k,count} of markers){
-  const sel=i===selected;
-  if(i!==hover&&!sel&&(count>1||z/base<(compact?2.45:1.55)||labels.length>=12))continue;
-  let name=count>1&&!sel?'Приблизить · '+count:park.p[i][3];let limit=Math.min(sel?240:146,W*.65);
-  ctx.font='600 '+(sel?14:12)+'px Plex';let orig=name;while(ctx.measureText(name).width>limit-10&&name.length>1)name=name.slice(0,-1);
+}
+function scene3d(){
+ const iso=mode==='city',items=[],visTrees=[];
+ const sinP=Math.sin(pitch);
+ for(const b of blocks){
+  const [sx,sy]=screen(...b.c),pad=b.rad*z+2;
+  const metres=b.m||(b.f?b.f*3:b.inside?3.6:1.6),h=iso?metres*z*sinP:0;
+  if(sx+pad<0||sx-pad>W||sy+pad<0||sy-pad-h>H)continue;
+  const a=b.v.map(([x,y])=>screen(x,y));
+  const ys=a.map(p=>p[1]);
+  items.push({kind:'b',y:(Math.max(...ys)+sy)/2,b,a,h});
+ }
+ if(iso){
+  const power=z/base,sz=clamp(5,Math.max(boundsXY[2]-boundsXY[0],boundsXY[3]-boundsXY[1])*z/900*16,70);
+  for(const t of trees){
+   if(t.level>Math.min(1,(compact?.28:.47)*power**.45))continue;
+   const [x,y]=screen(t.x,t.y),s=sz*t.size*.75;
+   if(x<-s||x>W+s||y<-s||y>H+s)continue;
+   visTrees.push({x,y,s});
+   items.push({kind:'t',y,x,s,k:t.k,v:Math.floor(t.seed*3)});
+  }
+ }
+ if(iso&&visible&&(z/base>=1.55||selected>=0)){
+  let shown=0;
+  for(const m of markers){
+   if(m.count>1&&m.i!==selected)continue;
+   if(m.i!==selected&&z/base<1.55)continue;
+   if(m.i!==selected&&shown>=18)continue;
+   if(['food','museum','wc'].includes(m.k)&&buildingAt(m.u,m.v))continue;
+   items.push({kind:'m',y:m.y+.5,m});shown++;
+  }
+ }
+ const shMul=season===1?[0.62,0.26]:season===2?[0.54,0.24]:[0.34,0.20];
+ const shCol=night?'#03091655':season===1?'#2e1d1030':season===2?'#2c4f702c':'#122c3d28';
+ for(const it of items){
+  if(it.kind==='b'&&it.h>1){
+   const {a,h,b}=it,dx=h*shMul[0],dy=h*shMul[1];
+   const sh=new Path2D();
+   a.forEach(([u,v],i)=>i?sh.lineTo(u+dx,v+dy):sh.moveTo(u+dx,v+dy));sh.closePath();
+   for(let i=0;i<a.length;i++){
+    const [u,v]=a[i],[r,s]=a[(i+1)%a.length];
+    if((r-u)*dy-(s-v)*dx>0){sh.moveTo(u,v);sh.lineTo(r,s);sh.lineTo(r+dx,s+dy);sh.lineTo(u+dx,v+dy);sh.closePath()}
+   }
+   ctx.fillStyle=night&&b.inside?'rgba(255,216,107,.06)':shCol;ctx.fill(sh);
+  }
+ }
+ for(const {x,y,s} of visTrees)ellipse(x+s*(season===1?.32:season===2?.28:.18),y+.8,s*(season===1?.44:season===2?.40:.34),s*.114,night?'#01182c56':season===1?'#3b2a1440':season===2?'#2b4a6838':'#27501942',-.25);
+ items.sort((a,b)=>a.y-b.y);
+ for(const it of items){
+  if(it.kind==='b')drawBuilding(it.b,it.a,it.h);
+  else if(it.kind==='t'){
+   ctx.drawImage(sprite(it.k,it.v),it.x-it.s*.463,it.y-it.s*1.1,it.s,it.s*1.22);
+   if(night&&it.v===2&&it.k<3){
+    const g=ctx.createRadialGradient(it.x+5,it.y,0,it.x+5,it.y,6);
+    g.addColorStop(0,'#ffec8a');g.addColorStop(1,'#ffe99500');ellipse(it.x+5,it.y,6,6,g);
+   }
+  }else if(it.kind==='m')model(it.m.x,it.m.y,it.m.k,it.m.scale,it.m.name);
+ }
+}
+function placeDots(){
+ labels=[];
+ if(!visible){if(mode==='flat'||mode==='city')streetNames(hudZones());return}
+ ctx.textAlign='center';ctx.textBaseline='alphabetic';
+ for(const {i,x,y,sy,k,count} of markers.slice().reverse()){
+  const sel=i===selected,cluster=count>1&&!sel,r=sel?15:compact?10.5:12.5;
+  const col=cats[k][1];
+  if(sel)ellipse(x,sy,r+6,r+6,'#FFD86B88');
+  ctx.shadowColor='#070D2266';ctx.shadowBlur=5*dpr;ctx.shadowOffsetY=1.5*dpr;
+  ellipse(x,sy,r+1.8,r+1.8,cluster?'#FFD86B':'#fffef7');
+  ctx.shadowColor='transparent';ctx.shadowOffsetY=0;ctx.shadowBlur=0;
+  ellipse(x,sy,r,r,cluster?'#0F1A3C':col);
+  if(cluster){
+   ctx.fillStyle='#fff';ctx.font='600 10.5px Plex';ctx.fillText('×'+count,x,sy+3.5);
+  }else if(sel){
+   ctx.fillStyle=k==='story'?'#0B1330':'#fff';ctx.font='600 '+(i>98?10.5:12)+'px Plex';ctx.fillText(String(i+1),x,sy+4);
+  }else{
+   drawCatIcon(k,x,sy,r,k==='story'?'#0B1330':'#fff');
+  }
+ }
+ const taken=[...hudZones(),...markers.map(m=>[m.x-15,m.sy-16,m.x+15,m.sy+18])];
+ for(const {i,x,y,sy,k,count} of markers){
+  const sel=i===selected,hov=i===hover;
+  if(!hov&&!sel&&(count>1||z/base<(compact?2.3:1.45)||labels.length>=14))continue;
+  let name=count>1&&!sel?'Приблизить · '+count:park.p[i][3],limit=Math.min(sel?240:154,W*.62);
+  ctx.font='600 '+(sel?13.5:12)+'px Plex';let orig=name;
+  while(ctx.measureText(name).width>limit-10&&name.length>1)name=name.slice(0,-1);
   if(name.length<orig.length)name=name.trim()+'…';
-  let w=ctx.measureText(name).width+24,l=clamp(5,x-w/2,W-w-5),t=sy-55;
-  if(t<64)t=y+19;
-  if(!sel&&taken.some(([a,b,c,d])=>a<l+w&&l<c&&b<t+28&&t<d))continue;
-  if(t+28>H)continue;
-  ctx.beginPath();ctx.roundRect(l,t,w,28,8);ctx.fillStyle=sel?'#123830':'#fffef6ec';ctx.fill();
-  ctx.fillStyle=sel?'white':'#183628';ctx.fillText(name,l+w/2,t+19);labels.push([l,t,l+w,t+28,i]);taken.push([l,t,l+w,t+28])
+  if(sel||hov){
+   let w=ctx.measureText(name).width+20,l=clamp(6,x-w/2,W-w-6),t=sy-46;
+   if(t<64)t=y+18;
+   if(t+26>H-8)continue;
+   ctx.beginPath();ctx.roundRect(l,t,w,26,4);
+   ctx.fillStyle=sel?'#FFD86B':night?'#0F1A3Cf0':'#fffef8f2';ctx.fill();
+   ctx.strokeStyle=sel?'#0B1330':'#FFD86B';ctx.lineWidth=1.1;ctx.stroke();
+   ctx.fillStyle=sel?'#0B1330':night?'#F2F5FF':'#162a26';ctx.fillText(name,l+w/2,t+17);
+   labels.push([l,t,l+w,t+26,i]);taken.push([l,t,l+w,t+26]);
+  }else{
+   // 2GIS-style clean floating labels with strong halo and category tint
+   let tw=ctx.measureText(name).width+8,l=clamp(6,x-tw/2,W-tw-6),t=sy-28;
+   if(t<64)t=y+14;
+   if(taken.some(([a,b,c,d])=>a<l+tw&&l<c&&b<t+18&&t<d))continue;
+   if(t+18>H-8)continue;
+   ctx.strokeStyle=night?'#081124eb':'#f7f6eceb';ctx.lineWidth=3.6;
+   ctx.strokeText(name,l+tw/2,t+13);
+   ctx.fillStyle=lblTone[k][night?1:0];
+   ctx.fillText(name,l+tw/2,t+13);
+   labels.push([l,t,l+tw,t+18,i]);taken.push([l,t,l+tw,t+18]);
+  }
  }
- if(flat||mode==='city')streetNames(taken)
+ if(mode==='flat'||mode==='city')streetNames(taken)
 }
 function streetNames(taken){
  if(z/base<1.6||z<.45)return;
@@ -528,7 +813,7 @@ function streetNames(taken){
     if(Math.hypot(a-c,b-d)<w||x<w/2||y<93||x>W-w/2||y>H-42)continue;
     if(taken.some(([l,t,r,h])=>x+w/2>l&&x-w/2<r&&y+26>t&&y-26<h))continue;
     let ang=Math.atan2(d-b,c-a);ctx.save();ctx.translate(x,y);ctx.rotate(Math.abs(ang)>Math.PI/2?ang+Math.PI:ang);
-    ctx.strokeStyle=night?'#384f63':'#fffdf5';ctx.lineWidth=4;ctx.strokeText(name,0,4);ctx.fillStyle=night?'#eaf6ff':'#586970';ctx.fillText(name,0,4);ctx.restore();
+    ctx.strokeStyle=night?'#13223b':'#fffdf5';ctx.lineWidth=4;ctx.strokeText(name,0,4);ctx.fillStyle=night?'#B4C1E4':'#586970';ctx.fillText(name,0,4);ctx.restore();
     taken.push([x-w/2,y-20,x+w/2,y+20]);used.add(name);break
   }
  }
@@ -539,8 +824,25 @@ function draw(){
  backdrop();
  streetLayer();
  terrain();
- houses();
- vegetation();placeDots();
+ prepareMarkers();
+ scene3d();
+ // 2GIS-style atmospheric horizon haze at strong 3D tilt
+ if(mode==='city'&&pitch>=34*DEG){
+  const hg=ctx.createLinearGradient(0,0,0,H*.17);
+  hg.addColorStop(0,night?'rgba(11,22,45,.58)':'rgba(228,237,227,.52)');
+  hg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=hg;ctx.fillRect(0,0,W,H*.17);
+ }
+ if(gpsUser){
+  const [gx,gy]=screen(gpsUser.x,gpsUser.y);
+  if(gx>-40&&gx<W+40&&gy>-40&&gy<H+40){
+   const ar=clamp(12,gpsUser.acc*z,80);
+   ellipse(gx,gy,ar,ar*Math.max(.45,factor),'rgba(56,146,245,.20)');
+   ellipse(gx,gy,9.5,9.5,'#ffffff');
+   ellipse(gx,gy,6.5,6.5,'#267cf0');
+  }
+ }
+ placeDots();
  if(dots.length){
   let a=dots.map(p=>screen(...p));
   if(a.length===2){line(...a[0],...a[1],'white',5);ctx.setLineDash([6,5]);line(...a[0],...a[1],'#ce5327',3);ctx.setLineDash([])}
@@ -551,46 +853,73 @@ function draw(){
  $('#plus').disabled=z>=base*63.999;$('#minus').disabled=z<=base*.551;
 }
 
-
-function flyTo(x,y,k){
+function flyTo(x,y,k,targetAngle=angle,targetPitch=pitch){
  cancelAnimationFrame(anim);
- const a=cx,b=cy,s=z,start=performance.now();
+ const a=cx,b=cy,s=z,sa=angle,sp=pitch,start=performance.now();
+ const da=Math.atan2(Math.sin(targetAngle-sa),Math.cos(targetAngle-sa));
+ const tp=clamp(0,targetPitch,maxPitch);
  function frame(t){
    let u=reduce?1:clamp(0,(t-start)/540,1),p=u*u*(3-2*u);
-   z=Math.exp(Math.log(s)*(1-p)+Math.log(k)*p);cx=a+(x-a)*p;cy=b+(y-b)*p;queue();
+   z=Math.exp(Math.log(s)*(1-p)+Math.log(k)*p);cx=a+(x-a)*p;cy=b+(y-b)*p;
+   if(da||tp!==sp){angle=(sa+da*p)%TAU;pitch=sp+(tp-sp)*p;projectCamera();}
+   queue();
    if(u<1)anim=requestAnimationFrame(frame)
  }
  anim=requestAnimationFrame(frame)
 }
 function details(i){
- selected=i;
+ selected=i;selectedBlock=null;
  $('#selection').hidden=i<0;
  list.querySelector('.on')?.classList.remove('on');
  if(i<0){queue();return}
  let p=park.p[i],other=park.p.map((a,j)=>[Math.hypot(a[0]-p[0],a[1]-p[1]),j]).filter(([d,j])=>j!==i&&d>8&&park.p[j][2]!==p[2]).sort((a,b)=>a[0]-b[0])[0];
  $('#selection strong').textContent=p[3];
  let info=p[4]||'';
- if(other)info+=(info?' ':'')+'Рядом на карте — '+park.p[other[1]][3]+', '+fmt(other[0])+' по прямой.';
+ if(other)info+=(info?' ':'')+'Рядом на карте — '+park.p[other[1]][3]+', '+fmtWalk(other[0])+'.';
  $('#selection p').textContent=info||'Место № '+(i+1)+' на карте.';
  let button=list.querySelector('[data-id="'+i+'"]');
  if(button){button.classList.add('on');list.scrollTop+=button.getBoundingClientRect().top-list.getBoundingClientRect().top}
  queue()
 }
-function choose(i,fromList=false,automatic=false){
+function showBlock(b){
+ endTour();selected=-1;selectedBlock=b;
+ list.querySelector('.on')?.classList.remove('on');
+ $('#selection').hidden=!b;
+ if(!b){queue();return}
+ const roofNames={g:'двускатная крыша',h:'вальмовая крыша',p:'пирамидальная крыша',d:'купол'};
+ const parts=[];
+ if(b.f)parts.push(b.f+' эт.');
+ if(b.m)parts.push(b.m+' м по данным OSM');
+ else if(b.f)parts.push('≈ '+(b.f*3)+' м');
+ else parts.push('условная высота');
+ if(b.roof&&roofNames[b.roof])parts.push(roofNames[b.roof]);
+ const near=park.p.map((a,j)=>[Math.hypot(a[0]-b.c[0],a[1]-b.c[1]),j]).sort((x,y)=>x[0]-y[0])[0];
+ if(near)parts.push('рядом — '+park.p[near[1]][3]+' ('+fmtWalk(near[0])+')');
+ $('#selection strong').textContent=b.inside?'Строение в парке':'Дом рядом с парком';
+ $('#selection p').textContent=parts.join(' · ')+'.';
+ queue()
+}
+function choose(i,fromList=false,automatic=false,turnStep=0){
  if(!automatic&&step<0&&!park.chosen&&typeof window.ym==='function'){park.chosen=true;window.ym(114123900,'reachGoal','park_place_selected')}
  showObjects(true);
  if(measure)toggleMeasure(false);if(step>=0&&tour[step]!==i)endTour();
  details(i);
  let [x,y]=park.p[i];
  const next=Math.max(z,Math.min(base*24,Math.max(1.95*base,Math.min(W,H)/220)));
- flyTo(x,y,next);
+ const targetPitch=mode==='city'?Math.max(pitch,54*DEG):pitch;
+ if(mode==='city'&&(targetPitch!==pitch||turnStep))manualView=true;
+ flyTo(x,y,next,angle+turnStep,targetPitch);
  if(innerWidth<=900&&fromList)map.scrollIntoView({block:'center',behavior:reduce?'instant':'smooth'})
+}
+function syncLenses(k){
+ for(const e of $('#mapLenses').children)pressed(e,e.dataset.k===k);
 }
 function setFilter(k){
  showObjects(true);hover=-1;
  if(step>=0)endTour();
  filter=k;details(-1);list.replaceChildren();points=[];
  for(let e of $('#cats').children)pressed(e,e.dataset.k===k);
+ syncLenses(k);
  for(let [i,p] of park.p.entries()){
   if(k&&k!==p[2])continue;
   points.push(i);
@@ -614,7 +943,7 @@ function pageAddress(slug){
 }
 async function load(){
  const seq=++request;
- cancelAnimationFrame(anim);endTour();stopPointers();closeSearch();
+ cancelAnimationFrame(anim);endTour();stopPointers();closeSearch();stopGps();
  $('#retry').hidden=true;
  $('#pending p').textContent='Загружаем карту…';
  $('#pending').hidden=false;
@@ -624,7 +953,7 @@ async function load(){
    if(seq!==request)return;
    data=index.parks;sourceDate=index.date
   }
-  const [route,spot]=(location.hash.slice(1)||'sosenki').split('/');
+  const [route,spot]=(location.hash.slice(1)||'vdnh').split('/');
   const item=data.find(p=>route==='vdnh'?p.id==='21':p.slug===route);
   if(!item){$('#back').href='./';$('#back b').textContent='К паркам';$('#pending p').textContent='В каталоге нет такой карты. Выберите парк в поиске.';return}
   const out=item.slug.startsWith('z-');
@@ -640,7 +969,8 @@ async function load(){
   displayMode(mode);
   $('#pending').hidden=true;
   renderPark();
-  const i=park.highlights?.[spot];
+  let i=park.highlights?.[spot];
+  if(i==null&&spot&&/^\d+$/.test(spot))i=Number(spot);
   if(Number.isInteger(i)&&park.p[i])choose(i,true,true);
  }catch(e){
   if(seq!==request)return;
@@ -650,19 +980,27 @@ async function load(){
 }
 $('#retry').onclick=load;
 function renderPark(){
+ selectedBlock=null;
  document.title=park.name+' · Парк на ладони';
  endTour();toggleMeasure(false);form();orient();
  $('h1').textContent=park.name;$('h1').className=park.name.length>43?'longer':park.name.length>17?'long':'';
  $('#meta').textContent=[park.d,park.area&&park.area+' км²'].filter(Boolean).join(' · ');
  $('#note').textContent=park.note;
  $('#link').href=$('#back').href;$('#link').firstChild.textContent=park.slug.startsWith('z-')?'К поездке':'Подробнее о парке';
- $('#cats').replaceChildren();$('#near').replaceChildren();$('#legend').replaceChildren();
+ $('#cats').replaceChildren();$('#mapLenses').replaceChildren();$('#near').replaceChildren();$('#legend').replaceChildren();
  for(let k of ['',...Object.keys(cats)]){
   let n=park.p.filter(p=>!k||p[2]===k).length;if(!n||n===park.p.length&&k)continue;
   let e=btn($('#cats'),(k?cats[k][0]:'Все')+' <span>'+n+'</span>',()=>setFilter(k));e.dataset.k=k
  }
+ for(const [k,lbl] of [['','Всё'],['sight','Места'],['food','Еда'],['play','Детям'],['wc','WC']]){
+  if(k&&!park.p.some(p=>p[2]===k))continue;
+  const lb=btn($('#mapLenses'),lbl,()=>setFilter(k));lb.dataset.k=k;
+ }
  for(let [k,[name,color]] of Object.entries(road))if(trails[k]){
-  let s=document.createElement('span');s.className='tag';s.textContent=name;s.style.setProperty('--color',color);if(k==='steps')s.style.setProperty('--style','dotted');$('#legend').append(s)
+  let s=document.createElement('span');s.className='tag';s.textContent=name;s.style.setProperty('--color',color);
+  if(k==='steps')s.style.setProperty('--style','dotted');
+  else if(k==='unknown')s.style.setProperty('--style','dashed');
+  $('#legend').append(s)
  }
  if(!$('#legend').children.length)$('#legend').textContent='Разметки дорожек пока нет.';
  let d=p=>Math.hypot((p.c[0]-park.c[0])*111320*Math.cos(park.c[1]*Math.PI/180),(p.c[1]-park.c[1])*111250);
@@ -685,10 +1023,54 @@ function weather(i){
 }
 times.forEach(([n,k],i)=>{let b=btn($('.weather'),icon(k)+'<span>'+n+'</span>',()=>weather(i));b.title=n;b.setAttribute('aria-label',n)});
 
+function stopGps(){
+ if(gpsWatch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(gpsWatch);
+ gpsWatch=null;gpsUser=null;
+ const b=$('#locatePark');if(b)pressed(b,false);
+ queue();
+}
+$('#locatePark').onclick=()=>{
+ if(gpsWatch!=null){stopGps();$('#tip').hidden=true;return}
+ if(!window.isSecureContext||!navigator.geolocation){
+  $('#tip').hidden=false;$('#tip').textContent='Геолокация недоступна в этом окне';return
+ }
+ pressed($('#locatePark'),true);
+ $('#tip').hidden=false;$('#tip').textContent='Определяем местоположение…';
+ let first=true;
+ gpsWatch=navigator.geolocation.watchPosition(pos=>{
+  if(!park)return;
+  const [lng,lat]=park.c,factorLon=111320*Math.cos(lat*DEG);
+  const wx=(pos.coords.longitude-lng)*factorLon,wy=(lat-pos.coords.latitude)*111250;
+  gpsUser={x:wx,y:wy,acc:pos.coords.accuracy||20};
+  const dist=Math.hypot(wx-bx,wy-by);
+  if(first){
+   first=false;
+   if(dist<=1800){
+    $('#tip').hidden=true;
+    flyTo(wx,wy,Math.max(z,base*2.4));
+   }else{
+    $('#tip').hidden=false;$('#tip').textContent='Вы в '+fmt(dist)+' от парка';
+   }
+  }
+  queue();
+ },err=>{
+  stopGps();
+  $('#tip').hidden=false;$('#tip').textContent=err.code===1?'Доступ к геолокации запрещён':'Не удалось определить координаты';
+ },{enableHighAccuracy:true,timeout:12000,maximumAge:5000});
+};
+window.addEventListener('pagehide',stopGps);
+
 function closeSearch(){$('#results').hidden=true;q.setAttribute('aria-expanded','false')}
 function choices(){
  const r=$('#results');r.hidden=false;r.replaceChildren();q.setAttribute('aria-expanded','true');
- let parts=norm(q.value).trim().split(/\s+/);
+ const val=q.value.trim();
+ if(!val){
+  const hd=document.createElement('div');hd.className='res-hd';hd.textContent='Популярные 3D-парки';r.append(hd);
+  const picks=FEATURED.map(s=>data.find(p=>p.slug===s)).filter(Boolean);
+  for(const p of picks)btn(r,esc(p.name)+'<small>'+esc([p.d,p.area&&p.area+' км²'].filter(Boolean).join(' · '))+'</small>',()=>{q.value='';closeSearch();q.blur();const h=p.id==='21'?'vdnh':p.slug;if(location.hash==='#'+h)load();else location.hash=h});
+  return
+ }
+ let parts=norm(val).split(/\s+/);
  const rank=p=>{
   if(!parts[0])return 0;
   const name=norm(p.name),alias=norm(p.alias),needle=parts.join(' ');
@@ -697,7 +1079,7 @@ function choices(){
   return parts.every(v=>(name+' '+alias).includes(v))?2:3
  };
  const hits=data.filter(p=>parts.every(v=>norm(p.name+' '+p.alias+' '+p.d).includes(v))).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,'ru'));
- for(let p of hits)btn(r,esc(p.name)+'<small>'+esc([p.d,p.area&&p.area+' км²'].filter(Boolean).join(' · '))+'</small>',()=>{q.value='';closeSearch();q.blur();if(location.hash==='#'+p.slug)load();else location.hash=p.slug});
+ for(let p of hits)btn(r,esc(p.name)+'<small>'+esc([p.d,p.area&&p.area+' км²'].filter(Boolean).join(' · '))+'</small>',()=>{q.value='';closeSearch();q.blur();const h=p.id==='21'?'vdnh':p.slug;if(location.hash==='#'+h)load();else location.hash=h});
  if(!hits.length)r.innerHTML='<p style="padding:16px">Попробуйте часть названия или район.</p>';
 }
 q.oninput=q.onfocus=q.onclick=choices;
@@ -715,7 +1097,7 @@ function playback(val){
  $('#pause').setAttribute('aria-label',val?'Пауза':'Продолжить');
  if(val)timer=setTimeout(()=>{if(step<0||document.hidden)return playback(false);if(step+1>=tour.length)playback(false);else moveStep(1)},6000)
 }
-function moveStep(v){step=(step+v+tour.length)%tour.length;$('#guide span').textContent=(step+1)+' из '+tour.length;choose(tour[step]);playback(autoplay)}
+function moveStep(v){step=(step+v+tour.length)%tour.length;$('#guide span').textContent=(step+1)+' из '+tour.length;choose(tour[step],false,false,18*DEG*v);playback(autoplay)}
 function endTour(){playback(false);step=-1;$('#guide').hidden=true;map.classList.remove('guiding');$('#caption').hidden=false}
 function clearFocus(){endTour();details(-1);toggleMeasure(false);fit();flyTo(bx,by,base)}
 $('#fly').onclick=()=>{
@@ -726,6 +1108,17 @@ $('#fly').onclick=()=>{
  for(let i of points){let type=park.p[i][2];if(!seen.has(type)||type==='story'){a.push(i);seen.add(type)}else b.push(i)}
  tour=a.concat(b).slice(0,10);step=-1;$('#guide').hidden=false;map.classList.add('guiding');$('#caption').hidden=true;
  autoplay=!reduce;moveStep(1);if(innerWidth<=900)map.scrollIntoView({block:'center'})
+};
+$('#sharePark').onclick=async()=>{
+ if(!park)return;
+ const slug=park.id==='21'?'vdnh':park.slug;
+ const hash='#'+slug+(selected>=0?'/'+selected:'');
+ const url=location.origin+location.pathname+hash;
+ history.replaceState(null,'',hash);
+ const b=$('#sharePark');
+ try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url)}catch{}
+ b.textContent='Скопировано ✓';
+ clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Поделиться'},1800);
 };
 $('#pause').onclick=()=>{if(!autoplay&&step===tour.length-1)moveStep(1);playback(!autoplay)};
 $('#prev').onclick=()=>moveStep(-1);$('#next').onclick=()=>moveStep(1);
@@ -744,8 +1137,15 @@ function zoom(amount,xy=[W/2,ay],to=xy){
 $('#plus').onclick=()=>zoom(1.55);$('#minus').onclick=()=>zoom(1/1.55);
 $('#home').onclick=()=>{orient();details(-1);endTour();toggleMeasure(false);reset()};
 $('#north').onclick=()=>{
- angle=(angle+Math.PI/2)%TAU;manualView=true;let power=z/base;fit();
- if(power<=1.05)reset();else{z=base*power;queue()}
+ manualView=true;flyTo(cx,cy,z,angle+Math.PI/2,pitch);
+};
+$('#rotL').onclick=()=>{setCamera(angle-30*DEG,pitch,true)};
+$('#rotR').onclick=()=>{setCamera(angle+30*DEG,pitch,true)};
+$('#tiltBtn').onclick=()=>{
+ const deg=Math.round(pitch/DEG);
+ const next=deg<20?42:deg<52?58:0;
+ if(!next){setMode('flat');return}
+ setCamera(angle,next*DEG,true);
 };
 function hit(x,y){
  let l=labels.find(([a,b,c,d])=>a<=x&&x<=c&&b<=y&&y<=d);
@@ -754,13 +1154,15 @@ function hit(x,y){
 }
 let pointers=new Map(),start=null,drag=false,last=null,right=null,pair=null;
 const loc=e=>{let b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
-function setCamera(turn,tilt){
- angle=turn%TAU;pitch=clamp(0,tilt,maxPitch);
- if(mode==='flat'&&pitch>0)displayMode('city');
- manualView=true;projectCamera();queue();
+function setCamera(turn,tilt,animate=false){
+ const clampedTilt=clamp(0,tilt,maxPitch);
+ if(mode==='flat'&&clampedTilt>0)displayMode('city');
+ manualView=true;
+ if(animate){flyTo(cx,cy,z,turn%TAU,clampedTilt)}
+ else{angle=turn%TAU;pitch=clampedTilt;projectCamera();queue();}
  const info=$('#viewAngle');
  info.hidden=false;
- info.textContent='Поворот '+((Math.round(angle/DEG)+360)%360)+'°  ·  Наклон '+Math.round(pitch/DEG)+'°';
+ info.textContent='Поворот '+((Math.round((turn%TAU)/DEG)+360)%360)+'°  ·  Наклон '+Math.round(clampedTilt/DEG)+'°';
  clearTimeout(angleHide);angleHide=setTimeout(()=>{info.hidden=true},1100)
 }
 function twoPoints(){
@@ -778,7 +1180,6 @@ function movePair(){
  const dx=t.center[0]-s.center[0],dy=t.center[1]-s.center[1];
  const relative=Math.hypot(t.dx-s.dx,t.dy-s.dy);
  if(!s.kind){
-  // Both fingers must actually travel together before vertical movement becomes tilt.
   const y1=t.a[1]-s.a[1],y2=t.b[1]-s.b[1];
   if(y1*y2>0&&Math.min(Math.abs(y1),Math.abs(y2))>4&&Math.abs(dy)>Math.max(Math.abs(dx)*1.25,relative*.85))s.kind='tilt';
   else if(relative>6||Math.max(Math.abs(dx),Math.abs(dy))>7)s.kind='transform';
@@ -788,7 +1189,6 @@ function movePair(){
   setCamera(s.turn,s.tilt-dy*.35*DEG);
   return
  }
- // Signed angle between the initial and current vectors is continuous across north.
  const twist=Math.atan2(s.dx*t.dy-s.dy*t.dx,s.dx*t.dx+s.dy*t.dy);
  if(Math.abs(twist)>1.5*DEG||s.rotating){
   s.rotating=true;setCamera(s.turn+twist,s.tilt)
@@ -796,7 +1196,6 @@ function movePair(){
  z=clamp(.55*base,s.startZ*t.dist/s.dist,64*base);
  let [x,y]=world(...t.center);cx+=s.anchor[0]-x;cy+=s.anchor[1]-y;queue()
 }
-// Browsers dispatch the two pointer moves separately. Sample them together before paint.
 let pairFrame=0;
 function flushPair(){
  cancelAnimationFrame(pairFrame);pairFrame=0;
@@ -818,13 +1217,13 @@ function stopPointers(){
 window.addEventListener('blur',stopPointers);
 cv.oncontextmenu=e=>e.preventDefault();
 cv.onpointerdown=e=>{
- const orbit=e.button===2&&e.pointerType!=='touch';
+ const orbit=(e.button===2||(e.button===0&&e.shiftKey))&&e.pointerType!=='touch';
  if((!orbit&&e.button!==0)||right||pointers.size>=2||(pointers.size&&e.pointerType!=='touch'))return;
  cancelAnimationFrame(anim);if(autoplay)playback(false);
  cv.setPointerCapture(e.pointerId);start=loc(e);pointers.set(e.pointerId,start);
  drag=orbit||pointers.size>1;
  if(orbit){
-  e.preventDefault();last=null;hover=-1;right={turn:angle,tilt:pitch};
+  e.preventDefault();last=null;hover=-1;right={turn:angle,tilt:pitch,btn:e.button};
   cv.style.cursor='grabbing';queue()
  }else if(pointers.size===2)beginPair()
 };
@@ -833,7 +1232,8 @@ cv.onpointermove=e=>{
  if(!pointers.has(e.pointerId)){const h=hit(...a);cv.style.cursor=measure?'crosshair':h?'pointer':'grab';let id=!measure&&e.pointerType==='mouse'&&h?h.i:-1;if(hover!==id){hover=id;queue()}return}
  const before=pointers.get(e.pointerId);pointers.set(e.pointerId,a);
  if(right){
-  if(!(e.buttons&2)){releasePointer(e.pointerId);return}
+  if(right.btn===2&&!(e.buttons&2)){releasePointer(e.pointerId);return}
+  if(right.btn===0&&!(e.buttons&1)){releasePointer(e.pointerId);return}
   setCamera(right.turn-(a[0]-start[0])*.42*DEG,right.tilt-(a[1]-start[1])*.32*DEG);
   return
  }
@@ -851,7 +1251,7 @@ cv.onpointerup=e=>{
  let a=loc(e),m=hit(...a);
  if(measure){
    if(dots.length===2)dots=[];dots.push(m&&m.count===1?park.p[m.i].slice(0,2):world(...a));
-   $('#tip').textContent=dots.length===1?'Теперь вторая точка':fmt(Math.hypot(dots[1][0]-dots[0][0],dots[1][1]-dots[0][1]))+' по прямой';queue();return
+   $('#tip').textContent=dots.length===1?'Теперь вторая точка':fmtWalk(Math.hypot(dots[1][0]-dots[0][0],dots[1][1]-dots[0][1]))+' по прямой';queue();return
  }
  let t=performance.now();
  if(last&&t-last.t<355&&Math.hypot(a[0]-last.a[0],a[1]-last.a[1])<24){zoom(2,a);last=null;return}
@@ -859,12 +1259,26 @@ cv.onpointerup=e=>{
  if(m){
    if(m.count>1&&m.i!==selected&&z<base*50){let p=park.p[m.i];flyTo(p[0],p[1],Math.min(z*1.95,base*64));return}
    choose(m.i)
- }else if(selected!==-1){endTour();details(-1)}
+ }else{
+   const [wx,wy]=world(...a),blk=buildingAt(wx,wy);
+   if(blk)showBlock(blk);
+   else if(selected!==-1||selectedBlock){endTour();details(-1)}
+ }
 };
 cv.onpointerleave=()=>{if(hover>=0){hover=-1;queue()}};
 cv.addEventListener('wheel',e=>{e.preventDefault();if(autoplay)playback(false);zoom(Math.exp(clamp(-.4,-e.deltaY*.0025,.4)),loc(e))},{passive:false});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#results').hidden)closeSearch();else clearFocus()}
- if(step>=0&&e.target!==q){if(e.key==='ArrowLeft')moveStep(-1);if(e.key==='ArrowRight')moveStep(1)}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(!$('#results').hidden)closeSearch();else clearFocus();return}
+ if(document.activeElement===q)return;
+ if(step>=0){if(e.key==='ArrowLeft')moveStep(-1);if(e.key==='ArrowRight')moveStep(1)}
+ if(e.key==='+'||e.key==='=')zoom(1.35);
+ else if(e.key==='-')zoom(1/1.35);
+ else if(e.key==='q'||e.key==='Q'||e.key==='й'||e.key==='Й')setCamera(angle-15*DEG,pitch);
+ else if(e.key==='e'||e.key==='E'||e.key==='у'||e.key==='У')setCamera(angle+15*DEG,pitch);
+ else if(e.key==='r'||e.key==='R'||e.key==='к'||e.key==='К')setCamera(angle,pitch+8*DEG);
+ else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А')setCamera(angle,pitch-8*DEG);
+ else if(e.key==='0')$('#home').click();
+});
 const sky=$('#sky'),ink=sky.getContext('2d'),seed=rng(731);
 const motes=Array.from({length:95},()=>[seed(),seed(),seed(),seed()]);
 let lastPaint=0;

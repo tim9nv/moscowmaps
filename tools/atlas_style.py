@@ -45,9 +45,9 @@ body h3{font-size:19px!important;line-height:1.2}
 table,td,th,.v,.top6 b,.zg-facts,.meta,.stat .v{font-variant-numeric:tabular-nums lining-nums}
 /* меню: подписи как на карте, активная вкладка — жёлтое подчёркивание */
 .topbar .brand{font-family:var(--display)!important;font-weight:400!important;letter-spacing:-.01em}
-.topbar .tabs a{font:500 14px/1 var(--label)!important;text-transform:uppercase;letter-spacing:.045em;border-radius:0!important;padding:9px 7px 7px!important;border-bottom:2px solid transparent}
+.topbar .tabs a{font:500 13.5px/1 var(--label)!important;text-transform:uppercase;letter-spacing:.035em;border-radius:0!important;padding:9px 5px 7px!important;border-bottom:2px solid transparent}
 .topbar .tabs a:hover{background:transparent!important;color:var(--gold)!important}
-.topbar .tabs a[aria-current="page"]{background:transparent!important;color:var(--gold)!important;border-bottom-color:var(--gold)}.topbar .tabs a.nav-tm .tm-ico{color:var(--gold);font-size:10px;margin-right:4px;vertical-align:1px}
+.topbar .tabs a[aria-current="page"]{background:transparent!important;color:var(--gold)!important;border-bottom-color:var(--gold)}.topbar .tabs a.nav-tm .tm-ico,.topbar .tabs a.nav-sun .sun-ico{color:var(--gold);font-size:10px;margin-right:3px;vertical-align:1px}
 .topbar .tg{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;margin-left:8px;border:1px solid rgba(255,216,107,.5);border-radius:3px;color:#FFD86B}.topbar .tg:hover{background:rgba(255,216,107,.12)}.topbar .go-out{border-radius:3px!important;font:600 14.5px/1 var(--label)!important;text-transform:uppercase;letter-spacing:.07em}
 @media (max-width:600px){.topbar .tg{width:34px;height:34px;margin-left:4px}.topbar .in,.topbar .tabs{min-width:0}.topbar .tabs{overflow-x:auto;flex:1 1 auto}.topbar .go-out{letter-spacing:.03em!important;padding:7px 9px!important;align-self:center!important}}
 /* ярлыки над заголовками и подписи к цифрам */
@@ -272,7 +272,7 @@ section.map svg{overflow:hidden}
 .sw-layer-r svg{pointer-events:auto}
 .sw-d{cursor:pointer;vector-effect:non-scaling-stroke}
 .sw-d:hover{stroke:#FFD86B!important;stroke-width:1.6!important}
-.sw-divider{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#FFD86B;box-shadow:0 0 12px rgba(255,216,107,.5);z-index:5;pointer-events:none}
+.sw-divider{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#FFD86B;box-shadow:0 0 0 1px rgba(7,13,34,.85);z-index:5;pointer-events:none}
 .sw-handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border:2px solid #FFD86B;border-radius:50%;background:#0B1430;color:#FFD86B;font:700 18px/1 var(--body);cursor:ew-resize;pointer-events:auto;box-shadow:0 4px 16px rgba(0,0,0,.6)}
 .sw-handle:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .sw-tip{position:absolute;z-index:8;pointer-events:none;max-width:240px;padding:8px 10px;background:rgba(7,13,34,.94);border:1px solid #FFD86B;border-radius:3px;font-size:12.5px;color:#F2F5FF}
@@ -304,6 +304,27 @@ section.map svg{overflow:hidden}
 .postcard-btn{min-height:38px;padding:0 14px;border:1px solid var(--gold);border-radius:3px;background:var(--gold);color:#0B1330;font:600 13.5px/1 var(--label);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 .postcard-btn:hover{filter:brightness(1.06)}
 .postcard-btn:disabled{opacity:.7;cursor:wait}
+/* страницы районов: метаданные, встроенный 3D-блок и отложенный рендер нижних секций */
+.dhead .eyebrow{font-family:var(--body)!important;text-transform:none!important;letter-spacing:.01em!important;font-size:13.5px!important;color:var(--muted)}
+.dv-box{margin:18px 0 22px;border:1px solid #3a4a80;border-radius:3px;background:rgba(11,20,48,.85);overflow:hidden}
+.dv-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:11px 14px;border-bottom:1px solid #27376B;background:rgba(7,13,34,.72)}
+.dv-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dv-title b{font:400 18px/1.2 var(--display);color:#F2F5FF}
+.dv-title span{font-size:13px;color:var(--muted)}
+.dv-actions{display:flex;flex-wrap:wrap;gap:8px}
+.dv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 12px;border:1px solid #3a4a80;border-radius:3px;background:#0F1A3C;color:#F2F5FF;font:500 13px/1 var(--label);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.dv-btn:hover{border-color:var(--gold);color:var(--gold)}
+.dv-btn-sun{background:var(--gold);border-color:var(--gold);color:#0B1330;font-weight:600}
+.dv-btn-sun:hover{color:#0B1330;filter:brightness(1.06)}
+.dv-frame{display:block;width:100%;height:clamp(500px,68svh,660px);border:0;background:#070D22}
+.dv-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 14px;padding:9px 14px;border-top:1px solid #27376B;background:rgba(7,13,34,.62);font-size:13.5px}
+.dv-foot a{color:var(--gold);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.dv-foot a:hover{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:600px){.dv-frame{height:clamp(420px,62svh,520px)}}
+@media (pointer:coarse){.dv-btn,.dv-foot a{min-height:44px}}
+.dist-age,.dist-alt,.faq,.relief{content-visibility:auto;contain-intrinsic-size:auto 360px}
+.hero .actions a.hero-3d{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 15px;border:1px solid #FFD86B;border-radius:3px;background:#FFD86B;color:#0B1330!important;font:600 14px/1 var(--label);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.hero .actions a.hero-3d:hover{filter:brightness(1.06)}
 '''
 
 
@@ -320,8 +341,8 @@ def where(pre, here):
             '</div></nav><!--WHERE-END-->')
 
 
-NAV_ORDER = ['Районы', 'Рейтинги', 'Цены', 'Экология', 'Климат и рельеф', 'Транспорт', 'Школы и поликлиники', 'Парки и прогулки', 'Машина времени']
-BASE_NAV = NAV_ORDER[:-1]
+NAV_ORDER = ['Районы', 'Рейтинги', 'Цены', 'Экология', 'Климат и рельеф', 'Транспорт', 'Школы и поликлиники', 'Парки и прогулки', 'Солнце 3D', 'Машина времени']
+BASE_NAV = NAV_ORDER[:-2]
 
 
 def nav_fix(s, pre, here):
@@ -329,11 +350,16 @@ def nav_fix(s, pre, here):
     if not m:
         return s
     links = {
-        re.sub(r'^▶\s*', '', re.sub('<[^>]+>', '', a).strip()): a
+        re.sub(r'^(?:▶|☀)\s*', '', re.sub('<[^>]+>', '', a).strip()): a
         for a in re.findall(r'<a[^>]*>.*?</a>', m.group(2), re.S)
     }
     if not all(k in links for k in BASE_NAV):
         return s
+    sun_cur = ' aria-current="page"' if here == 'sun.html' else ''
+    links['Солнце 3D'] = (
+        f'<a class="nav-sun" href="{pre}sun.html"{sun_cur}>'
+        '<span class="sun-ico" aria-hidden="true">☀</span>Солнце 3D</a>'
+    )
     links['Машина времени'] = (
         f'<a class="nav-tm" href="{pre}house-map.html?mode=timemachine">'
         '<span class="tm-ico" aria-hidden="true">▶</span>Машина времени</a>'

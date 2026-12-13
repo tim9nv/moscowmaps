@@ -157,7 +157,7 @@ function sunShadows(){
   }
   const cap=path(a.map(([r,s])=>[r+dx,s+dy]));cap.closePath();cast.addPath(cap)
  }
- fill(cast,'#10173599')
+ fill(cast,'#141F3F8C')
 }
 function sunMark(){
  if(!probe)return;
@@ -206,12 +206,34 @@ $('#later').onclick=()=>{minute.stepUp();minute.oninput()};
 $('#runDay').onclick=()=>{if(daytimer)return pauseSun();$('#runDay').textContent='Ⅱ';if(+minute.value>1200)minute.value=240;daytimer=setInterval(()=>{minute.stepUp();sunInfo();if(+minute.value>=1430)pauseSun()},130)};
 $('#seasons').onchange=e=>{dateInput.value=e.target.value;dateInput.onchange()};
 $('#method').onclick=()=>$('#howSun').showModal();
+function sunShareUrl(){
+ const base=location.origin==='null'?location.href.split('#')[0]:location.origin+location.pathname;
+ if(!selected||!selected[5]||!probe)return base+'#sun';
+ return base+'#sun/'+[encodeURIComponent(selected[5]),floorInput.value||1,probe.face.i,dateInput.value,minute.value].join('/');
+}
+let shareTimer;
+$('#shareSun').onclick=async()=>{
+ const url=sunShareUrl(),btn=$('#shareSun');
+ try{
+  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);
+  else{const t=document.createElement('textarea');t.value=url;document.body.append(t);t.select();document.execCommand('copy');t.remove()}
+  btn.textContent='Скопировано ✓';
+ }catch{
+  prompt('Скопируйте ссылку на расчёт:',url);
+  return;
+ }
+ clearTimeout(shareTimer);
+ shareTimer=setTimeout(()=>{btn.textContent='Поделиться'},2000);
+};
+function yieldToMain(){
+ return 'scheduler' in window&&'yield' in scheduler?scheduler.yield():new Promise(r=>setTimeout(r,0));
+}
 $('#darker').onclick=async()=>{
  const dialog=$('#shadowList'),items=$('#candidates');items.textContent='Считаем…';dialog.showModal();
  const result=[],dates=['2026-03-21','2026-06-21','2026-09-23','2026-12-21'];
  const samples=dates.map(d=>Array.from({length:72},(_,i)=>sunVector(d,i*20+10)).filter(v=>v.grade>0));
  for(let i=0;i<homes.length;i++){
-  if(i%20===0){await new Promise(r=>setTimeout(r,0));if(!dialog.open)return}
+  if(i%20===0){await yieldToMain();if(!dialog.open)return}
   const b=homes[i],face=wallsOf(b)[0];if(!b[4]||!b[1]||!face)continue;
   const t=targetFor(b,face,1);
   const fraction=samples.map(vectors=>{

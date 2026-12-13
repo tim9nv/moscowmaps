@@ -17,10 +17,16 @@ from house_years import outline_fingerprint
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parents[1]
 CATALOG = SITE / "parks/catalog"
-MAX_BUILDINGS = 55
-RADIUS = 500
+MAX_INSIDE = 160
+MAX_OUTSIDE = 85
+RADIUS = 450
 CELL = 0.005
-HEIGHTS={key:rec['m'] for key,rec in json.loads((SITE/'tools/data/district_building_facts.json').read_bytes()).items() if 'm' in rec}
+ROOF_CODE = {"gabled": "g", "hipped": "h", "pyramidal": "p", "dome": "d"}
+FACTS = {
+    key: (rec.get("m", 0), ROOF_CODE.get(rec.get("roof", ""), ""))
+    for key, rec in json.loads((SITE / "tools/data/district_building_facts.json").read_bytes()).items()
+    if "m" in rec or "roof" in rec
+}
 
 
 def load_buildings():
@@ -96,8 +102,7 @@ def near_park(park, outline, cells):
     for ring in outline:
         points = [((x - lng) * factor, (lat - y) * 111250) for x, y in ring]
         edges.extend(zip(points, points[1:] + points[:1]))
-    ranked = []
-    seen = set()
+    best_by_key = {}
     for col in cols:
         for row in rows:
             for ox, oy, deltas, floors in cells.get((col, row), ()):
@@ -107,40 +112,76 @@ def near_park(park, outline, cells):
                 for i in range(0, len(deltas), 2):
                     a += deltas[i]
                     b += deltas[i + 1]
-                    ring.append((a/1e5,b/1e5))
+                    ring.append((a / 1e5, b / 1e5))
                     pt = round((a / 100000 - lng) * factor), round((lat - b / 100000) * 111250)
                     if not poly or pt != poly[-1]:
                         poly.append(pt)
-                if poly[0] == poly[-1]:
+                if len(poly) > 1 and poly[0] == poly[-1]:
                     poly.pop()
-                if len(poly) < 3 or area(poly) < 55:
+                if len(poly) < 3:
                     continue
-                key = tuple(sorted(poly))
-                if key in seen:
+                poly_area = area(poly)
+                if poly_area < 55:
                     continue
-                seen.add(key)
                 xx, yy = zip(*poly)
                 x, y = (min(xx) + max(xx)) / 2, (min(yy) + max(yy)) / 2
+                key = (round(x / 4), round(y / 4), round(poly_area / 25))
                 inside = False
                 dist = RADIUS + 1
-                for a, b in edges:
-                    if (a[1] > y) != (b[1] > y) and x < a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]):
+                for e1, e2 in edges:
+                    if (e1[1] > y) != (e2[1] > y) and x < e1[0] + (e2[0] - e1[0]) * (y - e1[1]) / (e2[1] - e1[1]):
                         inside = not inside
-                    if (a[0] < x - dist and b[0] < x - dist or a[0] > x + dist and b[0] > x + dist
-                            or a[1] < y - dist and b[1] < y - dist or a[1] > y + dist and b[1] > y + dist):
+                    if (e1[0] < x - dist and e2[0] < x - dist or e1[0] > x + dist and e2[0] > x + dist
+                            or e1[1] < y - dist and e2[1] < y - dist or e1[1] > y + dist and e2[1] > y + dist):
                         continue
-                    dist = min(dist, segment_dist(x, y, a, b))
+                    dist = min(dist, segment_dist(x, y, e1, e2))
                 if not inside and dist > RADIUS:
                     continue
-                # Inside first. Outside, prioritise both nearness and prominence.
-                relevance = min(110, math.sqrt(area(poly)) * 1.3) + min(60, floors * 5)
-                score = (0 if inside else dist) - relevance
-                ranked.append((not inside, score, floors, poly, HEIGHTS.get(outline_fingerprint(ring),0)))
+                height, roof = FACTS.get(outline_fingerprint(ring), (0, ""))
+                quality = (height > 0, floors, bool(roof), len(poly))
+                prev = best_by_key.get(key)
+                if prev is None or quality > prev[0]:
+                    prev_in = prev[1] if prev else False
+                    best_by_key[key] = (quality, prev_in or inside, dist, floors, poly, poly_area, height, roof)
+
+    inside_items = []
+    outside_items = []
+    for _, is_inside, dist, floors, poly, poly_area, height, roof in best_by_key.values():
+        if is_inside:
+            priority = -(poly_area + floors * 45 + (300 if height else 0))
+            inside_items.append((priority, -floors, -height, floors, poly, height, roof))
+        else:
+            relevance = min(110, math.sqrt(poly_area) * 1.3) + min(60, floors * 5)
+            outside_items.append((dist - relevance, floors, poly, height, roof))
+
     result = []
-    for _, _, floors, poly, height in sorted(ranked):
+    cnt_in = 0
+    for _, _, _, floors, poly, height, roof in sorted(inside_items):
         pts = simplify(poly)
-        if pts:
-            result.append([floors, pts, height] if height else [floors, pts])
-        if len(result) == MAX_BUILDINGS:
+        if not pts:
+            continue
+        h_val = round(height, 1) if height else 0
+        if roof:
+            result.append([floors, pts, h_val, 1, roof])
+        else:
+            result.append([floors, pts, h_val, 1])
+        cnt_in += 1
+        if cnt_in == MAX_INSIDE:
+            break
+
+    cnt_out = 0
+    for _, floors, poly, height, roof in sorted(outside_items):
+        pts = simplify(poly)
+        if not pts:
+            continue
+        h_val = round(height, 1) if height else 0
+        if roof:
+            result.append([floors, pts, h_val, 0, roof])
+        elif h_val:
+            result.append([floors, pts, h_val])
+        else:
+            result.append([floors, pts])
+        cnt_out += 1
+        if cnt_out == MAX_OUTSIDE:
             break
     return result

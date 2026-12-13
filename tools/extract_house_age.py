@@ -9,6 +9,8 @@ from shapely.strtree import STRtree
 from house_years import RESIDENTIAL, load_verified, osm_year, resolve_year
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 verified = load_verified()
+enriched_path = os.path.join(REPO, 'tools', 'data', 'enriched_years.json')
+enriched = json.load(open(enriched_path, encoding='utf-8')) if os.path.exists(enriched_path) else {}
 BINS = [
     (0, 1956, 'до 1957'),
     (1957, 1968, '1957–1968'),
@@ -32,6 +34,8 @@ class H(osmium.SimpleHandler):
             if ring:
                 is_res = b in RESIDENTIAL
                 year, source_id = resolve_year(verified['houses'], a, ring, is_residential=is_res)
+                if not year and str(a.id) in enriched:
+                    year = enriched[str(a.id)][0]
                 if not is_res and source_id >= 0:
                     return
                 geom = shape({'type': 'Polygon', 'coordinates': [ring]})

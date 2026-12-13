@@ -180,7 +180,7 @@ def build(slug,feat):
     if slug=='otradnoe':center=xy(37.60507,55.86427)
     stations=[[*xy(x,y),n] for x,y,_,t,n,*_ in metro if t=='metro' and abs(x-ox)<.25 and abs(y-oy)<.2]
     obj=dict(lat=round(oy-center[1]/111320,6),lon=round(ox+center[0]/scale,6),edge=district,roads=roads,h=houses,green=[project(local(r)) for r in d['g']],center=center,stations=stations)
-    doc=template.replace('ОТРАДНОЕ',html.escape(name.upper())).replace('Отрадное',html.escape(name)).replace('1952',str(min(years))).replace('2025',str(max(years)))
+    doc=template.replace('ОТРАДНОЕ',html.escape(name.upper())).replace('Отрадное',html.escape(name)).replace('__SLUG__',html.escape(slug)).replace('1952',str(min(years))).replace('2025',str(max(years)))
     doc=doc.replace('/*SUN*/',(root/'tools/district_sun.js').read_text('utf8'))
     doc=doc.replace('/*DATA*/',json.dumps(obj,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
     save(out/(slug+'.html'),doc)
@@ -188,7 +188,13 @@ def build(slug,feat):
     ids=sorted(b[5] for b in homes if b[5])
     assert len(ids)==len(set(ids)),slug
     save(out/(slug+'.json'),json.dumps(dict(ids=ids,aliases=aliases),separators=(',',':')))
-    if slug=='otradnoe':save(a/'otradnoe-view.html',doc.replace("'../../')+'nearby-home","'../')+'nearby-home"))
+    if slug=='otradnoe':
+        legacy=(doc.replace("'../../')+'nearby-home","'../')+'nearby-home")
+                   .replace('../../assets/fonts/','./fonts/')
+                   .replace('../../rayon/','../rayon/')
+                   .replace('../../sun.html','../sun.html')
+                   .replace('href="../../"','href="../"'))
+        save(a/'otradnoe-view.html',legacy)
     return len(homes),len(years),sum(bool(b[4]) for b in homes)
 if __name__=='__main__':
     byname={f['properties']['n']:f for f in geo['features']}

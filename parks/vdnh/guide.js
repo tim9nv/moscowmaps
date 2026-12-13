@@ -23,7 +23,7 @@ function addParkSceneLink() {
   link.id = "park-scene-link";
   link.href = "../catalog/scene.html#" + slug;
   link.innerHTML = '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10"/></svg>Объёмная карта';
-  link.style.cssText = "display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 15px;border-radius:12px;background:#aee9b9;color:#103529;font-size:15px;line-height:1.35;font-weight:600;text-decoration:none";
+  link.style.cssText = "display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:7px 14px;border:1px solid #FFD86B;border-radius:3px;background:#FFD86B;color:#0B1330;font:600 14px/1.1 var(--label,'Fira Sans Extra Condensed',sans-serif);letter-spacing:.06em;text-transform:uppercase;text-decoration:none";
   const row = heading.parentElement;
   row.style.cssText += ";display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px";
   heading.style.margin = "0";
