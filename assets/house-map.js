@@ -1,4 +1,5 @@
 import {addressMatches, bucket, displayAddress, label} from './house-address.js';
+import {showSunLink} from './house-sun.js';
 import {mountBase} from './atlas-base.js?v=20261205b';
 
 const ui = Object.fromEntries(['search', 'address', 'status', 'matches', 'card', 'title', 'year',
@@ -107,6 +108,14 @@ function showCard(feature, title, districtId, point, cell, address = title) {
   ui.source.href = citation ? 'https://dom.mingkh.ru/moskva/' : 'https://www.openstreetmap.org/copyright';
   ui.district.hidden = !slug;
   if (slug) ui.district.href = 'rayon/' + slug + '/#dm';
+  ui.card.querySelector('.sun-link')?.remove();
+  if (feature && slug) {
+    const sun = document.createElement('a');
+    sun.className = 'sun-link';
+    sun.hidden = true;
+    ui.district.after(sun);
+    showSunLink(sun, slug, feature[0]);
+  }
   if (houseLinks.length) {
     const params = new URLSearchParams({p: point.map(value => value.toFixed(6)).join(',')});
     if (feature && cell) {
@@ -231,7 +240,11 @@ async function search(event, restorePoint) {
       if (match) await openResult(match, !atlasMode);
     }
     else if (results.length === 1) await openResult(results[0]);
-    else if (results.length) choices(results);
+    else if (results.length) {
+      // Keep homonymous addresses available, with the 125 mapped districts first.
+      const covered = result => Boolean(info.districts[result.hit[2]]?.[0]);
+      choices(results.sort((a, b) => Number(covered(b)) - Number(covered(a))));
+    }
     else if (variants.size) {
       const ordered = [...variants.values()].sort((a, b) => a.number.localeCompare(b.number, 'ru', {numeric: true}));
       choices(ordered, 'Точного совпадения нет. Выберите корпус, строение или номер с буквой.');

@@ -582,6 +582,17 @@ async function drawDMap(f){
     mobileCard.addEventListener("change",placeHouseCard);
     const infoTitle=info.querySelector("strong"), infoDetails=info.querySelector("p");
     const nearbyLink=info.querySelector("a");
+    function offerSun(id){
+      info.querySelector(".sun-link")?.remove();
+      if(!id)return;
+      const link=document.createElement("a");
+      link.className="sun-link";
+      link.hidden=true;
+      link.style.marginRight="12px";
+      nearbyLink.before(link);
+      import(new URL(ATLAS_ROOT+"assets/house-sun.js",document.baseURI).href)
+        .then(m=>m.showSunLink(link,p.slug,id)).catch(()=>link.remove());
+    }
     const houseTiles=new Map();
     function vertices(encoded,x=0,y=0){
       const points=[];
@@ -638,6 +649,7 @@ async function drawDMap(f){
       growth?.house(feature?.[2],feature?.[1].map(poly=>vertices(poly[0]).map(([x,y])=>[y/1e5,x/1e5])));
       nearbyLink.href=ATLAS_ROOT+"nearby-home.html#"+params;
       nearbyLink.hidden=false;
+      offerSun(feature?.[0]);
       info.hidden=false;
       info.style.top=sv.offsetTop+12+"px";
       sv.scrollIntoView({block:"center"});
@@ -647,6 +659,7 @@ async function drawDMap(f){
       .then(module=>{cancelSearch=module.mount(searchForm,p.slug,closeHouse,showResult);searchForm.hidden=false})
       .catch(()=>{searchForm.hidden=true});
     function closeHouse(){
+      offerSun(null);
       growth?.house();
       foundHouse.selectAll("*").remove();
       selectedHouse?.classList.remove("is-selected");
@@ -696,8 +709,10 @@ async function drawDMap(f){
         const params=new URLSearchParams({p:point.slice().reverse().map(v=>v.toFixed(6)).join(","),id:"district-"+signature,cell:p.slug});
         findHouse(b,point).catch(()=>null).then(match=>{
           if(selectedHouse!==house)return;
+          if(!match)offerSun(params.get("id"));
           if(match){
             const {row,cell}=match;
+            offerSun(row[0]);
             const name=row[5][0];
             params.set("id",row[0]);
             params.set("cell",cell);

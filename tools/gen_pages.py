@@ -9,6 +9,7 @@ REPO = ROOT
 
 def district_view(document, sl):
     """Insert the district viewer without regenerating unrelated page content."""
+    document = re.sub(r'assets/atlas\.js\?v=[\w-]+', 'assets/atlas.js?v=20261213s', document)
     document = re.sub(r'<section id="district-view".*?</section>', '', document, count=1, flags=re.S)
     if '<h1' in document:
         marker = next((token for token in ('<p class="lead">', '<section class="map"') if token in document), None)

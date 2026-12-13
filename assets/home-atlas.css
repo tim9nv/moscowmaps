@@ -530,6 +530,7 @@
 }
 
 .house-card {
+  box-sizing: border-box;
   position: absolute;
   inset: auto auto 28px 14px;
   z-index: 500;
@@ -587,6 +588,28 @@
   margin: 6px 12px 0 0;
   font-size: 13.5px;
   color: var(--gold);
+}
+
+@media (max-width: 500px) {
+  .house-card:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 5px;
+    inset-inline: 8px;
+    width: auto;
+    padding: 8px 10px 5px;
+    max-height: 58%;
+  }
+  .house-card > div, #house-detail { grid-column: 1 / -1; }
+  .house-card h2 { padding-right: 32px; }
+  .house-card a:not([hidden]) {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    margin: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
 }
 
 .atlas-map-footer {
