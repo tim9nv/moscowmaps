@@ -19,21 +19,59 @@ dialog{background:#12233e;color:white;border:1px solid #6f8399;max-width:min(430
 @media(max-width:480px){header nav button{padding:9px 7px;font-size:13px}header h1{font-size:16px}#sunPanel{padding:8px;font-size:12px}#sample{font-size:12px}#sunPanel .row>*{padding:6px 4px}#sunPanel input[type=date]{width:122px}#hours{font-size:11px}}
 @media(max-width:354px){header h1{font-size:14px}header nav button{padding:8px 5px}#sample{padding:6px}#sunPanel .row>*{padding:5px 3px}}
 #sample #influence{padding:4px 7px;background:#523c7c;white-space:nowrap}#impact table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}#impact td,#impact th{padding:6px 2px;text-align:left;border-bottom:1px solid #415573}#impact tr:first-child td{color:#ffd47c}#impact th{font-weight:500;color:#d4deed}
+#sunPanel{padding:8px 12px;font-variant-numeric:tabular-nums}
+#sunPanel button,#sunPanel select,#sunPanel input[type=date],#sample button,#sample select{touch-action:manipulation;min-height:38px;cursor:pointer}
+#sample select{font:inherit;font-weight:600;background:#203253;color:white;border:1px solid #495c76;border-radius:8px;padding:4px;min-width:0}
+#sample button:disabled,#sunPanel button:disabled{opacity:.42;cursor:default}
+#sample{padding:5px 10px 6px}
+#sample #clearSun{font-size:18px;border:none;background:transparent;min-height:32px;width:32px}
+#hours{color:#ffda80;font-size:12px;white-space:nowrap;margin-left:auto}
+#side{width:46%;max-width:180px}
+#level{display:flex;gap:3px;align-items:center}
+#level button{width:40px;font-size:18px;padding:0}
+#level select{width:86px;text-align:center}
+#timeline{margin:8px 0 3px}
+#shadeStatus{margin:0;line-height:1.2}
+#sample .status{min-height:36px}
+#sample #influence{min-height:34px}
+#sunPanel .time-buttons{margin-top:5px;display:flex;align-items:center;gap:5px}
+#sunPanel .time-buttons button{padding:4px 8px;min-width:40px;font-size:14px}
+#sunPanel #clock{font-size:19px;margin-right:2px;white-space:nowrap}
+#sunPanel #alt{margin-left:auto;font-size:12px}
+#sunPanel #minute{display:block;height:36px;margin:0;touch-action:pan-y}
+#sunPanel .time-labels{font-size:11px;line-height:1}
+#sunPanel .time-labels>*{padding:0;margin:0;font-size:inherit}
+#sunPanel .help{margin-top:3px}
+#sunPanel .help small{font-size:10px;margin:0;padding:0}
+#sunPanel #method{min-height:32px;padding:3px 6px;white-space:nowrap}
+@media(max-width:430px){
+ #sunPanel{padding:7px 8px 4px}#sample{padding:4px 8px;left:6px;right:6px;bottom:4px}
+ #sunPanel #alt{font-size:11px}#sunPanel .time-buttons button{padding:4px;min-width:39px}
+ #level button{width:38px}#level select{width:78px}#sample #side{width:43%}
+ #sunPanel input[type=date]{padding:4px;width:120px}
+}
+@media(max-width:350px){#level select{width:74px}#level button{width:35px}#sunPanel .time-buttons{gap:3px}#sunPanel #clock{font-size:17px}#sample #side{width:40%}#hours{font-size:11px}}
+@media(max-height:500px) and (orientation:landscape){body:has(#sunPanel:not([hidden])){display:grid;grid-template-columns:1fr 315px;grid-template-rows:auto 1fr}header{grid-column:1/-1}#sunPanel{align-self:center}main{height:100%}}
+@media(max-height:700px){
+ main:has(#sample:not([hidden])) form:not(:focus-within):not(:has(#results button)){width:44px}
+ main:has(#sample:not([hidden])) form:not(:focus-within):not(:has(#results button)) #q{cursor:pointer;color:transparent;text-indent:-999px;background:#102039f5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") center/20px no-repeat}
+ main:has(#sample:not([hidden])) form:not(:focus-within):not(:has(#results button)) #q::-webkit-search-cancel-button{display:none}
+}
 </style>
 <header><div><small>ПЕЧАТНИКИ · 3D</small><h1 id="heading">Как рос район</h1></div><nav><button id="city" aria-pressed="true">Город</button><button id="plan" aria-pressed="false">План</button><button id="sun" aria-pressed="false">Солнце</button></nav></header>
 <main><canvas aria-label="Дома района. Выберите дом на карте или найдите по адресу"></canvas>
 <form><input id="q" autocomplete="off" type="search" aria-label="Адрес дома" placeholder="Улица и номер дома"><div id="results"></div></form>
 <aside><button id="plus" aria-label="Приблизить">+</button><button id="minus" aria-label="Отдалить">−</button><button id="reset" aria-label="Весь район">⟲</button></aside>
 <small id="hint"></small><div id="detail" hidden><button id="close" aria-label="Закрыть">×</button><div id="desc"></div><nav><button id="inspect">Крупнее</button><button id="compare">Сравнить</button><a id="near" target="_top">Что рядом ↗</a></nav></div><div id="sample" hidden>
-<div class="row"><strong id="sampleName"></strong><button id="clearSun" aria-label="Снять выбор">×</button></div>
-<div class="row"><button id="side"></button><label id="level">Этаж <input type="number" id="sunFloor" min="1" value="1" aria-label="Этаж"></label><strong id="hours"></strong></div>
-<div id="timeline" aria-label="Прямое солнце за сутки отмечено жёлтым"></div><div class="row"><span id="shadeStatus"></span><button hidden id="influence">Влияние</button></div></div></main>
+<div class="row"><strong id="sampleName"></strong><strong id="hours"></strong><button id="clearSun" aria-label="Снять выбор">×</button></div>
+<div class="row"><select id="side" aria-label="Сторона дома"></select><div id="level"><button id="lower" aria-label="Этаж ниже">−</button><select id="sunFloor" aria-label="Этаж"></select><button id="higher" aria-label="Этаж выше">+</button></div></div>
+<div id="timeline" aria-label="Прямое солнце за сутки отмечено жёлтым"></div><div class="row status"><span id="shadeStatus"></span><button hidden id="influence">Влияние</button></div></div></main>
 <footer id="sunPanel" hidden>
 <div class="row"><input type="date" id="sunDate" value="2026-03-21" min="2020-01-01" max="2040-12-31" aria-label="Дата"><select id="seasons" aria-label="Сезон"><option value="2026-03-21">Весна</option><option value="2026-06-21">Лето</option><option value="2026-09-23">Осень</option><option value="2026-12-21">Зима</option></select><button id="darker">Мало солнца</button></div>
-<div class="row"><strong id="clock"></strong>МСК<span id="alt"></span><button id="runDay" aria-label="Проиграть день">▶</button></div>
+<div class="time-buttons"><strong id="clock"></strong>МСК<button id="earlier" aria-label="На 10 минут раньше">−10</button><button id="later" aria-label="На 10 минут позже">+10</button><span id="alt"></span><button id="runDay" aria-label="Проиграть день">▶</button></div>
 <input type="range" min="0" max="1430" step="10" value="750" id="minute" aria-label="Время по Москве">
-<div class="row"><small>00:00</small><span>Жёлтый · прямое солнце</span><small>24:00</small></div>
-<div class="row"><small>Расчёт по зданиям без деревьев и рельефа</small><button id="method">О расчёте</button></div>
+<div class="row time-labels"><small>00:00</small><span>Жёлтый · прямое солнце</span><small>24:00</small></div>
+<div class="row help"><small>Расчёт по зданиям без деревьев и рельефа</small><button id="method">О расчёте</button></div>
 </footer>
 <dialog id="impact"><form method="dialog"><button>Закрыть</button></form><strong id="blockingName"></strong><p id="blockingInfo"></p>
 <table><thead><tr><th>Дата</th><th>С домом</th><th>Без него</th></tr></thead><tbody id="impactRows"></tbody></table>
@@ -218,22 +256,42 @@ function sunInfo(){
  const shade=probe&&traceSun(probe,sunFrame);
  blocker=Array.isArray(shade)?shade:null;
  $('#clock').textContent=hm(m);
+ $('#earlier').disabled=m<=+minute.min;
+ $('#later').disabled=m>=+minute.max;
+ minute.setAttribute('aria-valuetext',hm(m)+' МСК');
  $('#alt').textContent=sunFrame.grade<=0?'Ночь':'Солнце '+sunFrame.alt.toFixed(0)+'°';
  $('#shadeStatus').textContent=shade==='night'?'Солнце за горизонтом':shade==='back'?'Солнце с другой стороны':blocker?'Тень · '+(blocker===selected?'свой дом':blocker[4]||'соседнее здание'):'Прямое солнце';
  $('#influence').hidden=!blocker||blocker===selected;
  $('#timeline').style.setProperty('--pos',(m/14.4)+'%');
  request()
 }
+// One choice per compass direction. Keep individual wall segments selectable on the map.
+const sideNames=['Север','Северо-восток','Восток','Юго-восток','Юг','Юго-запад','Запад','Северо-запад'];
+const bearing=f=>Math.round(Math.atan2(f.nx,-f.ny)*4/Math.PI+8)%8;
+function mainSides(b){
+ if(b.sides)return b.sides;
+ const sides=new Map();
+ for(const f of wallsOf(b)){
+  const i=bearing(f);
+  if(!sides.has(i)||sides.get(i).L<f.L)sides.set(i,f);
+ }
+ return b.sides=sides
+}
 function updateProbe(b,face){
  if(!b){probe=null;$('#sample').hidden=true;$('#hint').hidden=false;$('#hint').textContent='Выберите жилой дом для расчёта по этажам';sunInfo();return}
- const f=Math.max(1,Math.min(+floorInput.value||1,b[1]||1));
- floorInput.max=b[1]||1;floorInput.value=f;floorInput.disabled=!b[1];
+ const floors=Math.floor(b[1]||0);
+ const f=Math.max(1,Math.min(+floorInput.value||1,floors||1));
+ if(probe?.b!==b){
+  floorInput.replaceChildren(...Array.from({length:floors||1},(_,i)=>new Option(floors?(i+1)+' этаж':'1,5 м',i+1)));
+  $('#side').replaceChildren(...Array.from(mainSides(b).keys()).sort().map(i=>new Option(sideNames[i],i)));
+ }
+ floorInput.value=f;floorInput.disabled=floors<2;
+ $('#lower').disabled=f<=1;
+ $('#higher').disabled=f>=floors;
  probe=targetFor(b,face||wallsOf(b)[0],f);
- const dir=['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'][Math.round(Math.atan2(probe.face.nx,-probe.face.ny)*4/Math.PI+8)%8];
  $('#sample').hidden=false;$('#hint').hidden=true;
  $('#sampleName').textContent=b[4]||'Жилой дом';
- $('#side').textContent='Фасад '+dir+' ↻';
- $('#level').firstChild.textContent=b[1]?'Этаж ':'1,5 м ';
+ $('#side').value=bearing(probe.face);
  const day=daily(probe,dateInput.value);
  $('#hours').textContent='≈ '+period(day.lit)+' за день';
  $('#timeline').replaceChildren(...day.hours.map(a=>{let i=document.createElement('i');i.style.background=!a?'#ffcf68':a==='night'?'#060f22':a==='back'?'#334663':'#927bbf';return i}));
@@ -251,11 +309,16 @@ function sunSelect(b,focus,click){
    if(d<best){best=d;face=w}
   }
  }
- if(focus){
-  k=Math.max(.45,Math.min(2.2,(W-60)/(2*b.radius+35),(H-125)/(2*b.radius+65)));
-  x0=-b.c[0]*k;y0=-b.c[1]*k-H*.115
- }
  updateProbe(b,face)
+ const space=H-$('#sample').offsetHeight-6;
+ if(focus){
+  k=Math.max(.35,Math.min(2.2,(W-85)/(2*b.radius+35),space/(2*b.radius+65)));
+  x0=-b.c[0]*k;y0=-b.c[1]*k+space*.46-H*.53
+ }else{
+  const [x,y]=screen([face.x,face.y]);
+  x0+=Math.max(20,Math.min(W-68,x))-x;
+  y0+=Math.max(24,Math.min(space-20,y))-y
+ }
 }
 function sunShadows(){
  if(sunFrame.grade<=0){ctx.fillStyle='#06102ad6';ctx.fillRect(0,0,W,H);return}
@@ -293,13 +356,16 @@ function toggleSun(on){
  request()
 }
 $('#sun').onclick=()=>{if(!solar)toggleSun(true)};
-$('#side').onclick=()=>{
- const faces=wallsOf(selected).filter(f=>f.L>=Math.min(4,probe.face.L));updateProbe(selected,faces[(faces.indexOf(probe.face)+1)%faces.length])
-};
+$('#side').onchange=e=>updateProbe(selected,mainSides(selected).get(+e.target.value));
 $('#clearSun').onclick=()=>clearChoice();
-floorInput.onchange=()=>{floorInput.value=Math.round(+floorInput.value||1);updateProbe(selected,probe.face)};
+floorInput.onchange=()=>updateProbe(selected,probe.face);
+for(const [id,delta] of [['lower',-1],['higher',1]]){
+ $('#'+id).onclick=()=>{floorInput.selectedIndex+=delta;floorInput.onchange()}
+}
 dateInput.onchange=()=>{if(!dateInput.value||!dateInput.validity.valid)dateInput.value='2026-03-21';$('#seasons').value=dateInput.value;updateProbe(selected,probe?.face)};
 minute.oninput=()=>{pauseSun();sunInfo()};
+$('#earlier').onclick=()=>{minute.stepDown();minute.oninput()};
+$('#later').onclick=()=>{minute.stepUp();minute.oninput()};
 $('#runDay').onclick=()=>{if(daytimer)return pauseSun();$('#runDay').textContent='Ⅱ';if(+minute.value>1200)minute.value=240;daytimer=setInterval(()=>{minute.stepUp();sunInfo();if(+minute.value>=1430)pauseSun()},130)};
 $('#seasons').onchange=e=>{dateInput.value=e.target.value;dateInput.onchange()};
 $('#method').onclick=()=>$('#howSun').showModal();

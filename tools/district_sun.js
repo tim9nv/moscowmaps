@@ -76,22 +76,42 @@ function sunInfo(){
  const shade=probe&&traceSun(probe,sunFrame);
  blocker=Array.isArray(shade)?shade:null;
  $('#clock').textContent=hm(m);
+ $('#earlier').disabled=m<=+minute.min;
+ $('#later').disabled=m>=+minute.max;
+ minute.setAttribute('aria-valuetext',hm(m)+' МСК');
  $('#alt').textContent=sunFrame.grade<=0?'Ночь':'Солнце '+sunFrame.alt.toFixed(0)+'°';
  $('#shadeStatus').textContent=shade==='night'?'Солнце за горизонтом':shade==='back'?'Солнце с другой стороны':blocker?'Тень · '+(blocker===selected?'свой дом':blocker[4]||'соседнее здание'):'Прямое солнце';
  $('#influence').hidden=!blocker||blocker===selected;
  $('#timeline').style.setProperty('--pos',(m/14.4)+'%');
  request()
 }
+// One choice per compass direction. Keep individual wall segments selectable on the map.
+const sideNames=['Север','Северо-восток','Восток','Юго-восток','Юг','Юго-запад','Запад','Северо-запад'];
+const bearing=f=>Math.round(Math.atan2(f.nx,-f.ny)*4/Math.PI+8)%8;
+function mainSides(b){
+ if(b.sides)return b.sides;
+ const sides=new Map();
+ for(const f of wallsOf(b)){
+  const i=bearing(f);
+  if(!sides.has(i)||sides.get(i).L<f.L)sides.set(i,f);
+ }
+ return b.sides=sides
+}
 function updateProbe(b,face){
  if(!b){probe=null;$('#sample').hidden=true;$('#hint').hidden=false;$('#hint').textContent='Выберите жилой дом для расчёта по этажам';sunInfo();return}
- const f=Math.max(1,Math.min(+floorInput.value||1,b[1]||1));
- floorInput.max=b[1]||1;floorInput.value=f;floorInput.disabled=!b[1];
+ const floors=Math.floor(b[1]||0);
+ const f=Math.max(1,Math.min(+floorInput.value||1,floors||1));
+ if(probe?.b!==b){
+  floorInput.replaceChildren(...Array.from({length:floors||1},(_,i)=>new Option(floors?(i+1)+' этаж':'1,5 м',i+1)));
+  $('#side').replaceChildren(...Array.from(mainSides(b).keys()).sort().map(i=>new Option(sideNames[i],i)));
+ }
+ floorInput.value=f;floorInput.disabled=floors<2;
+ $('#lower').disabled=f<=1;
+ $('#higher').disabled=f>=floors;
  probe=targetFor(b,face||wallsOf(b)[0],f);
- const dir=['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'][Math.round(Math.atan2(probe.face.nx,-probe.face.ny)*4/Math.PI+8)%8];
  $('#sample').hidden=false;$('#hint').hidden=true;
  $('#sampleName').textContent=b[4]||'Жилой дом';
- $('#side').textContent='Фасад '+dir+' ↻';
- $('#level').firstChild.textContent=b[1]?'Этаж ':'1,5 м ';
+ $('#side').value=bearing(probe.face);
  const day=daily(probe,dateInput.value);
  $('#hours').textContent='≈ '+period(day.lit)+' за день';
  $('#timeline').replaceChildren(...day.hours.map(a=>{let i=document.createElement('i');i.style.background=!a?'#ffcf68':a==='night'?'#060f22':a==='back'?'#334663':'#927bbf';return i}));
@@ -109,11 +129,16 @@ function sunSelect(b,focus,click){
    if(d<best){best=d;face=w}
   }
  }
- if(focus){
-  k=Math.max(.45,Math.min(2.2,(W-60)/(2*b.radius+35),(H-125)/(2*b.radius+65)));
-  x0=-b.c[0]*k;y0=-b.c[1]*k-H*.115
- }
  updateProbe(b,face)
+ const space=H-$('#sample').offsetHeight-6;
+ if(focus){
+  k=Math.max(.35,Math.min(2.2,(W-85)/(2*b.radius+35),space/(2*b.radius+65)));
+  x0=-b.c[0]*k;y0=-b.c[1]*k+space*.46-H*.53
+ }else{
+  const [x,y]=screen([face.x,face.y]);
+  x0+=Math.max(20,Math.min(W-68,x))-x;
+  y0+=Math.max(24,Math.min(space-20,y))-y
+ }
 }
 function sunShadows(){
  if(sunFrame.grade<=0){ctx.fillStyle='#06102ad6';ctx.fillRect(0,0,W,H);return}
@@ -151,13 +176,16 @@ function toggleSun(on){
  request()
 }
 $('#sun').onclick=()=>{if(!solar)toggleSun(true)};
-$('#side').onclick=()=>{
- const faces=wallsOf(selected).filter(f=>f.L>=Math.min(4,probe.face.L));updateProbe(selected,faces[(faces.indexOf(probe.face)+1)%faces.length])
-};
+$('#side').onchange=e=>updateProbe(selected,mainSides(selected).get(+e.target.value));
 $('#clearSun').onclick=()=>clearChoice();
-floorInput.onchange=()=>{floorInput.value=Math.round(+floorInput.value||1);updateProbe(selected,probe.face)};
+floorInput.onchange=()=>updateProbe(selected,probe.face);
+for(const [id,delta] of [['lower',-1],['higher',1]]){
+ $('#'+id).onclick=()=>{floorInput.selectedIndex+=delta;floorInput.onchange()}
+}
 dateInput.onchange=()=>{if(!dateInput.value||!dateInput.validity.valid)dateInput.value='2026-03-21';$('#seasons').value=dateInput.value;updateProbe(selected,probe?.face)};
 minute.oninput=()=>{pauseSun();sunInfo()};
+$('#earlier').onclick=()=>{minute.stepDown();minute.oninput()};
+$('#later').onclick=()=>{minute.stepUp();minute.oninput()};
 $('#runDay').onclick=()=>{if(daytimer)return pauseSun();$('#runDay').textContent='Ⅱ';if(+minute.value>1200)minute.value=240;daytimer=setInterval(()=>{minute.stepUp();sunInfo();if(+minute.value>=1430)pauseSun()},130)};
 $('#seasons').onchange=e=>{dateInput.value=e.target.value;dateInput.onchange()};
 $('#method').onclick=()=>$('#howSun').showModal();
