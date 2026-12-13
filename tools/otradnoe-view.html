@@ -2,14 +2,17 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0d192e;color:#f2f6ff;font:14px system-ui;display:flex;flex-direction:column;height:100dvh;overflow:hidden}header,footer{padding:14px 18px;background:#101e36}header,.row,nav{display:flex;align-items:center;gap:8px}header,.row{justify-content:space-between}header>div{min-width:0}header small{white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}h1{font:600 24px Georgia;margin:0}small{color:#bacbe0;font-size:12px}button,input,a{font:inherit;color:inherit;border:1px solid #425672;border-radius:9px;background:#172b47;padding:9px 12px;cursor:pointer;text-decoration:none}button:hover,a:hover{border-color:white}button[aria-pressed=true],#play{background:#ffda80;color:#14243b;border-color:transparent;font-weight:650}main{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}form{position:absolute;top:12px;left:12px;width:min(310px,75%);z-index:2}input[type=search]{width:100%;background:#102039f5;cursor:text;font-size:16px}input::placeholder{color:#c6d6e7}#results button{display:block;width:100%;text-align:left;background:#172b47}aside{position:absolute;top:12px;right:10px;display:grid;gap:5px}aside button{font-size:19px;width:40px;height:40px;padding:0}#detail{position:absolute;bottom:8px;left:10px;right:10px;background:#102039f7;border:1px solid #526989;border-radius:12px;padding:10px 12px;max-width:510px}#detail button,#detail a{font-size:13px;padding:7px 9px}#detail nav{margin-top:7px;flex-wrap:wrap}#close{float:right}#stamp{font-size:25px;color:#ffda80;font-weight:700;font-variant-numeric:tabular-nums}#bars{height:30px;display:flex;align-items:end;gap:0;margin:6px 6px 0}#bars i{flex:1;border-radius:2px 2px 0 0}#year{width:100%;accent-color:#ffd479;margin:0;padding:0}#legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin:7px 0}#legend b:before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:4px}#hint{position:absolute;bottom:7px;left:10px;background:#0c1a31dc;padding:5px 8px;border-radius:5px;pointer-events:none}footer a{border:0;padding:0;background:none;text-decoration:underline}footer small{display:block;font-size:11px}
 @media(max-width:540px){header,footer{padding:10px}h1{font-size:clamp(15px,4.7vw,19px)}nav{gap:4px}button{padding:9px}#legend{gap:7px;font-size:10px}#hint{font-size:10px}#count{font-size:12px}#play{font-size:12px}#detail{font-size:13px}#bars{height:22px}}
+
+#detail{max-height:calc(100% - 18px);overflow:auto}#desc a{background:none;color:#b5e5ff;text-decoration:underline;border:0;padding:0;font:inherit}#desc>div+div{margin-top:5px;border-top:1px solid #415375;padding-top:5px}
+@media(max-width:430px){#detail nav{gap:4px}#detail nav>*{padding:7px 5px;font-size:12px}#detail{padding:8px}#desc{font-size:12px}}
 </style>
 <header><div><small>ОТРАДНОЕ · 3D</small><h1>Как рос район</h1></div><nav><button id="city" aria-pressed="true">Город</button><button id="plan" aria-pressed="false">План</button></nav></header>
 <main><canvas aria-label="Дома района. Выберите дом на карте или найдите по адресу"></canvas>
 <form><input id="q" autocomplete="off" type="search" aria-label="Адрес дома" placeholder="Улица и номер дома"><div id="results"></div></form>
 <aside><button id="plus" aria-label="Приблизить">+</button><button id="minus" aria-label="Отдалить">−</button><button id="reset" aria-label="Весь район">⟲</button></aside>
-<small id="hint"></small><div id="detail" hidden><button id="close" aria-label="Закрыть">×</button><div id="desc"></div><nav><button id="compare">Сравнить</button><a id="near" target="_top">Что рядом ↗</a></nav></div></main>
+<small id="hint"></small><div id="detail" hidden><button id="close" aria-label="Закрыть">×</button><div id="desc"></div><nav><button id="inspect">Крупнее</button><button id="compare">Сравнить</button><a id="near" target="_top">Что рядом ↗</a></nav></div></main>
 <footer><div class="row"><span id="stamp"></span><span id="count"></span><button id="play">▶ По годам</button></div><div id="bars"></div><input id="year" type="range" min="1952" max="2025" value="2025" aria-label="Год постройки до"><div class="row"><small>1952</small><small>Жилые дома по году постройки</small><small>2025</small></div>
-<div id="legend"></div><small>Только сохранившиеся дома. Модель высоты — 3 м на этаж. Окна показаны схематично. Серым показаны прочие здания и дома без даты. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></small></footer>
+<div id="legend"></div><small>Только сохранившиеся дома. Высота по данным источников или ≈ 3 м на этаж. Крыши и окна схематичны. Серые здания вне статистики. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a target="_blank" rel="noopener" href="https://tochno.st/datasets/gisgkh">ГИС ЖКХ / «Если быть точным»</a></small></footer>
 <script>
 const data=/*DATA*/, $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d'),year=$('#year'),q=$('#q'),res=$('#results');
 let W,H,k,scale=1,angle=-.32,pitch=.87,x0=0,y0=0,selected,pinned,timer,frame,hits=[],city=true;
@@ -33,7 +36,46 @@ function fill(p,c){ctx.fillStyle=c;ctx.fill(p)}
 function stroke(p,c,w){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke(p)}
 function request(){if(!frame)frame=requestAnimationFrame(draw)}
 // Orthographic projection uses the same pixels per metre on all three axes.
-function heightOf(b){return city&&b[1]?3*b[1]*k*Math.sin(pitch):0}
+function metres(b){return b[9]?.m||3*(b[1]||0)}
+function heightOf(b){return city?metres(b)*k*Math.sin(pitch):0}
+function ridge(b,points,h){
+ const type=b[9]?.roof;
+ if(!type||!h||k<.32)return null;
+ let ring=points.slice();
+ if(ring.length>4&&ring[0][0]===ring.at(-1)[0]&&ring[0][1]===ring.at(-1)[1])ring.pop();
+ if(ring.length!==4)return null;
+ const len=([x,y],[u,v])=>Math.hypot(x-u,(y-v)/Math.cos(pitch));
+ if(len(ring[0],ring[1])<len(ring[1],ring[2]))ring.push(ring.shift());
+ const [a,b1,c,d]=ring,short=len(a,d),long=len(a,b1);
+ if(short<2||Math.abs(short-len(b1,c))>short*.16||Math.abs(long-len(c,d))>long*.16)return null;
+ const rise=Math.min(short*.26*Math.sin(pitch),h*.26,4*k*Math.sin(pitch));
+ const t=type==='pyramidal'?.5:type==='hipped'?Math.min(.5,short/long*.5):0;
+ const peaks=[t,1-t].map(f=>a.map((_,j)=>((1-f)*(a[j]+d[j])+f*(b1[j]+c[j]))/2-(j?h:0)));
+ return {rise,peaks,ring}
+}
+function numberLabels(stack,labels){
+ if(k<.82)return;
+ ctx.font='600 12px system-ui';ctx.textAlign='center';
+ for(const {b,h,a} of stack.slice().reverse().sort((a,b)=>Number(b.b===selected)-Number(a.b===selected))){
+  if(!b[3]||!b[4])continue;
+  const n=b[4].split(', ').at(-1);if(n.length>12)continue;
+  let [x,y]=screen(b.c);
+  const spans=[];
+  for(let i=0;i<a.length;i++){
+   const [u,v]=a[i],[r,s]=a[(i+1)%a.length];
+   if((v>y)!==(s>y))spans.push(u+(r-u)*(y-v)/(s-v))
+  }
+  spans.sort((a,b)=>a-b);
+  let longest=0;
+  for(let i=1;i<spans.length;i+=2)if(spans[i]-spans[i-1]>longest){longest=spans[i]-spans[i-1];x=(spans[i]+spans[i-1])/2}
+  y-=h;
+  const w=ctx.measureText(n).width/2+5;
+  if(x<w||x>W-w||y<12||y>H-12||labels.some(([u,v,r])=>Math.abs(u-x)<w+r+5&&Math.abs(v-y)<21))continue;
+  if(b!==selected&&stack.some(o=>o.b!==b&&(o.y>screen(b.c)[1]||o.b===selected)&&o.box[0]<x+w&&o.box[2]>x-w&&o.box[1]-o.h<y+10&&o.box[3]>y-10))continue;
+  ctx.fillStyle=b===selected?'#ffde87':'#10213bdf';ctx.beginPath();ctx.roundRect(x-w,y-9,w*2,18,5);ctx.fill();
+  ctx.fillStyle=b===selected?'#13233f':'#fff';ctx.fillText(n,x,y+4);labels.push([x,y,w])
+ }
+}
 function facade(a,b,h,f,c,home,marked){
  const [x,y]=a,[u,v]=b,w=x-u;
  if(w<.02)return;
@@ -74,7 +116,7 @@ function draw(){
   const [x,y]=screen(b.c),pad=b.radius*k+2,h=heightOf(b);
   if(x+pad<0||x-pad>W||y+pad<0||y-pad-h>H)continue;
   const a=b[0].map(screen);
-  stack.push({b,a,h,y});
+  stack.push({b,a,h,y,box:k>=.82?bounds(a):null});
   if(h>1){
    const dx=h*.31,dy=h*.18;
    const shadow=path(a.map(([u,v])=>[u+dx,v+dy]));shadow.closePath();
@@ -90,6 +132,7 @@ function draw(){
  for(const {b,a,h} of stack.sort((a,b)=>a.y-b.y)){
   const [,f,y,home]=b,marked=b===selected||b===pinned;
   const c=b===selected?'#fff':b===pinned?'#f976ab':home&&y?colors[era(y)]:home?'#9ca8b7':'#4c6176';
+  const top=ridge(b,a,h),eaves=h-(top?.rise||0);
   if(h>0){
    const faces=[];
    for(let i=0;i<a.length;i++){
@@ -97,20 +140,28 @@ function draw(){
     if(start[0]>end[0])faces.push([start,end,start[1]+end[1]])
    }
    for(const [start,end] of faces.sort((a,b)=>a[2]-b[2])){
-    const wall=facade(start,end,h,f,c,home,marked);
+    const wall=facade(start,end,eaves,f,c,home,marked);
     if(home&&wall)hits.push([b,wall])
    }
   }
-  const roof=path(a.map(([u,v])=>[u,v-h]));roof.closePath();
+  const roof=path(a.map(([u,v])=>[u,v-eaves]));roof.closePath();
   fill(roof,c);
   if(h>9&&k>.6){
    ctx.save();ctx.clip(roof);stroke(roof,'#1a2e4455',Math.min(5,k*1.6));ctx.restore()
   }
   stroke(roof,marked?'#fff':home&&k>.6?'#f2ffffaa':'#14253b',marked?1.6:.45);
-  if(home)hits.push([b,roof])
+  if(home)hits.push([b,roof]);
+  if(top){
+   const [u,v]=top.peaks,peaks=[u,v,v,u],ring=top.ring.map(([x,y])=>[x,y-eaves]);
+   for(const i of [0,1,2,3].sort((i,j)=>ring[i][1]+ring[(i+1)%4][1]-ring[j][1]-ring[(j+1)%4][1])){
+    const j=(i+1)%4,plane=path([ring[i],ring[j],peaks[j],peaks[i]]);plane.closePath();
+    fill(plane,c);fill(plane,ring[i][0]>ring[j][0]?'#10293b46':'#ffffff21');stroke(plane,'#14253b55',.55);
+    if(home)hits.push([b,plane])
+   }
+  }
  }
  ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#132237';ctx.fillStyle='white';
- const labels=[];
+ const labels=[];numberLabels(stack,labels);
  for(const point of data.stations){
   const [x,y]=screen(point),label='Ⓜ '+point[2],w=ctx.measureText(label).width/2;
   if(x<w||x>W-w||y<18||y>H-10||labels.some(([u,v,r])=>Math.abs(u-x)<w+r+6&&Math.abs(v-y)<18))continue;
@@ -124,15 +175,26 @@ function clearChoice(){selected=null;$('#detail').hidden=true;$('#hint').hidden=
 function select(b,focus){
  stop();selected=b;res.replaceChildren();q.blur();if(b[2]>+year.value)year.value=b[2];update();
  if(focus){const pts=b[0].map(rotate),[l,t,r,d]=bounds(pts);
- k=Math.min(4,(W-82)/Math.max(1,r-l),Math.max(100,H-186)/Math.max(1,d-t+3*b[1]*Math.sin(pitch)));
+ k=Math.min(4,(W-82)/Math.max(1,r-l),Math.max(100,H-186)/Math.max(1,d-t+metres(b)*Math.sin(pitch)));
  x0=-(l+r)*k/2;y0=-(t+d)*k/2+heightOf(b)/2-H*.11}
  $('#hint').hidden=true;$('#detail').hidden=false;$('#desc').replaceChildren();
  for(const h of pinned&&pinned!==b?[pinned,b]:[b]){
-  let line=document.createElement('div'),title=document.createElement('strong');title.textContent=h[4]||'Жилой дом';line.append(title,document.createElement('br'),(h[2]?h[2]+' г.':'Год неизвестен')+' · '+(h[1]?h[1]+' эт.':'Этажность неизвестна'));$('#desc').append(line)
+  let line=document.createElement('div'),title=document.createElement('strong');title.textContent=h[4]||'Жилой дом';line.append(title,document.createElement('br'),(h[2]?h[2]+' г.':'Год неизвестен')+' · '+(h[1]?h[1]+' эт.':'Этажность неизвестна'));const fact=h[9]||{},height=metres(h);
+  const link=(text,url)=>{const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener';return a};
+  if(fact.gis)line.append(' · ',link('ГИС ЖКХ','https://tochno.st/datasets/gisgkh'));
+  if(fact.manual)line.append(' · ',link('Источник года',fact.manual));
+  if(height){
+   line.append(' · '+(fact.m?'':'≈ ')+height.toLocaleString('ru-RU')+' м ');
+   if(fact.ctbuh)line.append(link('CTBUH','https://www.skyscrapercenter.com/building/building/'+fact.ctbuh));
+   else if(fact.m)line.append(link('OSM','https://www.openstreetmap.org/'+(fact.osm%2?'relation/':'way/')+Math.floor(fact.osm/2)));
+   else line.append('по этажности')
+  }
+  $('#desc').append(line)
  }
  $('#compare').textContent=pinned?'Снять сравнение':'Сравнить';
  $('#near').hidden=!b[5];$('#near').href=(location.protocol==='file:'?'https://www.mskatlas.ru/':'../../')+'nearby-home.html#'+new URLSearchParams({p:b[7]+','+b[8],id:b[5],cell:b[6],address:b[4]})
 }
+$('#inspect').onclick=()=>{if(selected){mode(true);pitch=.94;select(selected,true)}};
 $('#compare').onclick=()=>{if(pinned){pinned=null;hint();select(selected,false)}else{pinned=selected;clearChoice();q.value='';$('#hint').textContent='Выберите второй дом на карте или через поиск'}};
 function hint(){$('#hint').textContent=matchMedia('(pointer:coarse)').matches?'Нажмите на дом · Двумя пальцами меняйте вид':'Выберите дом · Правая кнопка мыши — поворот и наклон'}
 $('#close').onclick=()=>{pinned=null;clearChoice();hint()};

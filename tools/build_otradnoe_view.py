@@ -5,9 +5,11 @@ from collections import defaultdict, Counter
 from functools import lru_cache
 from shapely.geometry import shape, Polygon
 from shapely.prepared import prep
+from house_years import outline_fingerprint
 root=Path(__file__).resolve().parents[1]
 a=root/'assets'
 read=lambda name:json.loads((a/name).read_bytes())
+facts=json.loads((root/'tools/data/district_building_facts.json').read_bytes())
 raw=(a/'atlas.js').read_text('utf8')
 layer=lambda k:json.JSONDecoder().raw_decode(raw.split('const '+k+' =',1)[1].lstrip())[0]
 geo=layer('DATA')
@@ -77,7 +79,15 @@ def build(slug,feat):
             if row:
                 uid=row[0]
                 if row[5]:address=', '.join(row[5][0][:2])
-        houses.append([project(r),f,y,res,address,uid,cell,round(lat,6),round(lon,6)])
+        rec=facts.get(outline_fingerprint((x/1e5,y1/1e5) for x,y1 in r),{})
+        item=[project(r),f,y,res,address,uid,cell,round(lat,6),round(lon,6)]
+        if rec:
+            if res and not y and rec.get('id')==uid and rec.get('year'):item[2]=rec['year']
+            item.append({k:rec[k] for k in ('m','osm','roof','ctbuh') if k in rec})
+            if res and rec.get('id')==uid and item[2]==rec.get('year'):
+                if rec.get('manual'):item[-1]['manual']=rec['manual']
+                if rec.get('gis'):item[-1]['gis']=True
+        houses.append(item)
     homes=[b for b in houses if b[3]]
     years=[b[2] for b in homes if b[2]]
     centers=[xy(b[8],b[7]) for b in homes]

@@ -133,7 +133,13 @@ function showCard(feature, title, districtId, point, cell, address = title) {
       polygon[0].map(vertex => [vertex.lat, vertex.lng])) : undefined;
     ui.map.dispatchEvent(new CustomEvent('atlas-house-selected', {detail: {map, point, cell, id: feature?.[0], title, outline}}));
   }
-  if (citation < 0) {
+  if(citation==='gis'){
+    ui.source.textContent='ГИС ЖКХ / «Если быть точным»';
+    ui.source.href='https://tochno.st/datasets/gisgkh';
+  } else if(citation==='review2026'){
+    ui.source.textContent='Сверка по адресу';
+    ui.source.href='https://usachev.estate/complexes/dom-malevich';
+  } else if (citation < 0) {
     review ??= json(new URL('../tools/data/house_year_review.json?v=20261122-house-tap', import.meta.url)).catch(() => null);
     review.then(records => {
       const record = records?.[-citation];
