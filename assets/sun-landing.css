@@ -1322,11 +1322,11 @@ dialog form[method="dialog"] button:hover {
     --slider-thumb-size: 18px;
   }
   #sun-card {
+    --sun-card-bottom: calc(var(--sun-dock-height, 70px) + 16px);
     left: 8px;
     right: 8px;
     width: auto;
-    bottom: 86px;
-    max-height: 46%;
+    max-height: min(46%, calc(100% - var(--sun-card-bottom) - 92px));
     padding: 8px 10px;
     gap: 5px;
     border-radius: 6px;

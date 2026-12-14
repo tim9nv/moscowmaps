@@ -2142,7 +2142,7 @@ const measureDock = () => sunWorkspace.style.setProperty('--sun-dock-height', su
 new ResizeObserver(measureDock).observe(sunDock);
 measureDock();
 
-new ResizeObserver(() => {
+function resizeCanvas() {
   const prevW = W;
   W = cv.clientWidth;
   H = cv.clientHeight;
@@ -2152,9 +2152,11 @@ new ResizeObserver(() => {
   ctx.setTransform(r, 0, 0, r, 0, 0);
   if (!prevW && !location.hash) fitMoscow(false);
   else request();
-}).observe(cv);
+}
+new ResizeObserver(resizeCanvas).observe(cv);
 
 async function boot() {
+  resizeCanvas();
   updateSunFrame();
   try {
     const [ov, hMap, aBase, dParks, hIdx] = await Promise.all([
