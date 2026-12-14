@@ -50,6 +50,7 @@ function atlasMapControls(svg, features, projection, parks = []) {
   const zoom = d3.zoom().scaleExtent([1, 8]).extent([[0, 0], [width, height]])
     .translateExtent([[0, 0], [width, height]])
     .clickDistance(4)
+    .wheelDelta(e => Math.max(-0.42, Math.min(0.42, -e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0022))))
     .filter(event => {
       if (event.type === 'wheel') {
         if (transform.k <= 1.001 && event.deltaY > 0 && !event.ctrlKey && !event.metaKey) return false;
@@ -58,34 +59,53 @@ function atlasMapControls(svg, features, projection, parks = []) {
       if (event.type === 'touchstart') return event.touches.length > 1 || transform.k > 1.01;
       return !event.button;
     })
+    .on('start', () => { if (transform.k > 1.01) node.style.cursor = 'grabbing'; })
+    .on('end', () => { node.style.cursor = transform.k > 1.01 ? 'grab' : ''; })
     .on('zoom', event => {
       transform = event.transform;
       layers.attr('transform', transform);
       node.style.cursor = transform.k > 1.01 ? 'grab' : '';
+      node.style.touchAction = transform.k > 1.01 ? 'none' : 'pan-y';
       svg.selectAll('.geo-labels').attr('visibility', transform.k >= 2 ? 'hidden' : null);
       svg.selectAll('.sights .sd circle').attr('r', sight => (sight.t === 'a' ? 2.2 : 3.2) / Math.sqrt(transform.k));
       layoutLabels();
       node.dispatchEvent(new CustomEvent('atlas:zoom', { detail: { k: transform.k } }));
     });
   svg.call(zoom).on('dblclick.zoom', null).style('touch-action', 'pan-y');
-  const controls = document.createElement('div');
-  controls.className = 'atlas-zoom';
-  controls.setAttribute('role', 'group');
-  controls.setAttribute('aria-label', 'Масштаб карты');
-  [['+', 'Приблизить карту', 1.6], ['−', 'Отдалить карту', 1 / 1.6], ['↺', 'Показать всю карту', 0]].forEach(([symbol, label, factor]) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = symbol;
-    button.setAttribute('aria-label', label);
-    button.onclick = () => factor ? svg.transition().duration(180).call(zoom.scaleBy, factor) : svg.transition().duration(200).call(zoom.transform, d3.zoomIdentity);
-    controls.append(button);
+  let controls = container.querySelector(':scope > .atlas-zoom');
+  if (!controls) {
+    controls = document.createElement('div');
+    controls.className = 'atlas-zoom';
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', 'Масштаб карты');
+    [['+', 'Приблизить карту (+)', 1.55], ['−', 'Отдалить карту (−)', 1 / 1.55], ['↺', 'Показать всю карту (0)', 0]].forEach(([symbol, label, factor]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = symbol;
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.onclick = () => factor ? svg.transition().duration(180).call(zoom.scaleBy, factor) : svg.transition().duration(200).call(zoom.transform, d3.zoomIdentity);
+      controls.append(button);
+    });
+    container.insertBefore(controls, node);
+  }
+  let hovered = false;
+  container.addEventListener('pointerenter', () => { hovered = true; });
+  container.addEventListener('pointerleave', () => { hovered = false; });
+  document.addEventListener('keydown', e => {
+    if (!hovered && !container.contains(document.activeElement)) return;
+    if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); svg.transition().duration(180).call(zoom.scaleBy, 1.55); }
+    else if (e.key === '-') { e.preventDefault(); svg.transition().duration(180).call(zoom.scaleBy, 1 / 1.55); }
+    else if (e.key === '0') { e.preventDefault(); svg.transition().duration(200).call(zoom.transform, d3.zoomIdentity); }
   });
-  container.insertBefore(controls, node);
-  const hint = document.createElement('p');
-  hint.className = 'atlas-zoom-hint';
-  hint.textContent = 'Приближайте колёсиком мыши, кнопками +/− или двумя пальцами. При увеличении появятся названия районов и парков.';
-  if (!parks.length) hint.textContent = 'Приближайте колёсиком мыши, кнопками +/− или двумя пальцами, чтобы увидеть названия районов.';
-  container.insertAdjacentElement('afterend', hint);
+  if (!container.nextElementSibling?.classList.contains('atlas-zoom-hint')) {
+    const hint = document.createElement('p');
+    hint.className = 'atlas-zoom-hint';
+    hint.textContent = 'Приближайте колёсиком мыши, кнопками +/− или двумя пальцами. При увеличении появятся названия районов и парков.';
+    if (!parks.length) hint.textContent = 'Приближайте колёсиком мыши, кнопками +/− или двумя пальцами, чтобы увидеть названия районов.';
+    container.insertAdjacentElement('afterend', hint);
+  }
   new ResizeObserver(layoutLabels).observe(node);
   document.fonts.ready.then(layoutLabels);
   layoutLabels();

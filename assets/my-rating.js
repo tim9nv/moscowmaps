@@ -680,6 +680,7 @@
       .extent([[0, 0], [600, 620]])
       .translateExtent([[0, 0], [600, 620]])
       .clickDistance(4)
+      .wheelDelta(e => Math.max(-0.42, Math.min(0.42, -e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0022))))
       .filter(ev => {
         if (ev.type === "wheel") {
           if (zmT.k <= 1.001 && ev.deltaY > 0 && !ev.ctrlKey && !ev.metaKey) return false;
@@ -688,10 +689,13 @@
         if (ev.type === "touchstart") return ev.touches.length > 1 || zmT.k > 1.01;
         return !ev.button;
       })
+      .on("start", () => { if (zmT.k > 1.01) svg.style("cursor", "grabbing"); })
+      .on("end", () => { svg.style("cursor", zmT.k > 1.01 ? "grab" : ""); })
       .on("zoom", ev => {
         zmT = ev.transform;
         world.attr("transform", zmT);
         svg.style("cursor", zmT.k > 1.01 ? "grab" : "");
+        svg.style("touch-action", zmT.k > 1.01 ? "none" : "pan-y");
         layoutLabels();
       });
 
@@ -702,13 +706,14 @@
     zbox.setAttribute("role", "group");
     zbox.setAttribute("aria-label", "Масштаб карты");
     [
-      ["+", "Приблизить карту", 1.6],
-      ["−", "Отдалить карту", 1 / 1.6],
-      ["↺", "Показать всю карту", 0]
+      ["+", "Приблизить карту (+)", 1.55],
+      ["−", "Отдалить карту (−)", 1 / 1.55],
+      ["↺", "Показать всю карту (0)", 0]
     ].forEach(([sym, lbl, fac]) => {
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = sym;
+      b.title = lbl;
       b.setAttribute("aria-label", lbl);
       b.onclick = () =>
         fac
@@ -717,6 +722,17 @@
       zbox.append(b);
     });
     svgNode.before(zbox);
+    const zmBox = svgNode.closest(".map") || svgNode.parentElement;
+    let zmHov = false;
+    zmBox?.addEventListener("pointerenter", () => { zmHov = true; });
+    zmBox?.addEventListener("pointerleave", () => { zmHov = false; });
+    document.addEventListener("keydown", e => {
+      if (!zmHov && !zmBox?.contains(document.activeElement)) return;
+      if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "")) return;
+      if (e.key === "+" || e.key === "=") { e.preventDefault(); svg.transition().duration(180).call(zm.scaleBy, 1.55); }
+      else if (e.key === "-") { e.preventDefault(); svg.transition().duration(180).call(zm.scaleBy, 1 / 1.55); }
+      else if (e.key === "0") { e.preventDefault(); svg.transition().duration(200).call(zm.transform, d3.zoomIdentity); }
+    });
 
     if (zelNode) {
       const zelFeatures = base.F.filter(f => f.properties.o === "ЗелАО");

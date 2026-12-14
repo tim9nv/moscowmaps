@@ -78,10 +78,7 @@ main { padding-block: 22px 28px; }
   display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%;
   background: var(--accent); color: var(--bg); font-size: 15px; font-weight: 700;
 }
-.house-reset {
-  position: absolute; z-index: 1; top: 14px; right: 14px; min-height: 42px; padding: 6px 12px;
-  border: 1px solid var(--line); border-radius: 4px; color: var(--text); background: var(--panel);
-}
+.house-reset { display: none !important; }
 .house-reset:disabled { visibility: hidden; }
 #house-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; color: var(--muted); font-size: 13px; }
 #house-legend .era-btn { display: inline-flex; align-items: center; min-height: 30px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); color: var(--muted); font: inherit; font-size: 12.5px; white-space: nowrap; cursor: pointer; }
@@ -155,3 +152,7 @@ main { padding-block: 22px 28px; }
     max-height: 50dvh; overflow: auto; box-shadow: 0 6px 25px #0009;
   }
 }
+
+.leaflet-control-zoom{border:0!important;box-shadow:none!important;display:flex;flex-direction:column;gap:5px}
+.leaflet-control-zoom a,.leaflet-control-atlas-reset{width:36px!important;height:36px!important;line-height:34px!important;padding:0;border:1px solid #3a4a80!important;border-radius:3px!important;background:rgba(11,20,48,.92)!important;color:#F2F5FF!important;font:500 19px/1 system-ui,sans-serif!important;cursor:pointer;display:grid!important;place-items:center;text-decoration:none!important}
+.leaflet-control-zoom a:hover,.leaflet-control-atlas-reset:hover{border-color:#FFD86B!important;color:#FFD86B!important}

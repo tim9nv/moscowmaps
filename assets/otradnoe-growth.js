@@ -10,7 +10,7 @@ export function mount({data, info, nearbyLink, bar, strip, sv, houses, selectAge
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'og-toggle';
-  toggle.textContent = 'Как рос район';
+  toggle.textContent = 'Хронология застройки';
   toggle.setAttribute('aria-pressed', 'false');
   toggle.setAttribute('aria-controls', 'og-timeline');
   bar.append(toggle);
@@ -157,7 +157,8 @@ async function openWalk(link, outline, data) {
     await walkingTools();
     if (!dialog.open) return;
     const L = window.L;
-    map = L.map(frame, {preferCanvas:true, attributionControl:false, minZoom:13, maxZoom:19}).setView(point, 15);
+    map = L.map(frame, {preferCanvas:true, attributionControl:false, zoomControl:false, scrollWheelZoom:true, touchZoom:true, doubleClickZoom:true, zoomAnimation:true, zoomSnap:0.25, zoomDelta:0.75, wheelPxPerZoomLevel:60, wheelDebounceTime:20, minZoom:13, maxZoom:19}).setView(point, 15);
+    L.control.zoom({position:'topright', zoomInTitle:'Приблизить (+)', zoomOutTitle:'Отдалить (−)'}).addTo(map);
     const attribution = L.control.attribution({prefix:false}).addTo(map);
     attribution.addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>');
     function ring(encoded) {

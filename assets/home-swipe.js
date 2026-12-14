@@ -225,14 +225,15 @@
 
     const drawSide = (svgSel, clipPrefix) => {
       svgSel.append("clipPath").attr("id", clipPrefix + "-city").selectAll("path").data(features).join("path").attr("d", gpath);
-      const distG = svgSel.append("g").attr("class", "sw-dists");
+      const world = svgSel.append("g").attr("class", "sw-world");
+      const distG = world.append("g").attr("class", "sw-dists");
       const ps = distG.selectAll("path").data(features).join("path")
         .attr("d", gpath)
         .attr("class", "sw-d")
         .style("stroke", "#0b1330")
         .style("stroke-width", "0.7");
 
-      const ov = svgSel.append("g").style("pointer-events", "none");
+      const ov = world.append("g").style("pointer-events", "none");
       if (window.OV_WATER) {
         const wp = window.OV_WATER.p, wl = window.OV_WATER.l;
         const wg = ov.append("g").attr("class", "wtr");
@@ -277,6 +278,50 @@
 
     leftPaths = drawSide(d3.select("#sw-svg-l"), "swl");
     rightPaths = drawSide(d3.select("#sw-svg-r"), "swr");
+    let swT = d3.zoomIdentity;
+    const vpSel = d3.select(viewport);
+    const swZoom = d3.zoom().scaleExtent([1, 8]).extent([[0, 0], [600, 620]]).translateExtent([[0, 0], [600, 620]])
+      .clickDistance(4)
+      .wheelDelta(e => Math.max(-0.42, Math.min(0.42, -e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0022))))
+      .filter(ev => {
+        if (ev.target && ev.target.closest && ev.target.closest(".sw-handle, .atlas-zoom")) return false;
+        if (ev.type === "wheel") {
+          if (swT.k <= 1.001 && ev.deltaY > 0 && !ev.ctrlKey && !ev.metaKey) return false;
+          return true;
+        }
+        if (ev.type === "touchstart") return ev.touches.length > 1 || swT.k > 1.01;
+        return !ev.button;
+      })
+      .on("zoom", ev => {
+        swT = ev.transform;
+        d3.selectAll("#sw-svg-l .sw-world, #sw-svg-r .sw-world").attr("transform", swT);
+        viewport.style.touchAction = swT.k > 1.01 ? "none" : "pan-y";
+      });
+    vpSel.call(swZoom).on("dblclick.zoom", null);
+    const swControls = document.createElement("div");
+    swControls.className = "atlas-zoom";
+    swControls.setAttribute("role", "group");
+    swControls.setAttribute("aria-label", "Масштаб карты");
+    [["+", "Приблизить карту (+)", 1.55], ["−", "Отдалить карту (−)", 1 / 1.55], ["↺", "Показать всю карту (0)", 0]].forEach(([sym, lbl, fac]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = sym;
+      b.title = lbl;
+      b.setAttribute("aria-label", lbl);
+      b.onclick = () => fac ? vpSel.transition().duration(180).call(swZoom.scaleBy, fac) : vpSel.transition().duration(200).call(swZoom.transform, d3.zoomIdentity);
+      swControls.append(b);
+    });
+    viewport.append(swControls);
+    let swHov = false;
+    viewport.addEventListener("pointerenter", () => { swHov = true; });
+    viewport.addEventListener("pointerleave", () => { swHov = false; });
+    document.addEventListener("keydown", e => {
+      if (stage.hidden || (!swHov && !viewport.contains(document.activeElement))) return;
+      if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "")) return;
+      if (e.key === "+" || e.key === "=") { e.preventDefault(); vpSel.transition().duration(180).call(swZoom.scaleBy, 1.55); }
+      else if (e.key === "-") { e.preventDefault(); vpSel.transition().duration(180).call(swZoom.scaleBy, 1 / 1.55); }
+      else if (e.key === "0") { e.preventDefault(); vpSel.transition().duration(200).call(swZoom.transform, d3.zoomIdentity); }
+    });
     paintLayers();
     applySplit(splitPct);
   }

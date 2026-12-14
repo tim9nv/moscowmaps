@@ -429,18 +429,40 @@ function init(index) {
     zoomControl: false,
     scrollWheelZoom: true,
     touchZoom: true,
+    doubleClickZoom: true,
     zoomAnimation: true,
     minZoom: 8,
     maxZoom: 20,
     zoomSnap: 0.25,
     zoomDelta: 0.75,
-    wheelPxPerZoomLevel: 50,
+    wheelPxPerZoomLevel: 60,
     wheelDebounceTime: 20
   });
   map.attributionControl.setPrefix(false);
   map.setMaxBounds([[54.8, 36.05], [56.55, 38.85]]);
-  L.control.zoom({zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить'}).addTo(map);
+  const zc = L.control.zoom({position: 'topright', zoomInTitle: 'Приблизить (+)', zoomOutTitle: 'Отдалить (−)'}).addTo(map);
+  const zEl = zc.getContainer();
+  if (zEl) {
+    const rb = document.createElement('a');
+    rb.className = 'leaflet-control-atlas-reset';
+    rb.href = '#';
+    rb.title = 'Показать всю карту (0)';
+    rb.setAttribute('aria-label', 'Показать всю карту');
+    rb.textContent = '↺';
+    rb.onclick = e => { e.preventDefault(); ui.reset?.click(); };
+    zEl.appendChild(rb);
+  }
   L.control.scale({imperial: false}).addTo(map);
+  let hmHovered = false;
+  ui.map.addEventListener('pointerenter', () => { hmHovered = true; });
+  ui.map.addEventListener('pointerleave', () => { hmHovered = false; });
+  document.addEventListener('keydown', e => {
+    if (!hmHovered && !ui.map.contains(document.activeElement)) return;
+    if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); map.zoomIn(); }
+    else if (e.key === '-') { e.preventDefault(); map.zoomOut(); }
+    else if (e.key === '0') { e.preventDefault(); ui.reset?.click(); }
+  });
   mountBase(map).catch(() => {
     if (!ui.status.textContent) ui.status.textContent = 'Не удалось загрузить подложку. Обновите страницу.';
   });

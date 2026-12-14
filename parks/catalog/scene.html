@@ -1338,7 +1338,7 @@ cv.onpointerup=e=>{
  }
 };
 cv.onpointerleave=()=>{if(hover>=0){hover=-1;queue()}};
-cv.addEventListener('wheel',e=>{e.preventDefault();if(autoplay)playback(false);zoom(Math.exp(clamp(-.4,-e.deltaY*.0025,.4)),loc(e))},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(autoplay)playback(false);zoom(Math.exp(clamp(-.35,-e.deltaY*.0016,.35)),loc(e))},{passive:false});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(!$('#results').hidden)closeSearch();else clearFocus();return}
  if(document.activeElement===q)return;

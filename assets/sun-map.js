@@ -1807,7 +1807,11 @@ function turn(da, dy) {
 cv.oncontextmenu = (e) => e.preventDefault();
 cv.onwheel = (e) => {
   e.preventDefault();
-  zoomAt(Math.exp(-e.deltaY * 0.0014), e.offsetX, e.offsetY);
+  zoomAt(Math.exp(Math.max(-0.35, Math.min(0.35, -e.deltaY * 0.0016))), e.offsetX, e.offsetY);
+};
+cv.ondblclick = (e) => {
+  e.preventDefault();
+  zoomAt(e.shiftKey ? 1 / 1.6 : 1.6, e.offsetX, e.offsetY);
 };
 
 const fingers = new Map();
@@ -1967,6 +1971,7 @@ document.addEventListener('keydown', (e) => {
   const [cx, cy] = invScreen(W / 2, H * 0.52);
   if (e.key === '+' || e.key === '=') flyTo(cx, cy, Math.min(8, k * 1.4));
   else if (e.key === '-') flyTo(cx, cy, Math.max(0.011, k / 1.4));
+  else if (e.key === '0') { $('#btn-compass')?.click(); }
   else if (e.key === 'q' || e.key === 'Q' || e.key === 'й' || e.key === 'Й') flyTo(cx, cy, k, angle - Math.PI / 12, pitch);
   else if (e.key === 'e' || e.key === 'E' || e.key === 'у' || e.key === 'У') flyTo(cx, cy, k, angle + Math.PI / 12, pitch);
   else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') flyTo(cx, cy, k, angle, pitch + 0.14);

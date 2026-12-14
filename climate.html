@@ -336,13 +336,13 @@ const fmt=(v,d=1)=>v==null?"—":(+v).toFixed(d).replace(".",",");
 const short=n=>n.replace(" административный округ"," АО");
 const Wd=600,Hd=620, svg=d3.select("#cm");
 const proj=d3.geoMercator().fitExtent([[12,12],[Wd-12,Hd-12]],boundary), gpath=d3.geoPath(proj);
-// relief palette: river valleys green -> plains pale -> uplands brown
-const elev=d3.scaleLinear().domain([110,130,150,170,190,215,240,270]).range(["#5f9e6e","#9cc48a","#d8e2a6","#efe0a6","#e2bf86","#c79563","#aa7851","#825435"]).clamp(true);
-const heat=d3.scaleSequential(d3.interpolateYlOrRd).domain([0,2.1]).clamp(true);
-const night=d3.scaleSequential(d3.interpolateYlOrRd).domain([0,8]);
-const rhs=d3.scaleSequential(t=>d3.interpolateBrBG(0.08+0.84*t)).domain([-9.5,0]);
-const winds=d3.scaleSequential(t=>d3.interpolatePuBuGn(0.1+0.85*t)).domain([1.3,3.7]).clamp(true);
-const damp=d3.scaleSequential(t=>d3.interpolateBlues(0.12+0.8*t)).domain([1,10]);
+// dark-atlas hypsometric & climate scales
+const elev=d3.scaleLinear().domain([110,130,150,170,190,215,240,270]).range(["#0B1A33","#112D4E","#18445E","#1E5C64","#2B7A72","#5E9E82","#B5B97B","#E8C27A"]).clamp(true);
+const heat=d3.scaleLinear().domain([0,0.7,1.4,2.1]).range(["#112240","#1E4B6E","#C97A3E","#E85D4A"]).clamp(true);
+const night=d3.scaleLinear().domain([0,2.5,5,8]).range(["#112240","#1E4B6E","#C97A3E","#E85D4A"]).clamp(true);
+const rhs=d3.scaleLinear().domain([-9.5,-5,0]).range(["#1A2E4C","#236477","#3CA38D"]).clamp(true);
+const winds=d3.scaleLinear().domain([1.3,2.5,3.7]).range(["#0F203D","#1E5580","#5BA8E6"]).clamp(true);
+const damp=d3.scaleLinear().domain([1,5.5,10]).range(["#102342","#22658C","#6CC2E8"]).clamp(true);
 svg.append("clipPath").attr("id","msk").selectAll("path").data(F).join("path").attr("d",gpath);
 svg.append("clipPath").attr("id","vb").append("rect").attr("width",Wd).attr("height",Hd);
 const base=svg.append("g").attr("clip-path","url(#vb)");
@@ -403,7 +403,7 @@ let avgHeight=158;
     .attr("preserveAspectRatio","none").attr("opacity",.75).style("pointer-events","none");
 }
 reliefG.selectAll("path.rf-line").data(conts.filter(c=>c.value%20===0)).join("path").attr("class","rf-line")
-  .attr("d",c=>pl(projGeom(c))).attr("fill","none").attr("stroke","var(--cont)").attr("stroke-width",.65);
+  .attr("d",c=>pl(projGeom(c))).attr("fill","none").attr("stroke","rgba(143,208,255,.14)").attr("stroke-width",.55);
 const choro=base.append("g");
 const choroP=choro.selectAll("path").data(F).join("path").attr("d",gpath).style("display","none");
 const dsel=base.append("g").selectAll("path").data(F).join("path").attr("class","d").attr("d",gpath)
@@ -411,20 +411,7 @@ const dsel=base.append("g").selectAll("path").data(F).join("path").attr("class",
   .on("click",(event,d)=>selectDistrict(d.properties.n,true))
   .on("keydown",(event,d)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();selectDistrict(d.properties.n,true)}});
 dsel.append("title");
-// Subtle boxless cartographic watermarks + key elevation landmarks.
-const hiP=proj([37.51,55.62]),loP=proj([37.77,55.63]);
-const geographicLabels=[
-  {point:hiP, offset:[-8,42], title:"Теплостанская",detail:"возвышенность"},
-  {point:loP, offset:[-94,-50], title:"Москва-река",detail:"пойма и низины"},
-  {point:proj([37.86,55.74]), offset:[-28,6], title:"Мещёрская",detail:"низменность"}
-];
-const labelPositions=geographicLabels.map(d=>[d.point[0]+d.offset[0],d.point[1]+d.offset[1]]);
-cityOverlay(base,proj,F,labelPositions.flatMap(([x,y])=>[[x-55,y],[x,y],[x+55,y]]));
-const lab=base.append("g").attr("class","geo-labels");
-const labels=lab.selectAll("g").data(geographicLabels).join("g").attr("class","geo-label")
-  .attr("transform",(d,i)=>`translate(${labelPositions[i][0]},${labelPositions[i][1]})`);
-labels.append("text").attr("y",-1).text(d=>d.title);
-labels.append("text").attr("class","geo-detail").attr("y",11).text(d=>d.detail);
+// Clean landmark peaks without colliding textbook watermarks
 const landmarkPeaks=[
   {n:"Тёплый Стан",h:255,lon:37.508,lat:55.622,lo:false,dx:-7,dy:-4,anchor:"end"},
   {n:"Воробьёвы горы",h:220,lon:37.542,lat:55.710,lo:false,dx:7,dy:8},
@@ -432,6 +419,8 @@ const landmarkPeaks=[
   {n:"Поклонная гора",h:203,lon:37.506,lat:55.731,lo:false,dx:7,dy:-5},
   {n:"Пойма Капотни",h:114,lon:37.785,lat:55.636,lo:true,dx:-6,dy:11,anchor:"end"}
 ];
+cityOverlay(base,proj,F,landmarkPeaks.map(d=>proj([d.lon,d.lat])));
+const lab=base.append("g").attr("class","geo-labels");
 const peaksG=base.append("g").attr("class","geo-peaks").selectAll("g").data(landmarkPeaks).join("g")
   .attr("class",d=>d.lo?"peak-lo":"peak-hi")
   .attr("transform",d=>{const p=proj([d.lon,d.lat]);return `translate(${p[0]},${p[1]})`});

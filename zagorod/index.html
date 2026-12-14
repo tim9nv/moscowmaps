@@ -68,9 +68,10 @@ order.forEach(function(i){var p=D.p[i];if(hidden(p))return;var s=S(p.x,p.y),wv=t
 var tries=[[right,0],[!right,0],[right,-14],[right,14],[!right,-14],[!right,14]];for(var j=0;j<tries.length;j++){var rt=tries[j][0],dy=tries[j][1]*u,x0=rt?s[0]+10*u:s[0]-10*u-wv,b=[x0,s[1]-9*u+dy,x0+wv,s[1]+6*u+dy];
 if(i===sel||!hit(b)){boxes.push(b);lb.appendChild(el('text',{x:rt?s[0]+10*u:s[0]-10*u,y:s[1]+4*u+dy,'text-anchor':rt?'start':'end','class':i===sel?'on':''},p.n));return}}})}
 function clamp(){var mx=D.W*.2,my=D.H*.2;tx=Math.min(mx,Math.max(D.W-D.W*k-mx,tx));ty=Math.min(my,Math.max(D.H-D.H*k-my,ty))}
-function zoomAt(f,px,py){var nk=Math.max(1,Math.min(8,k*f));f=nk/k;tx=px-(px-tx)*f;ty=py-(py-ty)*f;k=nk;if(k===1){tx=0;ty=0}clamp();draw();place()}
+function zoomAt(f,px,py){var nk=Math.max(1,Math.min(8,k*f));f=nk/k;tx=px-(px-tx)*f;ty=py-(py-ty)*f;k=nk;if(k===1){tx=0;ty=0}sv.style.touchAction=k>1.01?'none':'pan-y';clamp();draw();place()}
 function pt(e){var r=sv.getBoundingClientRect();return[(e.clientX-r.left)*D.W/r.width,(e.clientY-r.top)*D.H/r.height]}
-sv.addEventListener('wheel',function(e){e.preventDefault();var p=pt(e);zoomAt(Math.exp(-e.deltaY*.0018),p[0],p[1])},{passive:false});
+sv.style.touchAction='pan-y';
+sv.addEventListener('wheel',function(e){if(k<=1.001&&e.deltaY>0&&!e.ctrlKey&&!e.metaKey)return;e.preventDefault();var p=pt(e);zoomAt(Math.exp(Math.max(-.35,Math.min(.35,-e.deltaY*.0016))),p[0],p[1])},{passive:false});
 var ps={},drag=null,moved=0;
 sv.addEventListener('pointerdown',function(e){sv.setPointerCapture(e.pointerId);ps[e.pointerId]=pt(e);moved=0;var ids=Object.keys(ps);if(ids.length===1)drag={p:pt(e),tx:tx,ty:ty};else{var a=ps[ids[0]],b=ps[ids[1]];drag={pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),k:k}}});
 sv.addEventListener('pointermove',function(e){if(!(e.pointerId in ps)||!drag)return;var p=pt(e);ps[e.pointerId]=p;var ids=Object.keys(ps);
@@ -83,7 +84,9 @@ if(x<-5||y<-5||x>r.width+5||y>r.height+5){card.classList.remove('show');return}v
 function pick(i){sel=i;dots.forEach(function(d){d.classList.toggle('on',+d.dataset.i===i)});if(i>=0){var p=D.p[i];card.innerHTML='<b></b><span></span><a>Открыть место →</a>';card.querySelector('b').textContent=p.f;card.querySelector('span').textContent=(p.k?p.k+' · ':'')+'около '+p.d+' км по прямой';card.querySelector('a').href=p.h}draw();place()}
 dots.forEach(function(d){d.addEventListener('mouseenter',function(){if(!drag)pick(+d.dataset.i)});d.addEventListener('click',function(e){if(moved)return;e.stopPropagation();var i=+d.dataset.i;if(sel===i&&e.pointerType!=='touch'){location.href=D.p[i].h}else pick(i)})});
 sv.addEventListener('click',function(e){if(moved||e.target.classList.contains('zd'))return;var q=pt(e),bi=-1,bd=22*u;D.p.forEach(function(p,i){if(hidden(p))return;var s=S(p.x,p.y),dd=Math.hypot(s[0]-q[0],s[1]-q[1]);if(dd<bd){bd=dd;bi=i}});pick(bi)});
-w.querySelector('.zs-in').addEventListener('click',function(){zoomAt(1.6,D.W/2,D.H/2)});w.querySelector('.zs-out').addEventListener('click',function(){zoomAt(1/1.6,D.W/2,D.H/2)});w.querySelector('.zs-home').addEventListener('click',function(){k=1;tx=0;ty=0;pick(-1)});
+w.querySelector('.zs-in').addEventListener('click',function(){zoomAt(1.55,D.W/2,D.H/2)});w.querySelector('.zs-out').addEventListener('click',function(){zoomAt(1/1.55,D.W/2,D.H/2)});w.querySelector('.zs-home').addEventListener('click',function(){k=1;tx=0;ty=0;sv.style.touchAction='pan-y';pick(-1)});
+var zsHov=false;w.addEventListener('pointerenter',function(){zsHov=true});w.addEventListener('pointerleave',function(){zsHov=false});
+document.addEventListener('keydown',function(e){if(!zsHov&&!w.contains(document.activeElement))return;if(/INPUT|SELECT|TEXTAREA/.test((document.activeElement&&document.activeElement.tagName)||''))return;if(e.key==='+'||e.key==='='){e.preventDefault();zoomAt(1.55,D.W/2,D.H/2)}else if(e.key==='-'){e.preventDefault();zoomAt(1/1.55,D.W/2,D.H/2)}else if(e.key==='0'){e.preventDefault();k=1;tx=0;ty=0;sv.style.touchAction='pan-y';pick(-1)}});
 document.querySelectorAll('.zs-f').forEach(function(x){x.addEventListener('click',function(){if(document.querySelector('.zc-grid'))return;var on=x.getAttribute('aria-pressed')!=='true';x.setAttribute('aria-pressed',on);off[x.dataset.t]=!on;
 dots.forEach(function(d){if(d.dataset.t===x.dataset.t)d.classList.toggle('off',!on)});if(sel>=0&&off[D.p[sel].t])pick(-1);else draw()})});
 window.addEventListener('resize',function(){wid={};draw();place()});draw()})();</script></section>

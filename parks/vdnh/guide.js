@@ -35,13 +35,25 @@ const motionOk = () => !window.matchMedia || !window.matchMedia("(prefers-reduce
 const status = get("status");
 const locate = get("locate");
 const map = window.L ? L.map("map", {
+  zoomControl: false,
   scrollWheelZoom: true,
+  touchZoom: true,
+  doubleClickZoom: true,
   zoomSnap: 0.25,
   zoomDelta: 0.75,
-  wheelPxPerZoomLevel: 50,
+  wheelPxPerZoomLevel: 60,
   wheelDebounceTime: 20,
   zoomAnimation: true,
 }) : null;
+if (map) {
+  const zc = L.control.zoom({ position: "topright", zoomInTitle: "Приблизить (+)", zoomOutTitle: "Отдалить (−)" }).addTo(map);
+  if (zc.getContainer()) {
+    const rb = document.createElement("a");
+    rb.className = "leaflet-control-atlas-reset"; rb.href = "#"; rb.title = "Показать всю карту (0)"; rb.setAttribute("aria-label", "Показать всю карту"); rb.textContent = "↺";
+    rb.onclick = e => { e.preventDefault(); map.fitBounds(bounds, { padding: [20, 20] }); };
+    zc.getContainer().appendChild(rb);
+  }
+}
 // В углу карты только «© OpenStreetMap»: её требует лицензия данных. Упоминание Leaflet убрано по просьбе владельца.
 if (map) map.attributionControl.setPrefix(false);
 const bounds = parkBounds || [[55.824, 37.608], [55.844, 37.648]];

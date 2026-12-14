@@ -1,7 +1,10 @@
 .interactive-map{position:relative}
-.atlas-zoom{position:absolute;z-index:2;top:12px;left:12px;display:flex;gap:5px}
-.atlas-zoom button{width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--fg);font:500 22px var(--body);cursor:pointer}
-.atlas-zoom button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.atlas-zoom{position:absolute;z-index:2;top:12px;right:12px;left:auto;display:flex;gap:5px}
+.atlas-zoom button,.hm-zoom button,.zs-ctrl button,.leaflet-control-zoom a,.leaflet-control-atlas-reset{width:36px!important;height:36px!important;line-height:34px!important;padding:0;border:1px solid #3a4a80!important;border-radius:3px!important;background:rgba(11,20,48,.92)!important;color:#F2F5FF!important;font:500 19px/1 var(--body,system-ui,sans-serif)!important;cursor:pointer;display:grid!important;place-items:center;text-decoration:none!important;transition:border-color .15s,color .15s}
+.atlas-zoom button:hover,.hm-zoom button:hover,.zs-ctrl button:hover,.leaflet-control-zoom a:hover,.leaflet-control-atlas-reset:hover{border-color:#FFD86B!important;color:#FFD86B!important}
+.atlas-zoom button:focus-visible,.hm-zoom button:focus-visible,.zs-ctrl button:focus-visible,.leaflet-control-zoom a:focus-visible,.leaflet-control-atlas-reset:focus-visible{outline:2px solid var(--accent,#8FD0FF);outline-offset:2px}
+.leaflet-control-zoom{border:0!important;box-shadow:none!important;display:flex;flex-direction:column;gap:5px}
+.leaflet-bar a:first-child,.leaflet-bar a:last-child{border-radius:3px!important}
 .atlas-map-labels{pointer-events:none}
 .atlas-label{font-family:var(--body);font-weight:550;fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round;letter-spacing:.01em}
 .atlas-label-okr{font-weight:700;letter-spacing:.035em}

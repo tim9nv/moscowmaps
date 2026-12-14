@@ -161,6 +161,7 @@ function home(){
   }
   const hmZoom=d3.zoom().scaleExtent([1,8]).extent([[0,0],[600,620]]).translateExtent([[0,0],[600,620]])
     .clickDistance(4)
+    .wheelDelta(e=>Math.max(-0.42,Math.min(0.42,-e.deltaY*(e.deltaMode===1?0.05:0.0022))))
     .filter(ev=>{
       if(ev.type==="wheel"){
         if(hmT.k<=1.001&&ev.deltaY>0&&!ev.ctrlKey&&!ev.metaKey)return false;
@@ -169,10 +170,13 @@ function home(){
       if(ev.type==="touchstart")return ev.touches.length>1||hmT.k>1.01;
       return !ev.button;
     })
+    .on("start",()=>{if(hmT.k>1.01)svg.style("cursor","grabbing")})
+    .on("end",()=>{svg.style("cursor",hmT.k>1.01?"grab":"")})
     .on("zoom",ev=>{
       hmT=ev.transform;
       world.attr("transform",hmT);
       svg.style("cursor",hmT.k>1.01?"grab":"");
+      svg.style("touch-action",hmT.k>1.01?"none":"pan-y");
       layoutHmLabels();
     });
   svg.call(hmZoom).on("dblclick.zoom",null).style("touch-action","pan-y");
@@ -180,13 +184,24 @@ function home(){
   zbox.className="hm-zoom";
   zbox.setAttribute("role","group");
   zbox.setAttribute("aria-label","Масштаб карты");
-  [["+","Приблизить карту",1.6],["−","Отдалить карту",1/1.6],["↺","Показать всю карту",0]].forEach(([sym,lbl,fac])=>{
+  [["+","Приблизить карту (+)",1.55],["−","Отдалить карту (−)",1/1.55],["↺","Показать всю карту (0)",0]].forEach(([sym,lbl,fac])=>{
     const b=document.createElement("button");
-    b.type="button"; b.textContent=sym; b.setAttribute("aria-label",lbl);
+    b.type="button"; b.textContent=sym; b.title=lbl; b.setAttribute("aria-label",lbl);
     b.onclick=()=>fac?svg.transition().duration(180).call(hmZoom.scaleBy,fac):svg.transition().duration(200).call(hmZoom.transform,d3.zoomIdentity);
     zbox.append(b);
   });
   svg.node().before(zbox);
+  const hmBox=svg.node().closest(".map")||svg.node().parentElement;
+  let hmHov=false;
+  hmBox?.addEventListener("pointerenter",()=>{hmHov=true});
+  hmBox?.addEventListener("pointerleave",()=>{hmHov=false});
+  document.addEventListener("keydown",e=>{
+    if(!hmHov&&!hmBox?.contains(document.activeElement))return;
+    if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||""))return;
+    if(e.key==="+"||e.key==="="){e.preventDefault();svg.transition().duration(180).call(hmZoom.scaleBy,1.55)}
+    else if(e.key==="-"){e.preventDefault();svg.transition().duration(180).call(hmZoom.scaleBy,1/1.55)}
+    else if(e.key==="0"){e.preventDefault();svg.transition().duration(200).call(hmZoom.transform,d3.zoomIdentity)}
+  });
   new ResizeObserver(layoutHmLabels).observe(svg.node());
   document.fonts?.ready.then(layoutHmLabels);
   layoutHmLabels();
@@ -427,6 +442,7 @@ async function drawDMap(f){
   let dmapT=d3.zoomIdentity;
   const zoom=d3.zoom().scaleExtent([1,8]).translateExtent([[-W,-H],[2*W,2*H]])
     .clickDistance(4)
+    .wheelDelta(e=>Math.max(-0.42,Math.min(0.42,-e.deltaY*(e.deltaMode===1?0.05:0.0022))))
     .filter(e=>{
       if(e.type==="wheel"){
         if(dmapT.k<=1.001&&e.deltaY>0&&!e.ctrlKey&&!e.metaKey)return false;
@@ -435,7 +451,11 @@ async function drawDMap(f){
       if(e.type==="touchstart")return e.touches.length>1||dmapT.k>1.01;
       return !e.button;
     })
+    .on("start",()=>{if(dmapT.k>1.01)svg.style("cursor","grabbing")})
+    .on("end",()=>{svg.style("cursor",dmapT.k>1.01?"grab":"")})
     .on("zoom",e=>{const t=e.transform;dmapT=t;geo.attr("transform",t);
+      svg.style("cursor",t.k>1.01?"grab":"");
+      svg.style("touch-action",t.k>1.01?"none":"pan-y");
       streetLabels.style("visibility", t.k>=2?"visible":"hidden");
       streetLabels.selectAll("text").style("font-size",fs=>fs/t.k+"px")
         .style("stroke-width",2.4/t.k+"px").attr("dy",fs=>fs*0.35/t.k);
@@ -453,9 +473,20 @@ async function drawDMap(f){
     const sectionTop=mapSection.getBoundingClientRect().top+mapSection.clientTop;
     zb.style.top=(viewportTop-sectionTop+10)+"px";
   }
-  zb.querySelector("[data-z='in']").onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.6);
-  zb.querySelector("[data-z='out']").onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.6);
-  zb.querySelector("[data-z='reset']").onclick=()=>svg.transition().duration(250).call(zoom.transform,d3.zoomIdentity);
+  zb.querySelector("[data-z='in']").onclick=()=>svg.transition().duration(200).call(zoom.scaleBy,1.55);
+  zb.querySelector("[data-z='out']").onclick=()=>svg.transition().duration(200).call(zoom.scaleBy,1/1.55);
+  zb.querySelector("[data-z='reset']").onclick=()=>svg.transition().duration(220).call(zoom.transform,d3.zoomIdentity);
+  const dmBox=svg.node().closest(".map")||svg.node().parentElement;
+  let dmHov=false;
+  dmBox?.addEventListener("pointerenter",()=>{dmHov=true});
+  dmBox?.addEventListener("pointerleave",()=>{dmHov=false});
+  document.addEventListener("keydown",e=>{
+    if(!dmHov&&!dmBox?.contains(document.activeElement))return;
+    if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||""))return;
+    if(e.key==="+"||e.key==="="){e.preventDefault();svg.transition().duration(180).call(zoom.scaleBy,1.55)}
+    else if(e.key==="-"){e.preventDefault();svg.transition().duration(180).call(zoom.scaleBy,1/1.55)}
+    else if(e.key==="0"){e.preventDefault();svg.transition().duration(200).call(zoom.transform,d3.zoomIdentity)}
+  });
   document.getElementById("dlg").innerHTML=`<span><svg width="30" height="14" viewBox="0 0 30 14"><line x1="1" y1="7" x2="29" y2="7" stroke="#d6083b" stroke-width="3.5"/><circle cx="15" cy="7" r="4.5" fill="#fff" stroke="#d6083b" stroke-width="2.6"/></svg>Метро и МЦК</span><span><svg width="30" height="14" viewBox="0 0 30 14"><line x1="1" y1="7" x2="29" y2="7" stroke="#f6a600" stroke-width="2.5" stroke-dasharray="7 4"/></svg>МЦД</span><span><svg width="22" height="14" viewBox="0 0 22 14"><rect x="1" y="3" width="20" height="8" rx="3" style="fill:#8ec5ef;stroke:#3f8fd2"/></svg>Реки и пруды</span>`+roadLegend(true)+[...used].map(t=>`<span>${iconSvg(t)}${TYPES[t][0]}</span>`).join("")+(near.some(s=>!s.scoreExcluded)?`<span><svg width="14" height="14" viewBox="-8 -8 16 16"><circle r="6" style="fill:none;stroke:var(--muted);stroke-dasharray:3 2"/></svg>Радиус модели вокруг учтённого объекта</span>`:"")+(used.size?"":`<span>Рядом нет объектов из перечня Атласа</span>`);
   if(streets){
     d3.select("#dlg").append("span").append("a")

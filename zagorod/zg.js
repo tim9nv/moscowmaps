@@ -120,7 +120,8 @@
   }
   addEventListener("load", function () {
     var el = document.getElementById("zgmap"); if (!window.L || !el || !window.ZG) return;
-    var m = L.map(el, { scrollWheelZoom: true, zoomSnap: 0.25 }); m.attributionControl.setPrefix(false);
+    var m = L.map(el, { zoomControl: false, scrollWheelZoom: true, touchZoom: true, doubleClickZoom: true, zoomAnimation: true, zoomSnap: 0.25, zoomDelta: 0.75, wheelPxPerZoomLevel: 60, wheelDebounceTime: 20 }); m.attributionControl.setPrefix(false);
+    var zc = L.control.zoom({ position: "topright", zoomInTitle: "Приблизить (+)", zoomOutTitle: "Отдалить (−)" }).addTo(m);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
     if (ZG.numbered && document.getElementById("zgfilters")) return tripMap(m,el);
     var b = [];
@@ -132,6 +133,12 @@
       L.marker([p[0], p[1]], { icon: ic, title: p[2], zIndexOffset: 1000 }).addTo(m).bindPopup(d); b.push([p[0], p[1]]);
     });
     m.fitBounds(b, { padding: [40, 40], maxZoom: 16 });
+    if (zc && zc.getContainer()) {
+      var rb = document.createElement("a");
+      rb.className = "leaflet-control-atlas-reset"; rb.href = "#"; rb.title = "Показать всю карту (0)"; rb.setAttribute("aria-label", "Показать всю карту"); rb.textContent = "↺";
+      rb.onclick = function (e) { e.preventDefault(); m.fitBounds(b, { padding: [40, 40], maxZoom: 16 }); };
+      zc.getContainer().appendChild(rb);
+    }
     if (!ZG.places) return;
     fetch(ZG.places).then(function (r) { return r.json(); }).then(function (data) {
       var layer = L.layerGroup().addTo(m), active = "main", bar = document.getElementById("zgfilters");

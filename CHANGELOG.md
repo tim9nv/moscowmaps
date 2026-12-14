@@ -1,5 +1,15 @@
 # Журнал изменений mskatlas.ru
 
+## 15 декабря 2026 · Antigravity · Этап 3: переработка карт и единое управление на всех картах сайта
+
+- **Переименование в «Хронология застройки»**: обновлены `129` UI-файлов (`tools/otradnoe-view.html`, `assets/otradnoe-view.html`, `assets/otradnoe-growth.js`, `tools/district_sun.js`, `125` страниц `assets/district-view/*.html`).
+- **Переработка тематических карт (`climate.html`, `ecology.html`, `transport.html`, `social.html`)**:
+  - `climate.html`: тёмно-атласная гипсометрическая палитра, тонкие горизонтали `20 м`, убраны наезжающие подписи-водяные знаки.
+  - `ecology.html`: исправлен `MAJOR_TYPES` (`air`, `waste`, `rad`), тёмно-атласные значки, 7 кнопок-фильтров основных категорий, спокойная палитра, зум на обзорной карте `#whole`.
+  - `transport.html`: единая сине-изумрудная шкала, `showHubs = false` по умолчанию, тонкие линии сети на обзоре, скрыты бейджи `D1..D4` на общем плане.
+  - `social.html`: чистый обзор районов без `99+`, точки учреждений выбранного района + список в карточке (`#card-pois`), сквозной поиск по `6 706` объектам Москвы (`assets/nearby-services.json`), ссылка на карту улиц `nearby-home.html`.
+- **Единое управление и зум колёсиком мыши на всех картах (`assets/map-controls.js`, `assets/map-controls.css`, `assets/atlas.js`, `assets/my-rating.js`, `assets/home-swipe.js`, `assets/sun-map.js`, `assets/house-map.js`, `assets/house-map.css`, `assets/otradnoe-growth.js`, `parks/catalog/scene.html`, `parks/vdnh/guide.js`, `zagorod/index.html`, `zagorod/zima/index.html`, `zagorod/zg.js`, `zagorod/zg-map.css`, `tools/zima.py`, `125` 3D-сцен районов)**: убрана блокировка колёсика в `iframe` без `Ctrl`, выровнена чувствительность колёсика и шаг кнопок `+`/`−`/`↺` в правом верхнем углу, добавлены клавиши `+`/`−`/`0`, скрыта дублирующая кнопка «Вся карта» на `atlas-map.html`.
+
 ## 14 декабря 2026 · Antigravity · Переработка «Солнце 3D» (`sun.html`)
 
 - **Убран центральный прицел/сфера (`sun.html`, `assets/sun-map.js`, `assets/sun-landing.css`)**: удалена центральная SVG-дуга/полукруг со сторонами света; при выборе стены дома показывается лаконичный 46px индикатор направления солнечных лучей.

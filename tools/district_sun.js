@@ -175,7 +175,7 @@ function sunMark(){
 }
 function pauseSun(){clearInterval(daytimer);daytimer=null;$('#runDay').textContent='▶'}
 function toggleSun(on){
- stop();pauseSun();pinned=null;solar=on;$('#sample').hidden=true;$('#detail').hidden=true;$('#sunPanel').hidden=!on;$('#history').hidden=on;$('#sun').setAttribute('aria-pressed',on);$('#heading').textContent=on?'Свет и тень':'Как рос район';
+ stop();pauseSun();pinned=null;solar=on;$('#sample').hidden=true;$('#detail').hidden=true;$('#sunPanel').hidden=!on;$('#history').hidden=on;$('#sun').setAttribute('aria-pressed',on);$('#heading').textContent=on?'Свет и тень':'Хронология застройки';
  if(on){
   mode(false);$('#plan').setAttribute('aria-pressed',false);angle=pitch=0;
   if(selected)sunSelect(selected,true);else{reset(true);updateProbe(null)}

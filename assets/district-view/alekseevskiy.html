@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#070D22"><title>Алексеевский · Как рос район</title>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#070D22"><title>Алексеевский · Хронология застройки</title>
 <script>if(window!==top)document.documentElement.classList.add('is-embed');</script>
 <style>
 @font-face{font-family:"Literata";font-style:normal;font-weight:400;font-display:swap;src:url(../../assets/fonts/literata-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -174,7 +174,7 @@ dialog a{display:inline;padding:0;background:none;text-decoration:underline;bord
  main:has(#sample:not([hidden])) form:not(:focus-within):not(:has(#results button)) #q::-webkit-search-cancel-button{display:none}
 }
 </style>
-<header><div><div class="head-top"><small>АЛЕКСЕЕВСКИЙ · 3D</small><nav class="standalone-nav" aria-label="Навигация по сайту"><a href="../../rayon/alekseevskiy/">← Алексеевский</a><a href="../../sun.html">Солнце по Москве</a><a href="../../">Атлас</a></nav></div><h1 id="heading">Как рос район</h1></div><nav aria-label="Режим карты"><button id="city" aria-pressed="true">Город</button><button id="plan" aria-pressed="false">План</button><button id="sun" aria-pressed="false">Солнце</button></nav></header>
+<header><div><div class="head-top"><small>АЛЕКСЕЕВСКИЙ · 3D</small><nav class="standalone-nav" aria-label="Навигация по сайту"><a href="../../rayon/alekseevskiy/">← Алексеевский</a><a href="../../sun.html">Солнце по Москве</a><a href="../../">Атлас</a></nav></div><h1 id="heading">Хронология застройки</h1></div><nav aria-label="Режим карты"><button id="city" aria-pressed="true">Город</button><button id="plan" aria-pressed="false">План</button><button id="sun" aria-pressed="false">Солнце</button></nav></header>
 <main><canvas aria-label="Дома района. Выберите дом на карте или найдите по адресу"></canvas>
 <form><input id="q" autocomplete="off" type="search" aria-label="Адрес дома" placeholder="Улица и номер дома"><div id="results"></div></form>
 <aside><button id="plus" aria-label="Приблизить">+</button><button id="minus" aria-label="Отдалить">−</button><button id="reset" aria-label="Весь район">⟲</button><button id="compass" title="Выровнять на север" aria-label="Север"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFD86B" d="M12 2 16 12 12 10 8 12Z"/><path fill="#7c92c4" d="M12 22 16 12 12 14 8 12Z"/></svg></button><button id="rotL" title="Повернуть влево (Q)" aria-label="Повернуть влево">↺</button><button id="rotR" title="Повернуть вправо (E)" aria-label="Повернуть вправо">↻</button><button id="tilt" title="Изменить наклон 3D (R/F)" aria-label="Наклон 3D">50°</button></aside>
@@ -494,7 +494,7 @@ function sunMark(){
 }
 function pauseSun(){clearInterval(daytimer);daytimer=null;$('#runDay').textContent='▶'}
 function toggleSun(on){
- stop();pauseSun();pinned=null;solar=on;$('#sample').hidden=true;$('#detail').hidden=true;$('#sunPanel').hidden=!on;$('#history').hidden=on;$('#sun').setAttribute('aria-pressed',on);$('#heading').textContent=on?'Свет и тень':'Как рос район';
+ stop();pauseSun();pinned=null;solar=on;$('#sample').hidden=true;$('#detail').hidden=true;$('#sunPanel').hidden=!on;$('#history').hidden=on;$('#sun').setAttribute('aria-pressed',on);$('#heading').textContent=on?'Свет и тень':'Хронология застройки';
  if(on){
   mode(false);$('#plan').setAttribute('aria-pressed',false);angle=pitch=0;
   if(selected)sunSelect(selected,true);else{reset(true);updateProbe(null)}
@@ -765,8 +765,8 @@ $('#rotR').onclick=()=>{if(!solar)flyCam(k,x0,y0,angle+Math.PI/6,Math.max(.35,pi
 $('#tilt').onclick=()=>{if(solar)return;const deg=Math.round(pitch*180/Math.PI);const next=deg<20?50*Math.PI/180:deg<58?64*Math.PI/180:0;flyCam(k,x0,y0,angle,next)};
 for(let id of ['city','plan'])$('#'+id).onclick=()=>{if(solar)toggleSun(false);mode(id==='city');reset(true);if(selected)select(selected,true)};
 function zoom(v,u=0,w=0){cancelAnimationFrame(camAnim);let m=Math.min(9,Math.max(.035,k*v))/k;k*=m;x0=u+(x0-u)*m;y0=w+(y0-w)*m;request()}
-$('#plus').onclick=()=>zoom(1.45);$('#minus').onclick=()=>zoom(1/1.45);
-cv.onwheel=e=>{if(!e.ctrlKey&&window!==top)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX-W/2,e.offsetY-H*.53)};
+$('#plus').onclick=()=>zoom(1.55);$('#minus').onclick=()=>zoom(1/1.55);
+cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(Math.max(-.35,Math.min(.35,-e.deltaY*.0016))),e.offsetX-W/2,e.offsetY-H*.53)};cv.ondblclick=e=>{e.preventDefault();zoom(e.shiftKey?1/1.6:1.6,e.offsetX-W/2,e.offsetY-H*.53)};
 cv.oncontextmenu=e=>e.preventDefault();
 const fingers=new Map();let moved,origin,right;
 function pair(){let [a,b]=fingers.values(),x=b[0]-a[0],y=b[1]-a[1];return [Math.atan2(y,x),Math.hypot(x,y),(a[1]+b[1])/2]}
@@ -776,7 +776,7 @@ cv.onpointermove=e=>{let prev=fingers.get(e.pointerId);if(!prev){if(!solar&&e.po
  if(before){let now=pair();zoom(now[1]/Math.max(1,before[1]));turn(before[0]-now[0],now[2]-before[2])}
  else if(right)turn(dx*.008,dy);else if(moved){x0+=dx;y0+=dy;request()}};
 cv.onpointerleave=()=>{if(hovered){hovered=null;request()}$('#hoverTip').hidden=true};
-document.addEventListener('keydown',e=>{if(document.activeElement===q)return;if(e.key==='+'||e.key==='=')zoom(1.3);else if(e.key==='-')zoom(1/1.3);else if(!solar){if(e.key==='q'||e.key==='Q'||e.key==='й'||e.key==='Й')flyCam(k,x0,y0,angle-Math.PI/12,pitch);else if(e.key==='e'||e.key==='E'||e.key==='у'||e.key==='У')flyCam(k,x0,y0,angle+Math.PI/12,pitch);else if(e.key==='r'||e.key==='R'||e.key==='к'||e.key==='К')flyCam(k,x0,y0,angle,pitch+.14);else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А')flyCam(k,x0,y0,angle,pitch-.14)}});
+document.addEventListener('keydown',e=>{if(document.activeElement===q)return;if(e.key==='+'||e.key==='=')zoom(1.3);else if(e.key==='-')zoom(1/1.3);else if(e.key==='0')$('#reset').click();else if(!solar){if(e.key==='q'||e.key==='Q'||e.key==='й'||e.key==='Й')flyCam(k,x0,y0,angle-Math.PI/12,pitch);else if(e.key==='e'||e.key==='E'||e.key==='у'||e.key==='У')flyCam(k,x0,y0,angle+Math.PI/12,pitch);else if(e.key==='r'||e.key==='R'||e.key==='к'||e.key==='К')flyCam(k,x0,y0,angle,pitch+.14);else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А')flyCam(k,x0,y0,angle,pitch-.14)}});
 cv.onpointercancel=e=>fingers.delete(e.pointerId);
 cv.onpointerup=e=>{fingers.delete(e.pointerId);if(moved)return;let r=cv.width/W;for(let i=hits.length-1;i>=0;i--){let [b,p]=hits[i];if(ctx.isPointInPath(p,e.offsetX*r,e.offsetY*r))return select(b,false,[e.offsetX,e.offsetY])}if(solar&&probe&&nearestWall(selected,[e.offsetX,e.offsetY]).distance<=14)return select(selected,false,[e.offsetX,e.offsetY]);clearChoice()};
 new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let r=Math.min(2,devicePixelRatio);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);if(solar&&selected){const keep=probe?.face;sunSelect(selected,true);if(keep)updateProbe(selected,keep)}else reset(true)}).observe(cv);
