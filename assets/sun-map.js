@@ -2039,6 +2039,12 @@ async function restoreFromHash() {
 }
 
 // Resize & Boot
+const sunDock = $('#sun-dock');
+const sunWorkspace = $('#sun-workspace');
+const measureDock = () => sunWorkspace.style.setProperty('--sun-dock-height', sunDock.offsetHeight + 'px');
+new ResizeObserver(measureDock).observe(sunDock);
+measureDock();
+
 new ResizeObserver(() => {
   const prevW = W;
   W = cv.clientWidth;

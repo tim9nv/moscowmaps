@@ -340,12 +340,13 @@
 
 /* Карточка выбранного дома */
 #sun-card {
+  --sun-card-bottom: calc(var(--sun-dock-height, 110px) + 20px);
   position: absolute;
   left: 12px;
-  bottom: 128px;
+  bottom: var(--sun-card-bottom);
   z-index: 7;
   width: min(460px, calc(100% - 76px));
-  max-height: calc(100% - 150px);
+  max-height: calc(100% - var(--sun-card-bottom) - 70px);
   overflow: auto;
   padding: 11px 13px;
   border: 1px solid #3a4a80;
@@ -1094,11 +1095,11 @@ dialog form[method="dialog"] button:hover {
     display: none;
   }
   #sun-card {
+    --sun-card-bottom: calc(var(--sun-dock-height, 245px) + 16px);
     left: 8px;
     right: 8px;
     width: auto;
-    bottom: 132px;
-    max-height: 44%;
+    max-height: min(44%, calc(100% - var(--sun-card-bottom) - 92px));
     padding: 9px 10px;
   }
 }
