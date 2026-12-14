@@ -50,7 +50,7 @@
   --accent:#7fcf95; --nodata:#3a3d3b; --edge:#141715; --park:#4f9e60; --parkline:#8fd3a0; --parkhi:#b9f0c6; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#141715; --surface:#1d211e; --fg:#eceee9; --muted:#a2a8a2; --line:#343a35; --soft:#262b27;
-  --accent:#7fcf95; --nodata:#3a3d3b; --edge:#141715; --park:#4f9e60; --parkline:#8fd3a0; --parkhi:#b9f0c6; color-scheme:dark}
+  --accent:#7fcf95; --nodata:#3a3d3b; --edge:#141715; --park:#2F9D6D; --parkline:#6FE3AB; --parkhi:#FFD86B; color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
 .wrap{max-width:860px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
 h1{font-family:var(--display);font-weight:700;font-size:clamp(24px,6vw,36px);line-height:1.15;margin:0;text-wrap:balance;hyphens:auto;overflow-wrap:break-word}
@@ -67,8 +67,20 @@ html,body{overflow-x:hidden}
 .d{stroke:var(--edge);stroke-width:.6;cursor:pointer}
 .d.sel{stroke:var(--fg);stroke-width:2.2}
 .d:focus-visible{outline:none;stroke:var(--fg);stroke-width:2.5}
-.pk{fill:var(--park);fill-opacity:.85;stroke:var(--parkline);stroke-width:.7;cursor:pointer}
-.pk:hover,.pk.on{fill:var(--parkhi);fill-opacity:.95}
+.pk{fill:var(--park);fill-opacity:.72;stroke:var(--parkline);stroke-width:.75;cursor:pointer;transition:fill .15s,fill-opacity .15s}
+.pk:hover,.pk.on{fill:#4CE09B;fill-opacity:.88;stroke:#FFD86B;stroke-width:1.45}
+@media (max-width:999px){.parks-3d-hero{order:-1}}
+.pl-3d{display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;border:1px solid rgba(255,216,107,.55);border-radius:3px;color:#FFD86B;font:600 12px/1 var(--label,"Fira Sans Extra Condensed",sans-serif);letter-spacing:.05em;text-decoration:none;margin-right:6px}
+.pl-3d:hover{background:#FFD86B;color:#0B1330}
+.parks-3d-hero{margin:0 0 12px;padding:12px 14px;border:1px solid rgba(255,216,107,.55);border-radius:3px;background:rgba(15,26,60,.82);display:flex;flex-direction:column;gap:9px}
+.parks-3d-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.parks-3d-hero b{font:400 17px/1.2 var(--display);color:#F2F5FF;display:block}
+.parks-3d-hero span{font-size:12.5px;color:#B4C1E4;display:block;margin-top:2px}
+.parks-3d-hero .p3d-btn{padding:8px 13px;background:#FFD86B;color:#0B1330;border-radius:3px;font:600 13px/1 var(--label);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.parks-3d-hero .p3d-btn:hover{filter:brightness(1.06)}
+.parks-3d-hero .p3d-chips{display:flex;flex-wrap:wrap;gap:6px}
+.parks-3d-hero .p3d-chips a{padding:5px 9px;border:1px solid #2b3c70;border-radius:3px;background:#091230;color:#F2F5FF;font:500 12.5px/1 var(--label);letter-spacing:.04em;text-decoration:none}
+.parks-3d-hero .p3d-chips a:hover{border-color:#FFD86B;color:#FFD86B}
 .sd{cursor:pointer}.sd.on circle{stroke:var(--fg);stroke-width:1.4}
 .togg{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}.togg[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .plbl{font-family:var(--body);font-size:10.5px;font-weight:600;fill:var(--parkhi);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
@@ -170,6 +182,20 @@ path.dim{fill-opacity:.12!important;opacity:.5}
   <header>
     <h1>Парки и прогулки</h1>
     <p class="lede">Топ-25 парков с маршрутами, усадьбы и доля зелёной территории в каждом районе Москвы.</p>
+    <div class="parks-3d-hero">
+      <div class="parks-3d-hero-top">
+        <div><b id="p3d-cnt">373 парка Москвы в 3D</b><span>Павильоны, деревья, ночной свет и дорожки</span></div>
+        <a class="p3d-btn" href="parks/catalog/scene.html#vdnh">3D-карта →</a>
+      </div>
+      <div class="p3d-chips" aria-label="Популярные 3D-парки">
+        <a href="parks/catalog/scene.html#vdnh">ВДНХ</a>
+        <a href="parks/catalog/scene.html#park-gorkogo">Горького</a>
+        <a href="parks/catalog/scene.html#muzey-zapovednik-tsaritsyno">Царицыно</a>
+        <a href="parks/catalog/scene.html#park-zaryade">Зарядье</a>
+        <a href="parks/catalog/scene.html#park-yauza">Яуза</a>
+        <a href="parks/catalog/scene.html#sad-ermitazh">Эрмитаж</a>
+      </div>
+    </div>
   </header>
   <aside class="walks" aria-label="Топ-25 парков Москвы">
     <div class="walks-hd"><h2>Топ-25 парков Москвы</h2><span class="walks-cnt" id="walks-cnt">25 паспортов с дорожками, точками и готовыми прогулками</span></div>
@@ -189,8 +215,8 @@ path.dim{fill-opacity:.12!important;opacity:.5}
     <div class="parks-3d-banner">
       <div class="p3d-top">
         <div class="p3d-copy">
-          <b>Объёмные 3D-карты 216 парков и 13 усадеб</b>
-          <span>Павильоны и дворцы в 3D, рельеф, 4 сезона, поворот, облёт и линейка</span>
+          <b id="p3d-cnt-b">Объёмные 3D-карты 373 парков и 13 усадеб</b>
+          <span>Деревья, павильоны, дорожки, 4 сезона, поворот, облёт и линейка</span>
         </div>
         <a class="p3d-btn" href="parks/catalog/scene.html#vdnh">Открыть 3D-парки →</a>
       </div>
@@ -201,10 +227,12 @@ path.dim{fill-opacity:.12!important;opacity:.5}
         <a href="parks/catalog/scene.html#park-sokolniki">Сокольники</a>
         <a href="parks/catalog/scene.html#muzey-zapovednik-kolomenskoe">Коломенское</a>
         <a href="parks/catalog/scene.html#park-zaryade">Зарядье</a>
+        <a href="parks/catalog/scene.html#park-yauza">Парк «Яуза»</a>
+        <a href="parks/catalog/scene.html#sad-ermitazh">Сад «Эрмитаж»</a>
         <a href="parks/catalog/scene.html#z-arhangelskoe">Архангельское</a>
       </div>
     </div>
-    <a class="walks-all" href="parks/catalog/">Карты всех 216 парков Москвы: тропы, кафе, площадки →</a>
+    <a class="walks-all" href="parks/catalog/">Карты парков Москвы: тропы, кафе, площадки →</a>
   </aside>
   <div class="seg" role="group" aria-label="Показатель"><button data-m="pct" aria-pressed="true">Доля зелени</button><button data-m="pp" aria-pressed="false">Зелени на жителя</button></div>
   <section class="filt" id="flt" aria-label="Фильтр районов"></section>
@@ -297,8 +325,8 @@ const W=600,H=620,svg=d3.select("#gm");
 const proj=d3.geoMercator().fitExtent([[10,10],[W-10,H-10]],inner),path=d3.geoPath(proj);
 svg.append("clipPath").attr("id","gc").append("rect").attr("width",W).attr("height",H);
 const base=svg.append("g").attr("clip-path","url(#gc)");
-const scPct=d3.scaleSequential(t=>d3.interpolateOranges(0.78-0.72*t)).domain([5,90]);
-const scPP=d3.scaleSequential(t=>d3.interpolateOranges(0.78-0.72*t)).domain([0,4]); // log10 m2/person; low = saturated orange, parks stay green
+const scPct=d3.scaleSequential(d3.interpolateRgbBasis(["#0F1D3D","#153245","#1B4D48","#246D57","#38A073"])).domain([5,90]);
+const scPP=d3.scaleSequential(d3.interpolateRgbBasis(["#0F1D3D","#153245","#1B4D48","#246D57","#38A073"])).domain([0,4]);
 const M={
   pct:{k:"pct",v:p=>p.pct,sc:p=>scPct(p.pct),fmt:p=>fmt(p.pct)+" %",T:["Зеленее всего","Меньше всего зелени"],
        leg:()=>`<span>8 %<i style="width:150px;background:linear-gradient(90deg,${d3.range(0,1.01,.1).map(t=>scPct(5+85*t)).join(",")})"></i>90 %</span><span>доля территории под деревьями</span>`},
@@ -317,12 +345,13 @@ const ovl=cityOverlay(base,proj,F,[]);
 const pg=base.insert("g",".ovl").attr("class","parks");
 const tip=document.getElementById("tip");
 const ringD=r=>{let s="";for(let k=0;k<r.length;k++){const q=proj(r[k]);s+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)}return s+"Z"};
-let parkUrlById={"14":"parks/botanicheskiy-sad/","21":"parks/vdnh/"};
+let parkUrlById={"14":"parks/botanicheskiy-sad/","21":"parks/vdnh/"},park3dById={"21":"parks/catalog/scene.html#vdnh"};
 const parkHref=x=>{const id=typeof x==="object"?PARKS.indexOf(x)+1:+x;return parkUrlById[id]||`parks/catalog/?park=${id}`};
+const park3dHref=x=>{const id=typeof x==="object"?PARKS.indexOf(x)+1:+x;return park3dById[id]||parkHref(id)};
 const pks=pg.selectAll("path").data(PARKS).join("path").attr("class","pk").attr("fill-rule","evenodd").attr("d",p=>p.p.map(ringD).join(""))
-  .on("mousemove",(e,p)=>{const r=svg.node().getBoundingClientRect(),m=document.querySelector(".map").getBoundingClientRect();tip.style.display="block";tip.style.left=(e.clientX-m.left)+"px";tip.style.top=(e.clientY-m.top)+"px";tip.textContent=`${p.n} · ${fmt(p.a,p.a<10?1:0)} км² · открыть карту`})
+  .on("mousemove",(e,p)=>{const r=svg.node().getBoundingClientRect(),m=document.querySelector(".map").getBoundingClientRect();tip.style.display="block";tip.style.left=(e.clientX-m.left)+"px";tip.style.top=(e.clientY-m.top)+"px";tip.textContent=`${p.n} · ${fmt(p.a,p.a<10?1:0)} км² · открыть в 3D`})
   .on("mouseleave",()=>{tip.style.display="none"})
-  .on("click",(event,park)=>{event.stopPropagation();location.href=parkHref(park)});
+  .on("click",(event,park)=>{event.stopPropagation();location.href=park3dHref(park)});
 // labels for the largest parks, collision-checked
 {const boxes=[],fits=(x,y,w,h)=>{for(const b of boxes)if(Math.abs(x-b[0])<(w+b[2])/2&&Math.abs(y-b[1])<(h+b[3])/2)return false;boxes.push([x,y,w,h]);return true};
  ovl.selectAll(".ov-lbl").each(function(){const b=this.getBBox();boxes.push([b.x+b.width/2,b.y+b.height/2,b.width,b.height])});
@@ -335,14 +364,15 @@ const sdots=sg.selectAll("g").data(SIGHTS).join("g").attr("class","sd").attr("tr
   .on("mouseleave",()=>{tip.style.display="none"})
   .on("click",(e,x)=>{e.stopPropagation();if(x.w)window.open("https://ru.wikipedia.org/wiki/"+encodeURIComponent(x.w),"_blank")});
 sdots.append("circle").attr("r",x=>x.t==="a"?2.2:3.2).attr("fill",x=>STYPE[x.t][1]).attr("stroke","var(--surface)").attr("stroke-width",.8);
-let showSights=true;
+let showSights=false;
+sg.attr("display","none");
 base.select(".plabels").raise();
 function paint(){
   const m=M[mode];
   d3.selectAll(".seg button").attr("aria-pressed",function(){return this.dataset.m===mode});
-  dsel.attr("style",d=>{const p=d.properties;if(p.pct==null)return "fill:var(--nodata)";if(fAny&&!fOk(d))return "fill:var(--soft);fill-opacity:.5";return `fill:${m.sc(p)};fill-opacity:${PARKS.length?.55:.75}`});
-  document.getElementById("lg").innerHTML=m.leg()+(PARKS.length?`<span><i style="background:var(--park)"></i>парк, лесопарк, природная территория</span>`:"")+(SIGHTS.length?Object.entries(STYPE).map(([k,v])=>`<span><i style="background:${v[1]};border-radius:50%;width:10px;height:10px"></i>${v[0].toLowerCase()}</span>`).join("")+`<button type="button" class="togg" id="stg" aria-pressed="${showSights}">Достопримечательности</button>`:"");
-  const stg=document.getElementById("stg");if(stg)stg.onclick=()=>{showSights=!showSights;sg.attr("display",showSights?null:"none");stg.setAttribute("aria-pressed",showSights)};
+  dsel.attr("style",d=>{const p=d.properties;if(p.pct==null)return "fill:var(--nodata)";if(fAny&&!fOk(d))return "fill:var(--soft);fill-opacity:.5";return `fill:${m.sc(p)};fill-opacity:${PARKS.length?.72:.85}`});
+  document.getElementById("lg").innerHTML=m.leg()+(PARKS.length?`<span><i style="background:var(--park)"></i>парк, лесопарк, природная территория</span>`:"")+(SIGHTS.length?(showSights?Object.entries(STYPE).map(([k,v])=>`<span><i style="background:${v[1]};border-radius:50%;width:10px;height:10px"></i>${v[0].toLowerCase()}</span>`).join(""):"")+`<button type="button" class="togg" id="stg" aria-pressed="${showSights}">Достопримечательности</button>`:"");
+  const stg=document.getElementById("stg");if(stg)stg.onclick=()=>{showSights=!showSights;sg.attr("display",showSights?null:"none");paint()};
   const has=F.filter(f=>f.properties.pct!=null&&(!fAny||fOk(f)));
   const srt=[...has].sort((a,b)=>m.v(b.properties)-m.v(a.properties));
   document.getElementById("t1").textContent=m.T[0];document.getElementById("t2").textContent=m.T[1];
@@ -386,7 +416,7 @@ function renderBigParks(){
   if(q)list=list.filter(p=>p.n.toLowerCase().replace(/ё/g,"е").includes(q)||(p.d||[]).some(dn=>dn.toLowerCase().replace(/ё/g,"е").includes(q)));
   list.sort((a,b)=>b.a-a.a);
   if(!q&&plKind==="all")list=list.slice(0,40);
-  document.getElementById("pl").innerHTML=list.map(p=>`<div data-i="${PARKS.indexOf(p)}"><span>${p.n}${(p.d&&p.d.length)?` <small class="pl-d">· ${p.d.slice(0,2).join(", ")}</small>`:""}</span><b>${fmt(p.a,p.a<10?1:0)} км²</b><a class="pl-go" href="${parkHref(p)}" onclick="event.stopPropagation()">Карта →</a></div>`).join("")||`<p class="small">${PARKS.length?"Ничего не найдено — измените запрос или фильтр.":"Контуры парков загружаются."}</p>`;
+  document.getElementById("pl").innerHTML=list.map(p=>`<div data-i="${PARKS.indexOf(p)}"><span>${p.n}${(p.d&&p.d.length)?` <small class="pl-d">· ${p.d.slice(0,2).join(", ")}</small>`:""}</span><b>${fmt(p.a,p.a<10?1:0)} км²</b><a class="pl-3d" href="${park3dHref(p)}" onclick="event.stopPropagation()">3D</a><a class="pl-go" href="${parkHref(p)}" onclick="event.stopPropagation()">Карта →</a></div>`).join("")||`<p class="small">${PARKS.length?"Ничего не найдено — измените запрос или фильтр.":"Контуры парков загружаются."}</p>`;
   document.querySelectorAll(".plist div[data-i]").forEach(el=>el.onclick=()=>{const p=PARKS[+el.dataset.i];pks.classed("on",d=>d===p);document.getElementById("gm").scrollIntoView({behavior:"smooth",block:"center"})});
 }
 {const ps=document.getElementById("pl-search"),pk=document.getElementById("pl-kinds");
@@ -395,8 +425,18 @@ if(pk)pk.addEventListener("click",e=>{const b=e.target.closest("button[data-kind
 renderBigParks();
 fetch("parks/catalog/parks.json?v=20261205e").then(r=>r.ok?r.json():[]).then(rows=>{
   if(!rows||!rows.length)return;
-  rows.forEach(r=>{if(r.url)parkUrlById[r.id]="parks/"+r.url.replace(/^\.\.\//,"")});
+  rows.forEach(r=>{
+    if(r.url)parkUrlById[r.id]="parks/"+r.url.replace(/^\.\.\//,"");
+    if(r.slug)park3dById[r.id]="parks/catalog/scene.html#"+(r.id==="21"?"vdnh":r.slug);
+  });
   renderBigParks();show(activeDistrict);
+}).catch(()=>{});
+fetch("parks/catalog/scene/index.json?v=20261214").then(r=>r.ok?r.json():null).then(idx=>{
+  if(!idx||!idx.parks)return;
+  const urban=idx.parks.filter(p=>!String(p.slug).startsWith("z-")).length;
+  const zag=idx.parks.length-urban;
+  const el1=document.getElementById("p3d-cnt");if(el1)el1.textContent=`${urban} парков Москвы в 3D`;
+  const el2=document.getElementById("p3d-cnt-b");if(el2)el2.textContent=`Объёмные 3D-карты ${urban} парков и ${zag} усадеб`;
 }).catch(()=>{});
 if(!PARKS.length){document.getElementById("parksec").hidden=true;document.querySelector(".lede").textContent="Доля зелени в каждом районе по спутниковым снимкам и площадь деревьев на жителя. Контуры крупных парков и достопримечательности скоро появятся на этой же карте. Наведите на район, чтобы увидеть цифры, нажмите — откроется его страница."}
 buildFilter();paint();show("Метрогородок");

@@ -59,6 +59,16 @@ def compile_data(p):
     lines = {k:[[project(lon,lat) for lat,lon in seg] for seg in v] for k,v in g['t'].items()}
     assert rings and all(len(x)>2 for x in rings)
     alias = p.get('short', '') + (' Цицина Марфино Останкинский' if i == '14' else '')
+    extra_aliases = {
+        '21': ' ВДНХ Выставка достижений народного хозяйства',
+        '3': ' Царицыно',
+        '8': ' Царицыно',
+        '48': ' Парк Горького ЦПКиО Музеон Нескучный сад',
+        '9': ' Парк Яуза Отрадное Свиблово Медведково',
+        '86': ' Долина Чермянки Яуза Отрадное',
+        '134': ' Парк Отрадное Яуза',
+    }
+    alias += extra_aliases.get(i, '')
     return dict(id=i,slug=slug,name=name,alias=alias,d=district,area=area,note=note,c=p['center'],b=rings,t=lines,p=points,highlights=highlights)
 
 
@@ -75,13 +85,77 @@ def main():
     water = json.loads((here / 'park-water.json').read_text('utf-8'))
     paths = json.loads((here / 'park-paths.json').read_text('utf-8'))
     extras = json.loads((here / 'park-extras.json').read_text('utf-8'))
+    feat_path = here / 'park-features.json'
+    features = json.loads(feat_path.read_text('utf-8')) if feat_path.exists() else {}
     roads, houses = list(street_lines()), load_buildings()
+
+    def pt_in_ring(x, y, ring):
+        inside = False
+        n = len(ring)
+        j = n - 1
+        for i in range(n):
+            xi, yi = ring[i]
+            xj, yj = ring[j]
+            if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-9) + xi):
+                inside = not inside
+            j = i
+        return inside
+
+    def apply_features(obj):
+        f = features.get(obj['id'])
+        if not f:
+            return
+        hs = obj.get('houses') or []
+        bstyles = f.get('bstyle') or []
+        if hs and bstyles:
+            # Precompute building centroids & radii
+            bmeta = []
+            for h in hs:
+                ring = h[1]
+                xs = [pt[0] for pt in ring]; ys = [pt[1] for pt in ring]
+                cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+                rad = math.hypot(max(xs) - min(xs), max(ys) - min(ys)) / 2
+                bmeta.append((h, ring, cx, cy, rad))
+            for bx, by, code in bstyles:
+                hit = None
+                for h, ring, cx, cy, rad in bmeta:
+                    if pt_in_ring(bx, by, ring):
+                        hit = h
+                        break
+                if hit is None:
+                    best_d = 1e9
+                    for h, ring, cx, cy, rad in bmeta:
+                        d = math.hypot(bx - cx, by - cy)
+                        if d < max(rad, 28.0) and d < best_d:
+                            best_d = d; hit = h
+                if hit is not None:
+                    while len(hit) < 5:
+                        hit.append(0 if len(hit) != 4 else '')
+                    hit[4] = code
+        lm = f.get('lm') or []
+        if lm:
+            clean_lm = []
+            for item in lm:
+                lx, ly = item[0], item[1]
+                if any(pt_in_ring(lx, ly, h[1]) for h in hs):
+                    continue
+                clean_lm.append(item)
+            if clean_lm:
+                obj['lm'] = clean_lm
+        if f.get('woods'):
+            obj['woods'] = f['woods']
+
     def save(obj):
         uid = obj['id']
         assert re.fullmatch(r'(?:\d+|z-[a-z0-9-]+)', uid) and re.fullmatch(r'[a-z0-9-]+',obj['slug'])
         assert obj['b'] and all(len(r) >= 3 for r in obj['b'])
         assert all(p[2] in {'play','sight','wc','food','art','view','museum','story','water'} for p in obj['p'])
-        metadata.append({k:obj.pop(k) for k in ('id','name','alias','slug','d','area','c')})
+        apply_features(obj)
+        meta = {k:obj.pop(k) for k in ('id','name','alias','slug','d','area','c')}
+        for opt_k in ('np', 'ds'):
+            if opt_k in obj:
+                meta[opt_k] = obj.pop(opt_k)
+        metadata.append(meta)
         write(directory / (uid+'.json'), obj)
 
     for p in parks:
@@ -97,6 +171,10 @@ def main():
         if uid in water:
             obj['water'] = water[uid]
         save(obj)
+    extra_path = here / 'extra-parks.json'
+    extra_parks = json.loads(extra_path.read_text('utf-8')) if extra_path.exists() else []
+    for obj in extra_parks:
+        save(dict(obj))
     for path in sorted((site/'tools/data/zagorod_scene').glob('*.json')):
         obj = json.loads(path.read_text(encoding='utf-8-sig'))
         assert obj['id']=='z-'+path.stem and obj['slug']==path.stem
@@ -104,7 +182,7 @@ def main():
         save(obj)
     assert len({p['slug'] for p in metadata})==len({p['id'] for p in metadata})==len(metadata)
     write(directory/'index.json', {'date': places['date'], 'parks':metadata})
-    print('Urban',len(parks),'All',len(metadata),'Water',len(water))
+    print('Urban',len(parks)+len(extra_parks),'Extra',len(extra_parks),'All',len(metadata),'Water',len(water))
 
 if __name__ == '__main__':
     main()
