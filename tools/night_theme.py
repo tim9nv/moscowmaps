@@ -30,14 +30,14 @@ NIGHT = ('/*NIGHT-THEME*/:root[data-theme="dark"]{--bg:#070D22;--surface:#0F1A3C
          '--s1:#C85A53;--s2:#D98E4F;--s3:#DFC46B;--s4:#4CA88B;--s5:#8AD9B3;color-scheme:dark}'
          'body{background:#070D22}'
          '.topbar{background:rgb(10 18 48 / 92%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}'
-         '.topbar .tabs a[aria-current="page"]{background:#FFD86B;color:#0B1330}@media (min-width:1000px){.topbar .in{max-width:1240px}}'
+         '.topbar .tabs a[aria-current="page"]{background:#FFD86B;color:#0B1330}@media (min-width:1000px){.topbar .in{max-width:none;width:100%;box-sizing:border-box;padding-left:clamp(16px,2.2vw,36px);padding-right:clamp(16px,2.2vw,36px)}}'
          '::selection{background:#FFD86B;color:#0B1330}'
          'input,select,textarea{color-scheme:dark}'
          '.map .atlas-zoom{left:auto;right:12px}'   # кнопки масштаба справа: слева вверху вставка «ЗелАО» с подписью
          '.topbar .go-out{flex:none;align-self:center;display:inline-flex;align-items:center;gap:7px;margin-left:6px;padding:8px 14px;border:1.5px solid #FFD86B;border-radius:999px;color:#FFD86B;font:600 14px/1 "Golos Text",system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:background .15s ease,color .15s ease,transform .12s ease}.topbar .go-out svg{flex:none}@media (hover:hover){.topbar .go-out:hover{background:#FFD86B;color:#0B1330}}.topbar .go-out:active{transform:scale(.97)}.topbar .go-out[aria-current]{background:#FFD86B;color:#0B1330}@media (max-width:600px){.topbar .go-out{padding:7px 10px;font-size:13px;gap:5px;align-self:center;margin-left:0}}/*NIGHT-THEME-END*/')
 WIDE = ('/*WIDE-LAYOUT*/.wrap>header>h1{white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:none;min-width:0}@media (min-width:1000px){'
-        '.topbar .in{max-width:1240px}'
-        '.wrap{max-width:1240px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);grid-template-rows:repeat(11,auto) 1fr;column-gap:44px;row-gap:0;align-items:start}'
+        '.topbar .in{max-width:none;width:100%;box-sizing:border-box;padding-left:clamp(16px,2.2vw,36px);padding-right:clamp(16px,2.2vw,36px)}'
+        '.wrap{max-width:none;width:100%;box-sizing:border-box;padding-left:clamp(16px,2.2vw,36px);padding-right:clamp(16px,2.2vw,36px);display:grid;grid-template-columns:minmax(340px,410px) minmax(0,1fr);grid-template-rows:repeat(11,auto) 1fr;column-gap:clamp(24px,2.4vw,44px);row-gap:0;align-items:start}'
         '.wrap>*{grid-column:1/-1;order:5;margin-top:0;margin-bottom:24px}'
         '.wrap>header{display:contents}'
         '.wrap>header>*,.wrap>.L,.wrap>.filt,.wrap>.seg,.wrap>.geo-controls,.wrap>#card,.wrap>.card,.wrap>.atlas-zoom-hint{grid-column:1;order:1}'
@@ -45,9 +45,9 @@ WIDE = ('/*WIDE-LAYOUT*/.wrap>header>h1{white-space:normal;overflow-wrap:break-w
         '.wrap>header>h1{text-align:left;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:none;min-width:0;font-size:clamp(36px,3.8vw,52px);letter-spacing:-.04em;line-height:1;margin:6px 0 18px}'
         '.wrap>header>.lede{margin:0 0 20px;font-size:17px}'
         '.wrap>.map{grid-column:2;grid-row:1/span 12;order:1;position:sticky;top:76px}'
-        '.wrap>.map>svg{max-height:calc(100vh - 150px)}'
+        '.wrap>.map>svg{max-height:calc(100vh - 115px);width:100%;display:block;margin:0 auto}'
         '.wrap>.card{grid-template-columns:minmax(0,1fr)}.wrap>.card>*{min-width:0;grid-row:auto;grid-column:1/-1}.wrap>.card .score{grid-row:auto}'
-        '.wrap:has(>.wrap){display:block}.wrap>.wrap{margin:0}'   # «Цены» и «Транспорт»: обёртка в обёртке
+        '.wrap:has(>.wrap){display:block}.wrap>.wrap{margin:0;padding-left:0;padding-right:0;max-width:none}'   # «Цены» и «Транспорт»: обёртка в обёртке
         '}/*WIDE-LAYOUT-END*/')
 TABS = {'index.html', 'housing.html', 'ecology.html', 'transport.html', 'roads.html', 'social.html', 'parks.html', 'sport.html', 'climate.html', 'new-moscow.html'}
 def strip(s, a, b): return re.sub(re.escape(a) + r'.*?' + re.escape(b), '', s, flags=re.S)
