@@ -151,16 +151,12 @@ section.map svg{overflow:hidden}
 .atlas-home .wrap>.map{order:-2}
 }
 @media (min-width:1000px){
-.topbar .in{max-width:none!important;width:100%;box-sizing:border-box;padding-left:clamp(16px,2.2vw,36px)!important;padding-right:clamp(16px,2.2vw,36px)!important}
-.wrap{max-width:none;width:100%;box-sizing:border-box;padding-left:clamp(16px,2.2vw,36px);padding-right:clamp(16px,2.2vw,36px)}
-.wrap>.wrap{padding-left:0;padding-right:0}
-.atlas-feedback-footer{width:auto!important;max-width:none!important;margin-inline:clamp(16px,2.2vw,36px)!important}
-.dhead p,.faq details p,.method p,.hist,.lede{max-width:74ch}
-.dv-frame{height:clamp(540px,74svh,800px)}
+.topbar .in{max-width:1380px!important}
 .wrap>.map{position:relative!important;top:auto!important}
-.wrap.home-v2{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:28px!important;max-width:none!important;width:100%!important;box-sizing:border-box;padding-left:clamp(16px,2.2vw,36px)!important;padding-right:clamp(16px,2.2vw,36px)!important}
+.wrap:has(.dhead){max-width:1040px}
+.wrap.home-v2{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:28px!important;max-width:1380px!important}
+.atlas-feedback-footer{width:min(1380px,calc(100% - 32px))!important}
 }
-@media (min-width:1100px){.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px}}
 .zg-hub .where{max-width:none!important}
 /* «Где остаёмся?» */
 .where{margin:6px 0 22px}

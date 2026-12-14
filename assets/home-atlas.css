@@ -1,9 +1,9 @@
 /* Главная страница: единая векторная карта, 5 слоёв и поиск районов, улиц и домов */
 .wrap.home-v2 {
-  max-width: none;
+  max-width: 1380px;
   width: 100%;
   box-sizing: border-box;
-  padding-inline: clamp(16px, 2.2vw, 36px);
+  padding-inline: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -13,8 +13,8 @@
 .home-stage {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
-  gap: 18px clamp(24px, 2.2vw, 40px);
+  grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+  gap: 18px 34px;
   align-items: start;
 }
 
@@ -422,7 +422,7 @@
 }
 
 .home-map-col #house-map {
-  height: clamp(540px, calc(100svh - 155px), 900px);
+  height: clamp(520px, calc(100svh - 170px), 780px);
   isolation: isolate;
   background: #0c1928;
   color: #f2f5ff;

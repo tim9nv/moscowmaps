@@ -21,16 +21,16 @@ button, input { font: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .house-header { background: #0a1230; border-bottom: 1px solid var(--line); }
-.house-header > div, main { width: 100%; max-width: none; margin-inline: auto; padding-inline: clamp(16px, 2.2vw, 36px); }
+.house-header > div, main { width: min(1380px, calc(100% - 48px)); margin-inline: auto; }
 .house-header > div, .house-header .brand, .house-header nav { display: flex; align-items: center; gap: 18px; }
 .house-header > div { min-height: 58px; justify-content: space-between; }
 .house-header .brand { gap: 8px; color: var(--text); font-family: Literata, Georgia, serif; text-decoration: none; }
 .house-header nav a { font-size: 14px; color: var(--muted); min-height: 38px; display: inline-flex; align-items: center; }
 @media (pointer: coarse) { .house-header nav a { min-height: 44px; } }
-main { padding-block: 16px 28px; }
+main { padding-block: 22px 28px; }
 .house-intro h1 { font: 400 clamp(30px, 4vw, 52px)/1.12 Literata, Georgia, serif; margin: 0; }
 .house-intro p { margin: 12px 0 24px; color: var(--muted); max-width: 78ch; }
-.house-layout { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: clamp(18px, 2vw, 32px); }
+.house-layout { display: grid; grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); gap: 26px; }
 .house-panel { min-width: 0; align-self: start; }
 .house-panel label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: 650; }
 .house-field { display: flex; gap: 8px; }
@@ -66,7 +66,7 @@ main { padding-block: 16px 28px; }
 #house-detail:empty { display: none; }
 .house-card a { display: inline-block; margin: 4px 12px 0 0; font-size: 14px; }
 .house-map-frame { position: relative; border: 1px solid var(--line); padding: 4px; background: var(--panel); border-radius: 4px; }
-#house-map { height: clamp(540px, calc(100svh - 205px), 900px); isolation: isolate; background: #0c1928; color: #f2f5ff; touch-action: none; }
+#house-map { height: clamp(480px, 70vh, 790px); isolation: isolate; background: #0c1928; color: #f2f5ff; touch-action: none; }
 #house-map .leaflet-control-zoom a { width: 39px; height: 39px; line-height: 39px; background: #101b39; color: #f2f5ff; border-color: #334476; }
 #house-map .leaflet-control-zoom a:hover { background: #30426c; }
 #house-map .leaflet-control-scale-line { background: #101b39d9; border-color: #9db1ca; color: #eef4ff; text-shadow: none; }
