@@ -4,6 +4,7 @@ import math
 import re
 from html import unescape
 from pathlib import Path
+from search_snippets import render_district_search_copy
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -137,6 +138,7 @@ def refresh_pages(features, eco_rank, page, fmt):
         script = '<script src="../../assets/city-relief.js?v=20261123"></script>'
         if script not in output:
             output = output.replace("<script>window.ATLAS_ROOT=", script + "\n<script>window.ATLAS_ROOT=", 1)
+        output = render_district_search_copy(output, slug)
         if output != original:
             path.write_text(output, encoding="utf-8", newline="\n")
     print("Синхронизированы карточки рельефа и экологии:", len(features))
