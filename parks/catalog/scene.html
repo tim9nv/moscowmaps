@@ -133,17 +133,34 @@ footer{color:var(--muted);font-size:13px;line-height:1.65;padding-top:20px;paddi
  #caption{display:none}.guiding .scale{display:none}
 }
 @media(max-width:580px){
- header,body>header{gap:8px;height:58px}.brand{font-size:14px;gap:6px}.brand svg{width:19px;height:19px}
- .search{width:48%}input{font-size:16px;padding:6px 8px 6px 33px;height:39px}.search>svg{top:10px;left:10px;width:17px;height:18px}
- #results{top:45px;width:calc(100vw - 28px)}.metadata{font-size:13px}h1{font-size:29px}
+ body>header,main,footer{padding-inline:10px}
+ header,body>header{gap:8px;height:48px}
+ main{padding-top:6px}
+ .heading{padding:2px 0 8px}
+ h1,h1.long,h1.longer{font-size:clamp(20px,5.6vw,26px);line-height:1.12}
+ .metadata{font-size:12.5px;margin-top:3px}
+ #map{height:clamp(460px,68svh,660px)}
+ .brand{font-size:14px;gap:6px}.brand svg{width:19px;height:19px}
+ .search{width:48%}input{font-size:16px;padding:6px 8px 6px 33px;height:38px}.search>svg{top:10px;left:10px;width:17px;height:18px}
+ #results{top:44px;width:calc(100vw - 20px)}
  .weather,.modes{padding:3px;gap:2px;top:8px}.weather{right:8px}.modes{left:8px}
- .weather button,.modes button{padding:0 8px;height:36px;font-size:12.5px;gap:4px}
+ .weather button,.modes button{padding:0 8px;height:34px;min-height:34px;font-size:12px;gap:4px}
  .modes button svg,.weather button span{display:none}
  #near{grid-template-columns:1fr;gap:8px}
  #guide,#tip{left:calc(50% - 18px);bottom:10px;max-width:calc(100% - 86px)}
- #tip{min-width:155px}.zoom button,.mapbtn{width:38px;height:38px}.mapbtn{bottom:134px}#visibility{bottom:178px}#locatePark{bottom:222px}.scale{left:8px;bottom:8px}
+ #tip{min-width:155px}
+ .zoom button,.mapbtn{width:36px;height:36px;min-width:36px;min-height:36px}
+ .mapbtn{bottom:128px}#visibility{bottom:170px}#locatePark{bottom:212px}
+ #north{width:34px;height:42px;font-size:12px}
+ .scale{left:8px;bottom:8px}
  .cam-pad{display:none}
  #note{font-size:13px}.card{padding:10px 4px}#cats button{min-height:40px}
+}
+@media(max-width:580px) and (pointer:coarse){
+ .zoom{display:none}
+ #measure{bottom:8px}
+ #visibility{bottom:50px}
+ #locatePark{bottom:92px}
 }
 @media(max-width:382px){
  .weather button,.modes button{padding:0 6px}.brand{font-size:13px}.search{width:44%}.search input{padding-left:28px}#q::placeholder{font-size:14px}

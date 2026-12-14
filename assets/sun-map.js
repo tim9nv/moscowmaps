@@ -228,14 +228,20 @@ function flyTo(cx, cy, tk, tangle = angle, tpitch = pitch) {
 function fitMoscow(animate = false) {
   const targetPitch = mode3d ? 0.68 : 0;
   const targetAngle = mode3d ? -0.22 : 0;
-  const tk = Math.max(0.011, Math.min((W - 80) / 48000, (H - 180) / (44000 * Math.cos(targetPitch))));
+  const isMob = W < 640;
+  const padX = isMob ? 24 : 80;
+  const padY = isMob ? 135 : 180;
+  const spanX = isMob ? 41000 : 48000;
+  const spanY = isMob ? 40000 : 44000;
+  const cy = isMob ? 400 : 1200;
+  const tk = Math.max(0.011, Math.min((W - padX) / spanX, (H - padY) / (spanY * Math.cos(targetPitch))));
   if (animate) {
-    flyTo(0, 1200, tk, targetAngle, targetPitch);
+    flyTo(0, cy, tk, targetAngle, targetPitch);
   } else {
     angle = targetAngle;
     pitch = targetPitch;
     k = tk;
-    const [rx, ry] = rotate([0, 1200]);
+    const [rx, ry] = rotate([0, cy]);
     x0 = -rx * k;
     y0 = -ry * k;
     request();
@@ -642,7 +648,13 @@ function updateSunFrame() {
   const d = dateInput.value;
   sunFrame = sunVector(d, m);
   sunRiseSet = sunTimes(d);
-  $('#sun-clock').textContent = hm(m) + ' МСК';
+  $('#sun-clock').textContent = hm(m) + ((W || window.innerWidth) <= 420 ? '' : ' МСК');
+  const dateBtn = $('#btn-dock-date');
+  if (dateBtn) {
+    const seasonHit = SEASONS.find(([sd]) => sd === d);
+    const shortD = d.slice(8, 10) + '.' + d.slice(5, 7);
+    dateBtn.textContent = (seasonHit ? `${shortD} · ${seasonHit[1]}` : shortD) + ' ▾';
+  }
   $('#btn-earlier').disabled = m <= +minuteInput.min;
   $('#btn-later').disabled = m >= +minuteInput.max;
   minuteInput.setAttribute('aria-valuetext', hm(m) + ' МСК');
@@ -752,7 +764,14 @@ function updateProbe(b, face) {
     sWrap.append(btn);
   }
 
-  $('#sun-card').hidden = false;
+  const card = $('#sun-card');
+  card.classList.remove('is-folded');
+  const foldBtn = $('#btn-fold-card');
+  if (foldBtn) {
+    foldBtn.setAttribute('aria-expanded', 'true');
+    foldBtn.textContent = '▾';
+  }
+  card.hidden = false;
   updateSunFrame();
   syncHash();
 }
@@ -917,8 +936,18 @@ function drawSunPath() {
 
 function updateOverviewBarUI() {
   const bar = $('#sun-overview-bar');
+  const chip = $('#sun-ov-chip');
+  const drawer = $('#sun-hud-drawer');
   const isOverview = k < 0.16;
   bar.hidden = !isOverview;
+  if (chip) {
+    const showChip = isOverview && ovLayer !== 'live' && !drawer?.classList.contains('is-open');
+    chip.hidden = !showChip;
+    if (showChip) {
+      const bands = ovLayer === 'sun' ? SUN_BANDS : HEIGHT_BANDS;
+      chip.innerHTML = bands.map(([, lbl, col]) => `<span><i style="background:${col}"></i>${lbl}</span>`).join('');
+    }
+  }
   if (!isOverview) return;
   for (const btn of bar.querySelectorAll('button[data-layer]')) {
     btn.setAttribute('aria-pressed', String(btn.dataset.layer === ovLayer));
@@ -944,6 +973,7 @@ function draw() {
   if (compSvg) compSvg.style.transform = `rotate(${-angle}rad)`;
   $('#btn-3d').setAttribute('aria-pressed', String(mode3d));
   $('#btn-sun-arc').setAttribute('aria-pressed', String(showArc));
+  $('#btn-mob-arc')?.setAttribute('aria-pressed', String(showArc));
   $('#btn-theme').setAttribute('aria-pressed', String(theme === 'paper'));
   updateOverviewBarUI();
 
@@ -1291,12 +1321,13 @@ function draw() {
   const labels = [];
   ctx.save();
   ctx.textAlign = 'center';
+  const botPad = W < 640 ? 94 : 120;
   if (isOverview && overview) {
     ctx.font = '600 11px "Fira Sans Extra Condensed", system-ui, sans-serif';
     for (const d of overview.districts) {
       const [lx, ly] = screen(d.c);
       if (W >= 800 && lx < 415 && ly < 235) continue;
-      if (lx < 40 || lx > W - 40 || ly < 60 || ly > H - 120) continue;
+      if (lx < 40 || lx > W - 40 || ly < 60 || ly > H - botPad) continue;
       const w = ctx.measureText(d.n).width / 2 + 4;
       if (labels.some(([u, v, rw]) => Math.abs(u - lx) < w + rw && Math.abs(v - ly) < 16)) continue;
       ctx.strokeStyle = pal.textHalo;
@@ -1317,7 +1348,7 @@ function draw() {
         for (let i = 1; i < pts.length; i++) {
           const [a, b] = pts[i - 1], [c, d] = pts[i];
           const mx = (a + c) / 2, my = (b + d) / 2;
-          if (Math.hypot(a - c, b - d) < tw || mx < 40 || mx > W - 40 || my < 40 || my > H - 120) continue;
+          if (Math.hypot(a - c, b - d) < tw || mx < 40 || mx > W - 40 || my < 40 || my > H - botPad) continue;
           if (labels.some(([u, v, rw]) => Math.abs(u - mx) < tw / 2 + rw && Math.abs(v - my) < 18)) continue;
           let ang = Math.atan2(d - b, c - a);
           if (Math.abs(ang) > Math.PI / 2) ang += Math.PI;
@@ -1340,7 +1371,7 @@ function draw() {
     for (const [mx, my, col, kind, name] of overview.metro) {
       if (kind !== 0 && k < 0.35) continue;
       const [sx, sy] = screen([mx, my]);
-      if (sx < 30 || sx > W - 30 || sy < 40 || sy > H - 120) continue;
+      if (sx < 30 || sx > W - 30 || sy < 40 || sy > H - botPad) continue;
       const lbl = 'Ⓜ ' + name;
       const w = ctx.measureText(lbl).width / 2 + 6;
       if (labels.some(([u, v, rw]) => Math.abs(u - sx) < w + rw && Math.abs(v - sy) < 18)) continue;
@@ -1382,8 +1413,70 @@ async function jumpToHouseResult(result) {
   statusEl.textContent = 'Перелетели к адресу — приблизьтесь или нажмите на контур дома.';
 }
 
+function closeMobilePopovers() {
+  const drawer = $('#sun-hud-drawer');
+  const sheetBtn = $('#btn-hud-sheet');
+  if (drawer?.classList.contains('is-open')) {
+    drawer.classList.remove('is-open');
+    sheetBtn?.setAttribute('aria-expanded', 'false');
+    updateOverviewBarUI();
+  }
+  const dock = $('#sun-dock');
+  const dateBtn = $('#btn-dock-date');
+  if (dock?.classList.contains('is-dates-open')) {
+    dock.classList.remove('is-dates-open');
+    dateBtn?.setAttribute('aria-expanded', 'false');
+  }
+}
+
+$('#btn-hud-sheet')?.addEventListener('click', () => {
+  const drawer = $('#sun-hud-drawer');
+  const btn = $('#btn-hud-sheet');
+  const next = !drawer.classList.contains('is-open');
+  closeMobilePopovers();
+  if (next) {
+    drawer.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+  }
+  updateOverviewBarUI();
+});
+
+$('#btn-dock-date')?.addEventListener('click', () => {
+  const dock = $('#sun-dock');
+  const btn = $('#btn-dock-date');
+  const next = !dock.classList.contains('is-dates-open');
+  closeMobilePopovers();
+  if (next) {
+    dock.classList.add('is-dates-open');
+    btn.setAttribute('aria-expanded', 'true');
+  }
+});
+
+$('#btn-fold-card')?.addEventListener('click', () => {
+  const card = $('#sun-card');
+  const btn = $('#btn-fold-card');
+  const folded = card.classList.toggle('is-folded');
+  btn.setAttribute('aria-expanded', String(!folded));
+  btn.textContent = folded ? '▴' : '▾';
+});
+
+$('#btn-mob-reset')?.addEventListener('click', () => {
+  closeMobilePopovers();
+  $('#btn-reset').click();
+});
+$('#btn-mob-arc')?.addEventListener('click', () => $('#btn-sun-arc').click());
+$('#btn-mob-darker')?.addEventListener('click', () => {
+  closeMobilePopovers();
+  $('#btn-darker').click();
+});
+$('#btn-mob-method')?.addEventListener('click', () => {
+  closeMobilePopovers();
+  $('#btn-method').click();
+});
+
 form?.addEventListener('submit', async (e) => {
   e.preventDefault();
+  closeMobilePopovers();
   clearMatches();
   if (!hmIndex) return;
   const { bucket, displayAddress, label } = await getAddrMod();
@@ -1443,6 +1536,7 @@ for (const btn of document.querySelectorAll('.sun-preset')) {
   btn.addEventListener('click', () => {
     const p = PRESETS[btn.dataset.preset];
     if (!p) return;
+    closeMobilePopovers();
     document.querySelectorAll('.sun-preset').forEach((el) => el.setAttribute('aria-pressed', String(el === btn)));
     selected = null;
     updateProbe(null);
@@ -1576,11 +1670,13 @@ for (const btn of document.querySelectorAll('.season-pill')) {
   btn.addEventListener('click', () => {
     dateInput.value = btn.dataset.date;
     dateInput.onchange();
+    closeMobilePopovers();
   });
 }
 $('#btn-today').onclick = () => {
   dateInput.value = new Date().toISOString().slice(0, 10);
   dateInput.onchange();
+  closeMobilePopovers();
 };
 minuteInput.oninput = () => {
   pauseDay();
@@ -1803,6 +1899,7 @@ function districtAtWorld(wx, wy) {
 
 cv.onpointerdown = (e) => {
   cancelAnimationFrame(camAnim);
+  closeMobilePopovers();
   clearMatches();
   qInput.blur();
   $('#hover-tip').hidden = true;

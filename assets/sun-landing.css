@@ -1,4 +1,31 @@
 /* Полноэкранная 3D/2D-карта солнца и теней всей Москвы — токены Атласа */
+.topbar .go-out {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 6px;
+  padding: 8px 14px;
+  border: 1.5px solid #FFD86B;
+  border-radius: 3px;
+  color: #FFD86B;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s ease, color .15s ease;
+}
+
+.topbar .go-out svg {
+  flex: none;
+}
+
+@media (hover: hover) {
+  .topbar .go-out:hover {
+    background: #FFD86B;
+    color: #0B1330;
+  }
+}
+
 .sun-workspace {
   position: relative;
   width: 100%;
@@ -147,6 +174,25 @@
   color: var(--muted);
   font-size: 12px;
   white-space: nowrap;
+}
+
+.sun-hud-drawer {
+  display: contents;
+}
+
+.sun-sheet-btn,
+.sun-ico-search,
+.sun-drawer-tools,
+.sun-ov-chip,
+#btn-fold-card,
+.dock-date-toggle {
+  display: none;
+}
+
+.sc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
 }
 
 .sun-presets {
@@ -1042,41 +1088,164 @@ dialog form[method="dialog"] button:hover {
   }
 }
 
-@media (max-width: 640px) {
+@media (pointer: coarse) {
+  .sun-dist-link {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 768px) {
   .sun-workspace {
-    height: calc(100svh - 52px);
-    min-height: 500px;
+    height: calc(100svh - 58px);
+    height: calc(100dvh - 58px);
+    min-height: 460px;
   }
   .sun-hud-tl {
     top: 8px;
     left: 8px;
-    width: calc(100% - 64px);
+    right: 8px;
+    z-index: 8;
+    width: auto;
     gap: 6px;
   }
   .sun-search-panel {
-    padding: 8px 9px;
+    padding: 4px;
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgba(2, 6, 20, .55);
   }
-  .sun-presets {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-  }
-  .sun-presets::-webkit-scrollbar {
-    display: none;
-  }
-  .sun-preset {
-    flex: none;
-  }
-  .sun-rail {
-    top: 8px;
-    right: 8px;
+  .sun-field {
     gap: 4px;
   }
-  .sun-rail button {
-    width: 36px;
+  .sun-field input {
+    min-height: 36px;
     height: 36px;
-    font-size: 13.5px;
+    padding: 4px 9px;
+    font-size: 14px;
+  }
+  .sun-submit-txt {
+    display: none;
+  }
+  .sun-ico-search {
+    display: block;
+  }
+  .sun-field button[type="submit"] {
+    min-height: 36px;
+    width: 38px;
+    height: 36px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .sun-sheet-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 1px solid #3a4a80;
+    border-radius: 3px;
+    background: #0F1A3C;
+    color: #F2F5FF;
+    cursor: pointer;
+  }
+  .sun-sheet-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .sun-sheet-btn[aria-expanded="true"],
+  .sun-sheet-btn[aria-expanded="true"]:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0B1330;
+  }
+  #sun-status {
+    margin: 4px 4px 2px;
+    font-size: 12px;
+  }
+  .sun-hud-drawer {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #3a4a80;
+    border-radius: 6px;
+    background: rgba(9, 17, 42, .96);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 14px 32px rgba(2, 6, 20, .82);
+    max-height: calc(100dvh - 190px);
+    overflow: auto;
+  }
+  .sun-hud-drawer.is-open {
+    display: flex;
+  }
+  .sun-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .sun-preset {
+    flex: 1 1 auto;
+    min-height: 34px;
+    padding: 4px 8px;
+  }
+  .sun-overview-bar {
+    padding: 8px;
+    background: rgba(15, 26, 60, .65);
+  }
+  .sun-drawer-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .sun-drawer-tools .dock-btn {
+    min-height: 34px;
+    padding: 5px 8px;
+  }
+  .sun-ov-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    max-width: calc(100% - 50px);
+    padding: 4px 8px;
+    border: 1px solid #3a4a80;
+    border-radius: 4px;
+    background: rgba(9, 17, 42, .88);
+    font-size: 12px;
+    color: var(--muted);
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .sun-ov-chip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .sun-ov-chip i {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .sun-rail {
+    top: 58px;
+    right: 8px;
+    gap: 5px;
+  }
+  .sun-rail .rail-desk {
+    display: none;
+  }
+  .sun-rail button {
+    width: 38px;
+    height: 38px;
+    min-height: 38px;
+    font-size: 13px;
+    border-radius: 6px;
   }
   #sun-badge {
     display: none;
@@ -1085,36 +1254,148 @@ dialog form[method="dialog"] button:hover {
     left: 8px;
     right: 8px;
     bottom: 8px;
-    padding: 7px 9px 6px;
-    gap: 4px;
+    padding: 6px 10px 5px;
+    gap: 2px;
+    border-radius: 6px;
   }
-  #sun-clock {
-    font-size: 16px;
+  .dock-row-dates {
+    display: none;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #223160;
+    gap: 5px;
   }
+  #sun-dock.is-dates-open .dock-row-dates {
+    display: flex;
+  }
+  .dock-row-dates .dock-btn {
+    min-height: 34px;
+    padding: 4px 8px;
+  }
+  .dock-row-dates #btn-darker,
+  .dock-row-dates #btn-method {
+    display: none;
+  }
+  .dock-row-time {
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-height: 34px;
+  }
+  .dock-row-time .dock-desk,
   #sun-sunriseset {
     display: none;
   }
+  #btn-play {
+    order: -2;
+    width: 36px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+  #sun-clock {
+    order: -1;
+    font-size: 16.5px;
+    margin-right: 0;
+  }
+  .dock-date-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 4px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #sun-alt {
+    margin-left: auto;
+    font-size: 12px;
+    white-space: nowrap;
+    flex: none;
+  }
+  #sun-minute {
+    height: 24px;
+    --slider-thumb-size: 18px;
+  }
   #sun-card {
-    --sun-card-bottom: calc(var(--sun-dock-height, 245px) + 16px);
     left: 8px;
     right: 8px;
     width: auto;
-    max-height: min(44%, calc(100% - var(--sun-card-bottom) - 92px));
-    padding: 9px 10px;
+    bottom: 86px;
+    max-height: 46%;
+    padding: 8px 10px;
+    gap: 5px;
+    border-radius: 6px;
   }
-}
-
-@media (pointer: coarse) {
-  .sun-rail button {
-    width: 44px;
-    height: 44px;
+  #sun-card.is-folded .sc-body,
+  #sun-card.is-folded #sc-meta {
+    display: none;
   }
-  .sun-hud-tl {
-    width: calc(100% - 68px);
+  #sc-name {
+    font-size: 15.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .sun-preset,
-  .dock-btn,
-  .sun-dist-link {
-    min-height: 40px;
+  #sc-meta {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #sc-hours {
+    font-size: 12px;
+    padding: 3px 6px;
+  }
+  #btn-fold-card {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid #3a4a80;
+    border-radius: 3px;
+    background: #0F1A3C;
+    color: #F2F5FF;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  #btn-fold-card:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .sc-body {
+    gap: 5px;
+  }
+  .sc-controls {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .sc-wall-grp button,
+  .sc-floor-grp button {
+    width: 32px;
+    min-height: 32px;
+  }
+  .sc-floor-grp select {
+    min-height: 32px;
+    min-width: 74px;
+    padding: 2px 6px;
+    font-size: 12.5px;
+  }
+  .sc-season-btn {
+    padding: 3px 4px;
+  }
+  .sc-season-btn b {
+    font-size: 12px;
+  }
+  .sc-actions button,
+  .sc-actions a {
+    min-height: 30px;
+    padding: 4px 8px;
   }
 }
