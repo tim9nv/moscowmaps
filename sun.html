@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://www.mskatlas.ru/sun.html">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Атлас Москвы">
-  <link rel="stylesheet" href="assets/sun-landing.css?v=20261214r">
+  <link rel="stylesheet" href="assets/sun-landing.css?v=20261214s">
 <style>
 :root{padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;color:var(--fg,#F2F5FF)}[hidden]{display:none!important}img{max-width:100%}
 .topbar{position:sticky;top:0;z-index:20;background:var(--nav-bg);border-bottom:1px solid var(--nav-line);padding-top:env(safe-area-inset-top,0px)}
@@ -57,6 +57,7 @@
             <button type="button" id="btn-hud-sheet" class="sun-sheet-btn" aria-expanded="false" aria-controls="sun-hud-drawer" aria-label="Места, слои и настройки карты" title="Места и слои"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 18 9 5 9-5"/></svg></button>
           </div>
         </form>
+        <p class="sun-hint">Приблизьте и нажмите на дом — покажем солнце по окнам и этажам</p>
         <p id="sun-status" role="status" aria-live="polite"></p>
         <ul id="sun-matches" aria-label="Подходящие адреса" hidden></ul>
       </search>
@@ -69,45 +70,23 @@
           <button type="button" class="sun-preset" data-preset="ostozhenka" aria-pressed="false">Остоженка</button>
           <button type="button" class="sun-preset" data-preset="ostankino" aria-pressed="false">Останкино</button>
           <button type="button" class="sun-preset" data-preset="msu" aria-pressed="false">МГУ</button>
-          <button type="button" class="sun-preset" data-preset="kommunarka" aria-pressed="false">Коммунарка</button>
-          <button type="button" class="sun-preset" data-preset="zelenograd" aria-pressed="false">Зеленоград</button>
-        </div>
-
-        <div id="sun-overview-bar" class="sun-overview-bar">
-          <div class="sun-layers" role="group" aria-label="Слой обзора всей Москвы">
-            <button type="button" data-layer="live" aria-pressed="true">Живые тени</button>
-            <button type="button" data-layer="sun" aria-pressed="false">Солнечность дворов</button>
-            <button type="button" data-layer="height" aria-pressed="false">Высотность</button>
-          </div>
-          <div id="sun-ov-legend" class="sun-ov-legend">
-            <span>Приблизьте к кварталу для теней каждого дома</span>
-          </div>
         </div>
 
         <div class="sun-drawer-tools" role="group" aria-label="Инструменты карты">
           <button type="button" class="dock-btn" id="btn-mob-reset">Вся Москва</button>
-          <button type="button" class="dock-btn" id="btn-mob-arc" aria-pressed="true">Траектория ☀</button>
-          <button type="button" class="dock-btn" id="btn-mob-darker">Мало солнца</button>
           <button type="button" class="dock-btn" id="btn-mob-method">О расчёте</button>
         </div>
       </div>
-
-      <div id="sun-ov-chip" class="sun-ov-chip" hidden></div>
     </div>
 
     <div id="sun-badge" aria-live="polite">☀ 12:30 · Ю 180°</div>
 
     <aside class="sun-rail" aria-label="Управление камерой и картой">
-      <button type="button" id="btn-3d" aria-pressed="true" title="Переключить 3D и План" aria-label="Переключить 3D и План">3D</button>
+      <button type="button" id="btn-3d" aria-pressed="true" title="Переключить 3D и 2D" aria-label="Переключить 3D и 2D">3D</button>
       <button type="button" id="btn-zoom-in" class="rail-desk" title="Приблизить (+)" aria-label="Приблизить">+</button>
       <button type="button" id="btn-zoom-out" class="rail-desk" title="Отдалить (−)" aria-label="Отдалить">−</button>
-      <button type="button" id="btn-reset" class="rail-desk" title="Вся Москва" aria-label="Показать всю Москву">Вся</button>
       <button type="button" id="btn-compass" title="Выровнять на север" aria-label="Север"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFD86B" d="M12 2 16 12 12 10 8 12Z"/><path fill="#7c92c4" d="M12 22 16 12 12 14 8 12Z"/></svg></button>
-      <button type="button" id="btn-rot-l" class="rail-desk" title="Повернуть влево (Q)" aria-label="Повернуть влево">↺</button>
-      <button type="button" id="btn-rot-r" class="rail-desk" title="Повернуть вправо (E)" aria-label="Повернуть вправо">↻</button>
-      <button type="button" id="btn-sun-arc" class="rail-desk" aria-pressed="true" title="Траектория солнца и компас" aria-label="Показать траекторию солнца">☀</button>
-      <button type="button" id="btn-theme" aria-pressed="false" title="Палитра Атлас / Бумага" aria-label="Сменить палитру карты">◐</button>
-      <button type="button" id="btn-gps" title="Моё местоположение" aria-label="Найти моё местоположение">◎</button>
+      <button type="button" id="btn-gps" title="Моё местоположение" aria-label="Найти моё местоположение"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-7 18-3-7-8-3z"/></svg></button>
       <button type="button" id="btn-full" class="rail-desk" title="На весь экран" aria-label="На весь экран">⛶</button>
     </aside>
 
@@ -158,16 +137,12 @@
         <button type="button" class="dock-btn season-pill" data-date="2026-09-23" aria-pressed="false">Осень</button>
         <button type="button" class="dock-btn season-pill" data-date="2026-12-21" aria-pressed="false">Зима</button>
         <button type="button" class="dock-btn" id="btn-today">Сегодня</button>
-        <button type="button" class="dock-btn" id="btn-darker" title="Найти самые тенистые дома в текущей области">Мало солнца</button>
-        <button type="button" class="dock-btn" id="btn-method">О расчёте</button>
+        <button type="button" class="dock-btn" id="btn-method" title="О расчёте" aria-label="О расчёте">?</button>
       </div>
       <div class="dock-row dock-row-time">
         <strong id="sun-clock">16:30 МСК</strong>
         <button type="button" class="dock-btn dock-date-toggle" id="btn-dock-date" aria-expanded="false" aria-label="Выбрать дату и сезон">21.06 · Лето ▾</button>
-        <button type="button" class="dock-btn dock-desk" id="btn-earlier" aria-label="На 10 минут раньше">−10</button>
-        <button type="button" class="dock-btn dock-desk" id="btn-later" aria-label="На 10 минут позже">+10</button>
         <button type="button" class="dock-btn" id="btn-play" aria-label="Анимация дня">▶</button>
-        <button type="button" class="dock-btn dock-desk" id="btn-speed" aria-label="Скорость анимации">1×</button>
         <span id="sun-sunriseset"></span>
         <span id="sun-alt"></span>
       </div>
@@ -212,7 +187,7 @@
     <section class="sun-steps" aria-label="Как пользоваться картой">
       <div class="sun-step">
         <b>1. Обзор или поиск дома</b>
-        <p>Смотрите живые тени от небоскрёбов и индекс солнечности 125 районов сверху — или введите адрес и сразу перелетайте к дому.</p>
+        <p>Смотрите живые тени от небоскрёбов и парков сверху — или введите адрес и сразу перелетайте к нужному дому.</p>
       </div>
       <div class="sun-step">
         <b>2. Стена и этаж</b>
@@ -220,7 +195,7 @@
       </div>
       <div class="sun-step">
         <b>3. Крутите 3D и время</b>
-        <p>Переключайте «3D» и «План», «Атлас» и «Бумага», двигайте ползунок времени суток и проверяйте кнопку «Влияние».</p>
+        <p>Переключайте «3D» и «2D», двигайте ползунок времени суток и проверяйте кнопку «Влияние» у соседнего дома.</p>
       </div>
     </section>
 
@@ -384,6 +359,6 @@
 
   <section class="adslot" aria-label="Реклама"><!-- Yandex.RTB R-A-20355368-1 --><div id="yandex_rtb_R-A-20355368-1"></div><script>window.yaContextCb.push(()=>{Ya.Context.AdvManager.render({"blockId":"R-A-20355368-1","renderTo":"yandex_rtb_R-A-20355368-1"})})</script></section>
 </main>
-<script type="module" src="assets/sun-map.js?v=20261214n"></script>
+<script type="module" src="assets/sun-map.js?v=20261214s"></script>
 </body>
 </html>

@@ -655,8 +655,9 @@ function updateSunFrame() {
     const shortD = d.slice(8, 10) + '.' + d.slice(5, 7);
     dateBtn.textContent = (seasonHit ? `${shortD} · ${seasonHit[1]}` : shortD) + ' ▾';
   }
-  $('#btn-earlier').disabled = m <= +minuteInput.min;
-  $('#btn-later').disabled = m >= +minuteInput.max;
+  const bEarlier = $('#btn-earlier'), bLater = $('#btn-later');
+  if (bEarlier) bEarlier.disabled = m <= +minuteInput.min;
+  if (bLater) bLater.disabled = m >= +minuteInput.max;
   minuteInput.setAttribute('aria-valuetext', hm(m) + ' МСК');
   syncSliderCss();
 
@@ -829,8 +830,8 @@ function getPalette() {
     bg: '#070D22',
     ground: night ? '#0a1228' : twilight ? '#343c5c' : '#2c3f63',
     border: night ? '#2e416e' : '#5874ad',
-    park: night ? '#123330' : '#246355',
-    parkEdge: night ? '#1e4a44' : '#3a8c76',
+    park: night ? '#142F25' : '#1B3E30',
+    parkEdge: night ? '#234C3D' : '#2C5D49',
     water: night ? '#0f2744' : '#205482',
     roadEdge: night ? '#070e20' : '#1b2b4a',
     roadFill: night ? '#1c2a4a' : '#435984',
@@ -855,87 +856,32 @@ function choroplethColor(val, bands) {
 }
 
 function drawSunPath() {
-  if (!showArc || !sunFrame) return;
-  const cx = selected ? screen([probe.face.x, probe.face.y])[0] : W / 2;
-  const cy = selected ? screen([probe.face.x, probe.face.y])[1] : H * 0.52;
-  const R = selected ? Math.min(W, H) * 0.24 : Math.min(W, H) * 0.36;
+  if (!selected || !probe || !sunFrame || sunFrame.grade <= 0) return;
+  const [cx, cy] = screen([probe.face.x, probe.face.y]);
+  const [rx, ry] = rotate([sunFrame.x, sunFrame.y]);
+  const l = Math.hypot(rx, ry) || 1;
+  const sx = cx + (rx / l) * 46;
+  const sy = cy + (ry / l) * 46;
   ctx.save();
-  // Subtle compass ring
+  ctx.strokeStyle = '#FFD86B';
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(255, 216, 107, 0.22)';
-  ctx.lineWidth = 1;
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(sx, sy);
   ctx.stroke();
-
-  // Solar daily arc
-  const pts = [];
-  let riseVec = null, setVec = null;
-  for (let m = 0; m < 1440; m += 20) {
-    const v = sunVector(dateInput.value, m);
-    if (v.alt >= 0) {
-      if (!riseVec) riseVec = v;
-      setVec = v;
-      const [rx, ry] = rotate([v.x, v.y]);
-      const len = Math.hypot(rx, ry) || 1;
-      const factor = 1 - Math.max(0, v.alt) / 115;
-      pts.push([cx + (rx / len) * R * factor, cy + (ry / len) * R * factor]);
-    }
-  }
-  if (riseVec) {
-    const [rx, ry] = rotate([riseVec.x, riseVec.y]);
-    const l = Math.hypot(rx, ry) || 1;
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = 'rgba(255, 190, 90, 0.45)';
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + (rx / l) * R * 1.05, cy + (ry / l) * R * 1.05);
-    ctx.stroke();
-  }
-  if (setVec) {
-    const [rx, ry] = rotate([setVec.x, setVec.y]);
-    const l = Math.hypot(rx, ry) || 1;
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = 'rgba(255, 130, 90, 0.45)';
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + (rx / l) * R * 1.05, cy + (ry / l) * R * 1.05);
-    ctx.stroke();
-  }
-  if (pts.length > 1) {
-    ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = 'rgba(255, 216, 107, 0.72)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-    ctx.stroke();
-  }
-  if (sunFrame.grade > 0) {
-    const [rx, ry] = rotate([sunFrame.x, sunFrame.y]);
-    const l = Math.hypot(rx, ry) || 1;
-    const factor = 1 - Math.max(0, sunFrame.alt) / 115;
-    const sx = cx + (rx / l) * R * factor;
-    const sy = cy + (ry / l) * R * factor;
-    ctx.setLineDash([6, 4]);
-    ctx.strokeStyle = '#FFD86B';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(sx, sy);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFD86B';
-    ctx.fill();
-    ctx.strokeStyle = '#070D22';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
+  ctx.beginPath();
+  ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFD86B';
+  ctx.fill();
+  ctx.strokeStyle = '#070D22';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
   ctx.restore();
 }
 
 function updateOverviewBarUI() {
   const bar = $('#sun-overview-bar');
+  if (!bar) return;
   const chip = $('#sun-ov-chip');
   const drawer = $('#sun-hud-drawer');
   const isOverview = k < 0.16;
@@ -972,9 +918,10 @@ function draw() {
   const compSvg = $('#btn-compass svg');
   if (compSvg) compSvg.style.transform = `rotate(${-angle}rad)`;
   $('#btn-3d').setAttribute('aria-pressed', String(mode3d));
-  $('#btn-sun-arc').setAttribute('aria-pressed', String(showArc));
+  $('#btn-3d').textContent = mode3d ? '3D' : '2D';
+  $('#btn-sun-arc')?.setAttribute('aria-pressed', String(showArc));
   $('#btn-mob-arc')?.setAttribute('aria-pressed', String(showArc));
-  $('#btn-theme').setAttribute('aria-pressed', String(theme === 'paper'));
+  $('#btn-theme')?.setAttribute('aria-pressed', String(theme === 'paper'));
   updateOverviewBarUI();
 
   const pal = getPalette();
@@ -1462,12 +1409,9 @@ $('#btn-fold-card')?.addEventListener('click', () => {
 
 $('#btn-mob-reset')?.addEventListener('click', () => {
   closeMobilePopovers();
-  $('#btn-reset').click();
-});
-$('#btn-mob-arc')?.addEventListener('click', () => $('#btn-sun-arc').click());
-$('#btn-mob-darker')?.addEventListener('click', () => {
-  closeMobilePopovers();
-  $('#btn-darker').click();
+  selected = null;
+  updateProbe(null);
+  fitMoscow(true);
 });
 $('#btn-mob-method')?.addEventListener('click', () => {
   closeMobilePopovers();
@@ -1569,7 +1513,7 @@ $('#btn-zoom-out').onclick = () => {
   const [cx, cy] = invScreen(W / 2, H * 0.52);
   flyTo(cx, cy, Math.max(0.011, k / 1.65));
 };
-$('#btn-reset').onclick = () => {
+if ($('#btn-reset')) $('#btn-reset').onclick = () => {
   selected = null;
   updateProbe(null);
   fitMoscow(true);
@@ -1578,21 +1522,21 @@ $('#btn-compass').onclick = () => {
   const [cx, cy] = invScreen(W / 2, H * 0.52);
   flyTo(cx, cy, k, 0, pitch);
 };
-$('#btn-rot-l').onclick = () => {
+if ($('#btn-rot-l')) $('#btn-rot-l').onclick = () => {
   if (!mode3d) mode3d = true;
   const [cx, cy] = invScreen(W / 2, H * 0.52);
   flyTo(cx, cy, k, angle - Math.PI / 6, Math.max(0.45, pitch));
 };
-$('#btn-rot-r').onclick = () => {
+if ($('#btn-rot-r')) $('#btn-rot-r').onclick = () => {
   if (!mode3d) mode3d = true;
   const [cx, cy] = invScreen(W / 2, H * 0.52);
   flyTo(cx, cy, k, angle + Math.PI / 6, Math.max(0.45, pitch));
 };
-$('#btn-sun-arc').onclick = () => {
+if ($('#btn-sun-arc')) $('#btn-sun-arc').onclick = () => {
   showArc = !showArc;
   request();
 };
-$('#btn-theme').onclick = () => {
+if ($('#btn-theme')) $('#btn-theme').onclick = () => {
   theme = theme === 'atlas' ? 'paper' : 'atlas';
   request();
   syncHash();
@@ -1682,11 +1626,11 @@ minuteInput.oninput = () => {
   pauseDay();
   updateSunFrame();
 };
-$('#btn-earlier').onclick = () => {
+if ($('#btn-earlier')) $('#btn-earlier').onclick = () => {
   minuteInput.stepDown();
   minuteInput.oninput();
 };
-$('#btn-later').onclick = () => {
+if ($('#btn-later')) $('#btn-later').onclick = () => {
   minuteInput.stepUp();
   minuteInput.oninput();
 };
@@ -1700,7 +1644,7 @@ $('#btn-play').onclick = () => {
     if (+minuteInput.value >= 1430) pauseDay();
   }, playSpeed === 2 ? 65 : 130);
 };
-$('#btn-speed').onclick = () => {
+if ($('#btn-speed')) $('#btn-speed').onclick = () => {
   playSpeed = playSpeed === 1 ? 2 : 1;
   $('#btn-speed').textContent = playSpeed + '×';
   if (dayTimer) {
@@ -1740,7 +1684,7 @@ function yieldToMain() {
     : new Promise((r) => setTimeout(r, 0));
 }
 
-$('#btn-darker').onclick = async () => {
+if ($('#btn-darker')) $('#btn-darker').onclick = async () => {
   const dlg = $('#dlg-darker');
   const list = $('#darker-list');
   list.textContent = 'Считаем видимые здания…';
