@@ -124,7 +124,7 @@ function listen(context, event, callback) {
 }
 
 function districts(context, data, bands, cardSlot) {
-  const {mode, map, group, point} = context;
+  const {mode, map, group, point, directDistrictNav} = context;
   const key = {districts:'rank', prices:'price', ecology:'eco'}[mode];
   const lookup = (latlng) => data.districts.find(feature => contains(feature.geometry, latlng));
   const selected = point && lookup(point);
@@ -190,10 +190,14 @@ function districts(context, data, bands, cardSlot) {
       hovered = null;
       geo.setStyle(style);
     }
+    if (directDistrictNav) map.getContainer().style.cursor = '';
     updatePill(null);
   };
   map.getContainer().addEventListener('mouseleave', onLeave);
-  context.group.once('remove', () => map.getContainer().removeEventListener('mouseleave', onLeave));
+  context.group.once('remove', () => {
+    map.getContainer().removeEventListener('mouseleave', onLeave);
+    if (directDistrictNav) map.getContainer().style.cursor = '';
+  });
   listen(context, 'zoomend', () => {
     if (map.getZoom() >= 16) onLeave();
     geo.setStyle(style);
@@ -201,6 +205,7 @@ function districts(context, data, bands, cardSlot) {
   listen(context, 'mousemove', e => {
     if (!context.active() || !window.matchMedia('(hover: hover)').matches || map.getZoom() >= 16) return;
     const f = lookup([e.latlng.lat, e.latlng.lng]) || null;
+    if (directDistrictNav) map.getContainer().style.cursor = f ? 'pointer' : '';
     if (f !== hovered) {
       hovered = f;
       geo.setStyle(style);
@@ -212,6 +217,15 @@ function districts(context, data, bands, cardSlot) {
     if (!context.active() || (map.getZoom() >= 16 && e.propagatedFrom instanceof L.Path)) return;
     const f = lookup([e.latlng.lat, e.latlng.lng]);
     if (!f) return;
+    if (directDistrictNav && map.getZoom() < 16 && f.properties?.slug) {
+      const url = 'rayon/' + encodeURIComponent(f.properties.slug) + '/';
+      if (e.originalEvent?.ctrlKey || e.originalEvent?.metaKey) {
+        window.open(url, '_blank', 'noopener');
+      } else {
+        location.href = url;
+      }
+      return;
+    }
     focus = f;
     geo.setStyle(style);
     render(f);

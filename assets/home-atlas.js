@@ -146,9 +146,9 @@ async function render() {
     panel.append(message);
     return;
   }
-  const context = {mode, map, group, point: selected?.point || null, outline: selected?.outline, panel, active};
+  const context = {mode, map, group, point: selected?.point || null, outline: selected?.outline, panel, active, directDistrictNav: true};
   try {
-    await import('./atlas-layers.js?v=20261205d');
+    await import('./atlas-layers.js?v=20261214d');
     if (active()) await window.AtlasLayers.show(context);
   } catch {
     if (active()) {
@@ -353,8 +353,7 @@ function updateSuggestions() {
       right.append(sc);
       btn.append(title, right);
       btn.onclick = () => {
-        addressInput.value = d.n;
-        focusDistrict(d.slug);
+        location.href = 'rayon/' + encodeURIComponent(d.slug) + '/';
       };
       li.append(btn);
       ul.append(li);
@@ -429,10 +428,6 @@ function updateSuggestions() {
         const a = document.createElement('a');
         a.href = `rayon/${slug}/`;
         a.textContent = dname;
-        a.onclick = e => {
-          e.preventDefault();
-          focusDistrict(slug);
-        };
         dists.append(a);
       }
       li.append(strong, dists);
@@ -504,8 +499,7 @@ searchForm.addEventListener('submit', e => {
     e.preventDefault();
     e.stopImmediatePropagation();
     const target = matches[0];
-    addressInput.value = target.n;
-    focusDistrict(target.slug);
+    location.href = 'rayon/' + encodeURIComponent(target.slug) + '/';
     return;
   }
   const exactPk = extraIndex?.parks?.find(pk => normText(pk[1]) === q);
