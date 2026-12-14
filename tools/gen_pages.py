@@ -9,7 +9,7 @@ REPO = ROOT
 
 def district_view(document, sl):
     """Insert the district viewer below the district header without blocking LCP."""
-    document = re.sub(r'assets/atlas\.js\?v=[\w-]+', 'assets/atlas.js?v=20261213s', document)
+    document = re.sub(r'assets/atlas\.js\?v=[\w-]+', 'assets/atlas.js?v=20261214s', document)
     document = re.sub(r'<section id="district-view".*?</section>', '', document, count=1, flags=re.S)
     marker = '<section class="map"'
     if marker not in document:

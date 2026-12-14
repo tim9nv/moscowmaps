@@ -444,7 +444,7 @@ def main():
         s = re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>\s*', '', s)
         s = re.sub(r'<link[^>]*fonts\.gstatic\.com[^>]*>\s*', '', s)
         # обновляем cache-buster у общих скриптов и стилей карт
-        atlas_version = '20261213s' if f.startswith('rayon/') else '20261205h'
+        atlas_version = '20261214s' if f.startswith('rayon/') else '20261205h'
         s = re.sub(r'assets/atlas\.js\?v=[A-Za-z0-9_-]+', 'assets/atlas.js?v=' + atlas_version, s)
         s = re.sub(r'assets/street-search\.js\?v=[A-Za-z0-9_-]+', 'assets/street-search.js?v=20261205c', s)
         s = re.sub(r'assets/map-controls\.css(?:\?v=[A-Za-z0-9_-]+)?', 'assets/map-controls.css?v=20261205h', s)

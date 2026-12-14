@@ -582,7 +582,7 @@ async function drawDMap(f){
     mobileCard.addEventListener("change",placeHouseCard);
     const infoTitle=info.querySelector("strong"), infoDetails=info.querySelector("p");
     const nearbyLink=info.querySelector("a");
-    function offerSun(id){
+    function offerSun(id,point){
       info.querySelector(".sun-link")?.remove();
       if(!id)return;
       const link=document.createElement("a");
@@ -590,8 +590,8 @@ async function drawDMap(f){
       link.hidden=true;
       link.style.marginRight="12px";
       nearbyLink.before(link);
-      import(new URL(ATLAS_ROOT+"assets/house-sun.js",document.baseURI).href)
-        .then(m=>m.showSunLink(link,p.slug,id)).catch(()=>link.remove());
+      import(new URL(ATLAS_ROOT+"assets/house-sun.js?v=20261214",document.baseURI).href)
+        .then(m=>m.showSunLink(link,p.slug,id,point)).catch(()=>link.remove());
     }
     const houseTiles=new Map();
     function vertices(encoded,x=0,y=0){
@@ -649,7 +649,7 @@ async function drawDMap(f){
       growth?.house(feature?.[2],feature?.[1].map(poly=>vertices(poly[0]).map(([x,y])=>[y/1e5,x/1e5])));
       nearbyLink.href=ATLAS_ROOT+"nearby-home.html#"+params;
       nearbyLink.hidden=false;
-      offerSun(feature?.[0]);
+      offerSun(feature?.[0],hit.slice(0,2));
       info.hidden=false;
       info.style.top=sv.offsetTop+12+"px";
       sv.scrollIntoView({block:"center"});
@@ -709,10 +709,11 @@ async function drawDMap(f){
         const params=new URLSearchParams({p:point.slice().reverse().map(v=>v.toFixed(6)).join(","),id:"district-"+signature,cell:p.slug});
         findHouse(b,point).catch(()=>null).then(match=>{
           if(selectedHouse!==house)return;
-          if(!match)offerSun(params.get("id"));
+          const coordinates=[point[1],point[0]];
+          if(!match)offerSun(params.get("id"),coordinates);
           if(match){
             const {row,cell}=match;
-            offerSun(row[0]);
+            offerSun(row[0],coordinates);
             const name=row[5][0];
             params.set("id",row[0]);
             params.set("cell",cell);

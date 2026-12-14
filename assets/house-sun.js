@@ -4,10 +4,18 @@ const districts = new Map();
 export async function showSunLink(link, slug, id, point) {
   if (!id) return;
   const sunUrl = new URL('../sun.html', import.meta.url);
-  if (Array.isArray(point) && point.length === 2) {
-    link.href = sunUrl.href + '#at=' + point[0].toFixed(6) + ',' + point[1].toFixed(6) + '&id=' + encodeURIComponent(id);
+  const coordinates = Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)
+    ? point.map(value => value.toFixed(6)).join(',') : null;
+  function setTarget(targetId) {
+    if (!link.isConnected) return;
+    const hash = new URLSearchParams(coordinates ? {at: coordinates} : {district: slug});
+    hash.set('id', targetId);
+    link.href = sunUrl.href + '#' + hash;
     link.textContent = 'Солнце и тень →';
     link.hidden = false;
+  }
+  if (coordinates && !id.startsWith('district-')) {
+    setTarget(id);
     return;
   }
   if (!slug) return;
@@ -21,10 +29,7 @@ export async function showSunLink(link, slug, id, point) {
   try {
     const {ids, aliases} = await districts.get(slug);
     id = aliases[id] || id;
-    if (!link.isConnected || !ids.has(id)) return;
-    link.href = sunUrl.href + '#district=' + encodeURIComponent(slug) + '&id=' + encodeURIComponent(id);
-    link.textContent = 'Солнце и тень →';
-    link.hidden = false;
+    if (ids.has(id)) setTarget(id);
   } catch {
     districts.delete(slug);
   }
