@@ -1805,10 +1805,10 @@ function turn(da, dy) {
 }
 
 cv.oncontextmenu = (e) => e.preventDefault();
-cv.onwheel = (e) => {
+cv.addEventListener('wheel', (e) => {
   e.preventDefault();
   zoomAt(Math.exp(Math.max(-0.35, Math.min(0.35, -e.deltaY * 0.0016))), e.offsetX, e.offsetY);
-};
+}, { passive: false });
 cv.ondblclick = (e) => {
   e.preventDefault();
   zoomAt(e.shiftKey ? 1 / 1.6 : 1.6, e.offsetX, e.offsetY);

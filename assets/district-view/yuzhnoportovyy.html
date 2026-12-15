@@ -35,7 +35,7 @@ header nav button{font:500 13.5px/1 var(--label);letter-spacing:.06em;text-trans
 button[aria-pressed=true],#play{background:var(--gold);color:#0B1330;border-color:var(--gold);font-weight:600}
 button[aria-pressed=true]:hover,#play:hover{color:#0B1330;filter:brightness(1.06)}
 main{position:relative;flex:1;min-height:0;background:var(--bg)}
-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas{width:100%;height:100%;display:block;touch-action:none;overscroll-behavior:contain;cursor:grab}
 canvas:active{cursor:grabbing}
 form{position:absolute;top:12px;left:12px;width:min(316px,74%);z-index:2}
 input[type=search]{width:100%;background:rgba(11,20,48,.94);color:var(--fg);border-color:var(--line-hi);cursor:text;font-size:15px;padding:8px 11px;min-height:40px}
@@ -766,7 +766,7 @@ $('#tilt').onclick=()=>{if(solar)return;const deg=Math.round(pitch*180/Math.PI);
 for(let id of ['city','plan'])$('#'+id).onclick=()=>{if(solar)toggleSun(false);mode(id==='city');reset(true);if(selected)select(selected,true)};
 function zoom(v,u=0,w=0){cancelAnimationFrame(camAnim);let m=Math.min(9,Math.max(.035,k*v))/k;k*=m;x0=u+(x0-u)*m;y0=w+(y0-w)*m;request()}
 $('#plus').onclick=()=>zoom(1.55);$('#minus').onclick=()=>zoom(1/1.55);
-cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(Math.max(-.35,Math.min(.35,-e.deltaY*.0016))),e.offsetX-W/2,e.offsetY-H*.53)};cv.ondblclick=e=>{e.preventDefault();zoom(e.shiftKey?1/1.6:1.6,e.offsetX-W/2,e.offsetY-H*.53)};
+cv.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();zoom(Math.exp(Math.max(-.35,Math.min(.35,-e.deltaY*.0016))),e.offsetX-W/2,e.offsetY-H*.53)},{passive:false});cv.ondblclick=e=>{e.preventDefault();zoom(e.shiftKey?1/1.6:1.6,e.offsetX-W/2,e.offsetY-H*.53)};
 cv.oncontextmenu=e=>e.preventDefault();
 const fingers=new Map();let moved,origin,right;
 function pair(){let [a,b]=fingers.values(),x=b[0]-a[0],y=b[1]-a[1];return [Math.atan2(y,x),Math.hypot(x,y),(a[1]+b[1])/2]}
