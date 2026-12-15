@@ -88,13 +88,13 @@
       if (wp && wp.length) {
         ctx.fillStyle = "rgba(44, 108, 178, 0.45)";
         ctx.beginPath();
-        wp.forEach(ring => {
+        wp.forEach(rings => rings.forEach(ring => {
           for (let i = 0; i < ring.length; i++) {
             const pt = proj(ring[i][0], ring[i][1]);
             if (i === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
           }
           ctx.closePath();
-        });
+        }));
         ctx.fill();
       }
       if (wl && wl.length) {
@@ -252,7 +252,7 @@
     stage.innerHTML =
       `<aside class="tm-rail">` +
       `<div class="tm-year-row"><div class="tm-year" id="tm-year">1975</div><div class="tm-count" id="tm-cnt">Загрузка…</div></div>` +
-      `<div class="tm-wave" id="tm-wave">Загружаем 33 тыс. датированных домов…</div>` +
+      `<div class="tm-wave" id="tm-wave">Загружаем 37 тыс. датированных домов…</div>` +
       `<div class="tm-transport"><button type="button" class="tm-play" id="tm-play">▶ Смотреть рост Москвы</button><button type="button" class="tm-speed" data-sp="1" aria-pressed="true">1×</button><button type="button" class="tm-speed" data-sp="2" aria-pressed="false">2×</button></div>` +
       `<input type="range" class="tm-slider" id="tm-slider" min="1850" max="2026" step="1" value="1975" aria-label="Год на машине времени">` +
       `<div class="tm-epochs" id="tm-epochs">${[["1917", "до 1917"], ["1956", "Сталинки"], ["1968", "Хрущёвки"], ["1991", "Панель"], ["2010", "2000-е"], ["2026", "Сейчас"]].map(([y, lbl]) => `<button type="button" data-y="${y}" aria-pressed="false">${lbl}</button>`).join("")}</div>` +
@@ -292,7 +292,7 @@
     }));
     window.addEventListener("resize", () => { if (!stage.hidden) renderFrame(); });
 
-    const res = await fetch("assets/timemachine-houses.json?v=20261206a");
+    const res = await fetch("assets/timemachine-houses.json?v=20261215d");
     if (!res.ok) {
       els.wave.textContent = "Не удалось загрузить базу домов.";
       return;

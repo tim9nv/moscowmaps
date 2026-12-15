@@ -842,7 +842,7 @@ async function drawDMap(f){
       if(zbEl)zbEl.style.top=top;
       info.style.top=top;
     };
-    fetch(ATLAS_ROOT + "assets/dmap/" + p.slug + ".json?v=20261122-house-tap").then(r=>r.ok?r.json():null).then(d=>{
+    fetch(ATLAS_ROOT + "assets/dmap/" + p.slug + ".json?v=20261215d").then(r=>r.ok?r.json():null).then(d=>{
       if(!d||!svg.node().isConnected||!d.b.some(b=>b[3])){bar.style("display","none");return}
       data=d; set(selectedMode); fixZb(); addEventListener("resize",fixZb);
       if(p.slug==="otradnoe"&&window.ATLAS_DISTRICT==="otradnoe"){

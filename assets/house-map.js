@@ -34,7 +34,7 @@ function json(url) {
 }
 
 function data(name) {
-  return json(new URL(name + '.json?v=20261205f', assets));
+  return json(new URL(name + '.json?v=20261215d', assets));
 }
 
 function getTile(cell) {
@@ -104,8 +104,22 @@ function showCard(feature, title, districtId, point, cell, address = title) {
   ui.year.textContent = year ? 'Год постройки ' + year : 'Год постройки неизвестен';
   ui.detail.textContent = details.join(' · ');
   ui.source.hidden = !year;
-  ui.source.textContent = citation < 0 ? 'Поадресная сверка' : citation > 0 ? 'Дом.МинЖКХ' : 'OpenStreetMap';
-  ui.source.href = citation ? 'https://dom.mingkh.ru/moskva/' : 'https://www.openstreetmap.org/copyright';
+  if (citation === 'gis') {
+    ui.source.textContent = 'ГИС ЖКХ';
+    ui.source.href = 'https://dom.gosuslugi.ru/';
+  } else if (typeof citation === 'string' && citation.startsWith('wd:')) {
+    ui.source.textContent = 'Викиданные';
+    ui.source.href = 'https://www.wikidata.org/wiki/' + encodeURIComponent(citation.slice(3));
+  } else if (citation < 0) {
+    ui.source.textContent = 'Поадресная сверка';
+    ui.source.href = 'https://dom.mingkh.ru/moskva/';
+  } else if (citation > 0) {
+    ui.source.textContent = 'Дом.МинЖКХ';
+    ui.source.href = 'https://dom.mingkh.ru/moskva/';
+  } else {
+    ui.source.textContent = 'OpenStreetMap';
+    ui.source.href = 'https://www.openstreetmap.org/copyright';
+  }
   ui.district.hidden = !slug;
   if (slug) ui.district.href = 'rayon/' + slug + '/#dm';
   ui.card.querySelector('.sun-link')?.remove();

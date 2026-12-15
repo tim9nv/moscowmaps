@@ -303,7 +303,7 @@ function getTile(cell) {
     tileCache.set(cell, val);
     return val;
   }
-  const req = fetchJson('assets/house-map/t' + cell + '.json?v=20261205f')
+  const req = fetchJson('assets/house-map/t' + cell + '.json?v=20261215d')
     .then((rows) => decodeHouseMapTile(cell, rows))
     .catch(() => {
       tileCache.delete(cell);
@@ -321,7 +321,7 @@ function getDmap(slug) {
     dmapCache.set(slug, val);
     return val;
   }
-  const req = fetchJson('assets/dmap/' + encodeURIComponent(slug) + '.json')
+  const req = fetchJson('assets/dmap/' + encodeURIComponent(slug) + '.json?v=20261215d')
     .then((dm) => {
       const [ox, oy] = dm.o;
       const nonRes = [];
@@ -1433,7 +1433,7 @@ form?.addEventListener('submit', async (e) => {
   qInput.blur();
   statusEl.textContent = 'Ищем дом по всей Москве…';
   try {
-    const bUrl = 'assets/house-map/a' + bucket(addr.street) + '.json?v=20261205f';
+    const bUrl = 'assets/house-map/a' + bucket(addr.street) + '.json?v=20261215d';
     let req = bucketCache.get(bUrl);
     if (!req) {
       req = fetchJson(bUrl);
@@ -2145,7 +2145,7 @@ async function boot() {
       fetchJson('assets/sun-heights.json'),
       fetchJson('assets/atlas-base.json'),
       fetchJson('assets/district-parks.json'),
-      fetchJson('assets/house-map/index.json?v=20261205f'),
+      fetchJson('assets/house-map/index.json?v=20261215d'),
     ]);
     overview = ov;
     heightsMap = hMap;
