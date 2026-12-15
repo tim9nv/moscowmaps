@@ -158,7 +158,15 @@ async function openWalk(link, outline, data) {
     if (!dialog.open) return;
     const L = window.L;
     map = L.map(frame, {preferCanvas:true, attributionControl:false, zoomControl:false, scrollWheelZoom:true, touchZoom:true, doubleClickZoom:true, zoomAnimation:true, zoomSnap:0.25, zoomDelta:0.75, wheelPxPerZoomLevel:60, wheelDebounceTime:20, minZoom:13, maxZoom:19}).setView(point, 15);
-    L.control.zoom({position:'topright', zoomInTitle:'Приблизить (+)', zoomOutTitle:'Отдалить (−)'}).addTo(map);
+    const zc = L.control.zoom({position:'topright', zoomInTitle:'Приблизить (+)', zoomOutTitle:'Отдалить (−)'}).addTo(map);
+    if (zc.getContainer()) {
+      const fsBtn = document.createElement('a');
+      fsBtn.className = 'leaflet-control-atlas-fs'; fsBtn.href = '#'; fsBtn.title = 'На весь экран'; fsBtn.setAttribute('aria-label', 'На весь экран'); fsBtn.textContent = '⛶';
+      const setFs = on => { frame.classList.toggle('atlas-map-fs', on); fsBtn.textContent = on ? '⤡' : '⛶'; map.invalidateSize(); setTimeout(() => map.invalidateSize(), 120); };
+      fsBtn.onclick = async e => { e.preventDefault(); const on = frame.classList.contains('atlas-map-fs') || document.fullscreenElement === frame; if (on) { if (document.fullscreenElement === frame) await document.exitFullscreen?.().catch(() => {}); setFs(false); } else { setFs(true); if (frame.requestFullscreen) await frame.requestFullscreen().catch(() => {}); } };
+      document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && frame.classList.contains('atlas-map-fs')) setFs(false); else if (document.fullscreenElement === frame) setFs(true); });
+      zc.getContainer().appendChild(fsBtn);
+    }
     const attribution = L.control.attribution({prefix:false}).addTo(map);
     attribution.addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>');
     function ring(encoded) {

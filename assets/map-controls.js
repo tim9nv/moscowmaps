@@ -87,6 +87,40 @@ function atlasMapControls(svg, features, projection, parks = []) {
       button.onclick = () => factor ? svg.transition().duration(180).call(zoom.scaleBy, factor) : svg.transition().duration(200).call(zoom.transform, d3.zoomIdentity);
       controls.append(button);
     });
+    const fsBtn = document.createElement('button');
+    fsBtn.type = 'button';
+    fsBtn.textContent = '⛶';
+    fsBtn.title = 'На весь экран';
+    fsBtn.setAttribute('aria-label', 'На весь экран');
+    fsBtn.setAttribute('aria-pressed', 'false');
+    const setFs = on => {
+      container.classList.toggle('atlas-map-fs', on);
+      document.body.classList.toggle('atlas-fs-open', on);
+      fsBtn.textContent = on ? '⤡' : '⛶';
+      fsBtn.title = on ? 'Свернуть (Esc)' : 'На весь экран';
+      fsBtn.setAttribute('aria-label', on ? 'Свернуть карту' : 'На весь экран');
+      fsBtn.setAttribute('aria-pressed', String(on));
+      requestAnimationFrame(layoutLabels);
+      setTimeout(layoutLabels, 150);
+    };
+    fsBtn.onclick = async () => {
+      const on = container.classList.contains('atlas-map-fs') || document.fullscreenElement === container;
+      if (on) {
+        if (document.fullscreenElement === container) await document.exitFullscreen?.().catch(() => {});
+        setFs(false);
+      } else {
+        setFs(true);
+        if (container.requestFullscreen) await container.requestFullscreen().catch(() => {});
+      }
+    };
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && container.classList.contains('atlas-map-fs')) setFs(false);
+      else if (document.fullscreenElement === container) setFs(true);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && container.classList.contains('atlas-map-fs') && !document.fullscreenElement) setFs(false);
+    });
+    controls.append(fsBtn);
     container.insertBefore(controls, node);
   }
   let hovered = false;

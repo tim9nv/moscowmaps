@@ -451,6 +451,42 @@ function init(index) {
     rb.textContent = '↺';
     rb.onclick = e => { e.preventDefault(); ui.reset?.click(); };
     zEl.appendChild(rb);
+    const fsBtn = document.createElement('a');
+    fsBtn.className = 'leaflet-control-atlas-fs';
+    fsBtn.href = '#';
+    fsBtn.title = 'На весь экран';
+    fsBtn.setAttribute('aria-label', 'На весь экран');
+    fsBtn.setAttribute('aria-pressed', 'false');
+    fsBtn.textContent = '⛶';
+    const setFs = on => {
+      ui.map.classList.toggle('atlas-map-fs', on);
+      document.body.classList.toggle('atlas-fs-open', on);
+      fsBtn.textContent = on ? '⤡' : '⛶';
+      fsBtn.title = on ? 'Свернуть (Esc)' : 'На весь экран';
+      fsBtn.setAttribute('aria-pressed', String(on));
+      map.invalidateSize();
+      setTimeout(() => map.invalidateSize(), 120);
+      setTimeout(() => map.invalidateSize(), 300);
+    };
+    fsBtn.onclick = async e => {
+      e.preventDefault();
+      const on = ui.map.classList.contains('atlas-map-fs') || document.fullscreenElement === ui.map;
+      if (on) {
+        if (document.fullscreenElement === ui.map) await document.exitFullscreen?.().catch(() => {});
+        setFs(false);
+      } else {
+        setFs(true);
+        if (ui.map.requestFullscreen) await ui.map.requestFullscreen().catch(() => {});
+      }
+    };
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && ui.map.classList.contains('atlas-map-fs')) setFs(false);
+      else if (document.fullscreenElement === ui.map) setFs(true);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && ui.map.classList.contains('atlas-map-fs') && !document.fullscreenElement) setFs(false);
+    });
+    zEl.appendChild(fsBtn);
   }
   L.control.scale({imperial: false}).addTo(map);
   let hmHovered = false;

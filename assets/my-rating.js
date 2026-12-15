@@ -723,6 +723,15 @@
     });
     svgNode.before(zbox);
     const zmBox = svgNode.closest(".map") || svgNode.parentElement;
+    if (zmBox) {
+      const fsBtn = document.createElement("button");
+      fsBtn.type = "button"; fsBtn.textContent = "⛶"; fsBtn.title = "На весь экран"; fsBtn.setAttribute("aria-label", "На весь экран"); fsBtn.setAttribute("aria-pressed", "false");
+      const setFs = on => { zmBox.classList.toggle("atlas-map-fs", on); document.body.classList.toggle("atlas-fs-open", on); fsBtn.textContent = on ? "⤡" : "⛶"; fsBtn.title = on ? "Свернуть (Esc)" : "На весь экран"; fsBtn.setAttribute("aria-pressed", String(on)); requestAnimationFrame(layoutLabels); setTimeout(layoutLabels, 150); };
+      fsBtn.onclick = async () => { const on = zmBox.classList.contains("atlas-map-fs") || document.fullscreenElement === zmBox; if (on) { if (document.fullscreenElement === zmBox) await document.exitFullscreen?.().catch(() => {}); setFs(false); } else { setFs(true); if (zmBox.requestFullscreen) await zmBox.requestFullscreen().catch(() => {}); } };
+      document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && zmBox.classList.contains("atlas-map-fs")) setFs(false); else if (document.fullscreenElement === zmBox) setFs(true); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && zmBox.classList.contains("atlas-map-fs") && !document.fullscreenElement) setFs(false); });
+      zbox.append(fsBtn);
+    }
     let zmHov = false;
     zmBox?.addEventListener("pointerenter", () => { zmHov = true; });
     zmBox?.addEventListener("pointerleave", () => { zmHov = false; });

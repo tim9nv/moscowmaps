@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Объёмные 3D-карты парков Москвы · Атлас Москвы</title><meta name="description" content="Интерактивные 3D-карты парков Москвы и загородных усадеб: павильоны, дорожки, водоёмы, 4 сезона, поворот, наклон и прогулки."><link rel="canonical" href="https://www.mskatlas.ru/parks/catalog/scene.html"><link rel="icon" href="../../assets/logo.svg?v=2"><meta name="robots" content="index,follow"><meta name="theme-color" content="#070D22">
-<link rel="stylesheet" href="../../assets/site-navigation.css?v=20261210-social"><script defer src="../../assets/site-navigation.js?v=20261210-social"></script>
+<link rel="stylesheet" href="../../assets/site-navigation.css?v=20261215b"><script defer src="../../assets/site-navigation.js?v=20261210-social"></script>
 <style>
 @font-face{font-family:Plex;font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20BD;src:url(../../assets/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Plex;font-weight:400;font-display:swap;unicode-range:U+0400-052F;src:url(../../assets/fonts/ibm-plex-sans-cyrillic-400-normal.woff2) format("woff2")}
@@ -199,7 +199,7 @@ body:has(#pending:not([hidden])) main,body:has(#pending:not([hidden])) footer{di
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="modes"><button id="city" title="Карта с наклоном" aria-pressed="true"><i data-icon="city"></i>3D</button><button id="flat" aria-pressed="false"><i data-icon="plan"></i>2D</button></div>
 <div class="weather" aria-label="Оформление карты"></div>
-<div class="zoom"><button id="plus" aria-label="Приблизить"><i data-icon="plus"></i></button><button id="minus" aria-label="Отдалить"><i data-icon="minus"></i></button><button id="home" aria-label="Весь парк"><i data-icon="fit"></i></button></div>
+<div class="zoom"><button id="plus" aria-label="Приблизить"><i data-icon="plus"></i></button><button id="minus" aria-label="Отдалить"><i data-icon="minus"></i></button><button id="home" aria-label="Весь парк"><i data-icon="fit"></i></button><button id="fs" aria-label="На весь экран" title="На весь экран">⛶</button></div>
 <button id="locatePark" class="mapbtn" title="Показать меня на карте" aria-label="Я на карте" aria-pressed="false"><i data-icon="gps"></i></button>
 <button id="ruler" class="mapbtn" title="Расстояние по прямой" aria-label="Измерить расстояние" aria-pressed="false"><i data-icon="ruler"></i></button>
 <button id="visibility" class="mapbtn" title="Скрыть места" aria-label="Показывать места" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
@@ -1207,6 +1207,12 @@ function zoom(amount,xy=[W/2,ay],to=xy){
  cx+=x-u;cy+=y-v;queue()
 }
 $('#plus').onclick=()=>zoom(1.55);$('#minus').onclick=()=>zoom(1/1.55);
+{const fb=$('#fs'),st=document.getElementById('stage')||document.documentElement;
+ const setFs=on=>{st.classList.toggle('atlas-map-fs',on);document.body.classList.toggle('atlas-fs-open',on);fb.textContent=on?'⤡':'⛶';fb.title=on?'Свернуть (Esc)':'На весь экран';fb.setAttribute('aria-pressed',String(on))};
+ fb.onclick=async()=>{const on=st.classList.contains('atlas-map-fs')||document.fullscreenElement===st;if(on){if(document.fullscreenElement===st)await document.exitFullscreen?.().catch(()=>{});setFs(false)}else{setFs(true);if(st.requestFullscreen)await st.requestFullscreen().catch(()=>{})}};
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&st.classList.contains('atlas-map-fs'))setFs(false);else if(document.fullscreenElement===st)setFs(true)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.classList.contains('atlas-map-fs')&&!document.fullscreenElement)setFs(false)});
+}
 $('#home').onclick=()=>{orient();details(-1);endTour();toggleMeasure(false);reset()};
 $('#north').onclick=()=>{
  manualView=true;flyTo(cx,cy,z,angle+Math.PI/2,pitch);

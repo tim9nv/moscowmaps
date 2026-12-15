@@ -1543,9 +1543,41 @@ if ($('#btn-theme')) $('#btn-theme').onclick = () => {
 };
 $('#btn-full').onclick = () => {
   const ws = $('#sun-workspace');
-  if (!document.fullscreenElement) ws.requestFullscreen?.().catch(() => {});
-  else document.exitFullscreen?.().catch(() => {});
+  const fb = $('#btn-full');
+  const on = ws.classList.contains('atlas-map-fs') || document.fullscreenElement === ws;
+  const setFs = v => {
+    ws.classList.toggle('atlas-map-fs', v);
+    document.body.classList.toggle('atlas-fs-open', v);
+    if (fb) { fb.textContent = v ? '⤡' : '⛶'; fb.title = v ? 'Свернуть (Esc)' : 'На весь экран'; fb.setAttribute('aria-pressed', String(v)); }
+    window.dispatchEvent(new Event('resize'));
+  };
+  if (on) {
+    if (document.fullscreenElement === ws) document.exitFullscreen?.().catch(() => {});
+    setFs(false);
+  } else {
+    setFs(true);
+    ws.requestFullscreen?.().catch(() => {});
+  }
 };
+document.addEventListener('fullscreenchange', () => {
+  const ws = $('#sun-workspace'), fb = $('#btn-full');
+  if (!ws || !fb) return;
+  const on = document.fullscreenElement === ws;
+  if (!document.fullscreenElement && ws.classList.contains('atlas-map-fs')) {
+    ws.classList.remove('atlas-map-fs'); document.body.classList.remove('atlas-fs-open');
+    fb.textContent = '⛶'; fb.title = 'На весь экран'; fb.setAttribute('aria-pressed', 'false');
+  } else if (on) {
+    ws.classList.add('atlas-map-fs'); document.body.classList.add('atlas-fs-open');
+    fb.textContent = '⤡'; fb.title = 'Свернуть (Esc)'; fb.setAttribute('aria-pressed', 'true');
+  }
+});
+document.addEventListener('keydown', (e) => {
+  const ws = $('#sun-workspace'), fb = $('#btn-full');
+  if (e.key === 'Escape' && ws?.classList.contains('atlas-map-fs') && !document.fullscreenElement) {
+    ws.classList.remove('atlas-map-fs'); document.body.classList.remove('atlas-fs-open');
+    if (fb) { fb.textContent = '⛶'; fb.title = 'На весь экран'; fb.setAttribute('aria-pressed', 'false'); }
+  }
+});
 $('#btn-gps').onclick = () => {
   if (!navigator.geolocation) {
     statusEl.textContent = 'Геолокация не поддерживается браузером.';

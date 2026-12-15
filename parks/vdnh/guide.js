@@ -52,6 +52,10 @@ if (map) {
     rb.className = "leaflet-control-atlas-reset"; rb.href = "#"; rb.title = "Показать всю карту (0)"; rb.setAttribute("aria-label", "Показать всю карту"); rb.textContent = "↺";
     rb.onclick = e => { e.preventDefault(); map.fitBounds(bounds, { padding: [20, 20] }); };
     zc.getContainer().appendChild(rb);
+    const fsBtn = document.createElement("a");
+    fsBtn.className = "leaflet-control-atlas-fs"; fsBtn.href = "#"; fsBtn.title = "На весь экран"; fsBtn.setAttribute("aria-label", "На весь экран"); fsBtn.textContent = "⛶";
+    fsBtn.onclick = e => { e.preventDefault(); get("expand-map")?.click(); };
+    zc.getContainer().appendChild(fsBtn);
   }
 }
 // В углу карты только «© OpenStreetMap»: её требует лицензия данных. Упоминание Leaflet убрано по просьбе владельца.

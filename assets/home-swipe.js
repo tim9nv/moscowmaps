@@ -311,6 +311,13 @@
       b.onclick = () => fac ? vpSel.transition().duration(180).call(swZoom.scaleBy, fac) : vpSel.transition().duration(200).call(swZoom.transform, d3.zoomIdentity);
       swControls.append(b);
     });
+    const swFs = document.createElement("button");
+    swFs.type = "button"; swFs.textContent = "⛶"; swFs.title = "На весь экран"; swFs.setAttribute("aria-label", "На весь экран"); swFs.setAttribute("aria-pressed", "false");
+    const setSwFs = on => { stage.classList.toggle("atlas-map-fs", on); document.body.classList.toggle("atlas-fs-open", on); swFs.textContent = on ? "⤡" : "⛶"; swFs.title = on ? "Свернуть (Esc)" : "На весь экран"; swFs.setAttribute("aria-pressed", String(on)); };
+    swFs.onclick = async () => { const on = stage.classList.contains("atlas-map-fs") || document.fullscreenElement === stage; if (on) { if (document.fullscreenElement === stage) await document.exitFullscreen?.().catch(() => {}); setSwFs(false); } else { setSwFs(true); if (stage.requestFullscreen) await stage.requestFullscreen().catch(() => {}); } };
+    document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && stage.classList.contains("atlas-map-fs")) setSwFs(false); else if (document.fullscreenElement === stage) setSwFs(true); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && stage.classList.contains("atlas-map-fs") && !document.fullscreenElement) setSwFs(false); });
+    swControls.append(swFs);
     viewport.append(swControls);
     let swHov = false;
     viewport.addEventListener("pointerenter", () => { swHov = true; });

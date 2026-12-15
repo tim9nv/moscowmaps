@@ -14,3 +14,11 @@
 .interactive-map .ov-r2{stroke-width:.65;stroke-linecap:round;stroke-opacity:.3;vector-effect:non-scaling-stroke}
 .interactive-map .ov-okr{stroke-width:1;stroke-opacity:.45;vector-effect:non-scaling-stroke}
 .interactive-map .stl{stroke-width:1.4;opacity:.7;vector-effect:non-scaling-stroke}
+
+.leaflet-control-atlas-fs{width:36px!important;height:36px!important;line-height:34px!important;padding:0;border:1px solid #3a4a80!important;border-radius:3px!important;background:rgba(11,20,48,.92)!important;color:#F2F5FF!important;font:500 19px/1 var(--body,system-ui,sans-serif)!important;cursor:pointer;display:grid!important;place-items:center;text-decoration:none!important}
+.leaflet-control-atlas-fs:hover{border-color:#FFD86B!important;color:#FFD86B!important}
+.atlas-map-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;z-index:9999!important;background:#070D22!important;border:0!important;outline:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.atlas-map-fs > svg,.atlas-map-fs .leaflet-container,.atlas-map-fs #house-map,.atlas-map-fs #zgmap,.atlas-map-fs .zs-svg,.atlas-map-fs #dm,.atlas-map-fs #hm,.atlas-map-fs #myr-map,.atlas-map-fs .sw-viewport{flex:1 1 auto!important;width:100%!important;height:100%!important;max-height:none!important;min-height:0!important}
+.atlas-map-fs .legend,.atlas-map-fs .soc-poi-bar,.atlas-map-fs .hm-hover,.atlas-map-fs .sw-bar,.atlas-map-fs .sw-legends{flex:none!important}
+.atlas-map-fs:fullscreen{width:100vw!important;height:100vh!important}
+body.atlas-fs-open{overflow:hidden!important}

@@ -1,5 +1,9 @@
 # Журнал изменений mskatlas.ru
 
+## 15 декабря 2026 · Antigravity · Полноэкранный режим (`⛶` ↔ `⤡`) на всех картах сайта
+
+- **Единая кнопка «На весь экран» на каждой карте сайта**: добавлена на все D3 SVG-карты (`assets/map-controls.js`, `assets/atlas.js`, `assets/my-rating.js`, `assets/home-swipe.js`), загородные схемы (`zagorod/index.html`, `zagorod/zima/index.html`), все карты Leaflet (`assets/house-map.js`, `zagorod/zg.js`, `parks/vdnh/guide.js`, `assets/otradnoe-growth.js`, `tools/zima.py`), 3D-парки (`parks/catalog/scene.html`), «Солнце 3D» (`sun.html` — теперь и на мобильных) и все `125` встроенных 3D-сцен районов (`allowfullscreen` + `#fs`). Режим работает через нативный Fullscreen API браузера с автоматическим резервным разворачиванием на весь экран (`.atlas-map-fs`) и пересчётом размеров карты. Обновлён параметр кэша `?v=20261215b`.
+
 ## 15 декабря 2026 · Antigravity · Этап 3: переработка карт и единое управление на всех картах сайта
 
 - **Переименование в «Хронология застройки»**: обновлены `129` UI-файлов (`tools/otradnoe-view.html`, `assets/otradnoe-view.html`, `assets/otradnoe-growth.js`, `tools/district_sun.js`, `125` страниц `assets/district-view/*.html`).
