@@ -71,7 +71,7 @@ data = json.dumps({
 }, ensure_ascii=False, separators=(',', ':')).replace('<', r'<')
 
 BLOCK = f"""<!--MY-RATING-->
-<link rel="stylesheet" href="../assets/my-rating.css?v=20261205h">
+<link rel="stylesheet" href="../assets/my-rating.css?v=20261215c">
 <section class="L myr-controls" id="myr" aria-label="Настройка критериев рейтинга">
   <div class="myr-presets" role="group" aria-label="Быстрые сценарии приоритетов">
     <span class="myr-presets-lbl">Сценарий</span>
@@ -79,7 +79,8 @@ BLOCK = f"""<!--MY-RATING-->
   </div>
   <div class="sl">{sliders}</div>
   <div class="bud">
-    <label><span>Цена м² (вторичка)</span><select>{bud}</select></label>
+    <label><span>Округ</span><select id="myr-okrug"><option value="">все округа</option><option value="ЦАО">ЦАО</option><option value="САО">САО</option><option value="СВАО">СВАО</option><option value="ВАО">ВАО</option><option value="ЮВАО">ЮВАО</option><option value="ЮАО">ЮАО</option><option value="ЮЗАО">ЮЗАО</option><option value="ЗАО">ЗАО</option><option value="СЗАО">СЗАО</option><option value="ЗелАО">ЗелАО</option></select></label>
+    <label><span>Цена м² (вторичка)</span><select id="myr-budget">{bud}</select></label>
     <button type="button" class="rs">Сбросить</button>
   </div>
 </section>
@@ -89,6 +90,7 @@ BLOCK = f"""<!--MY-RATING-->
     <svg id="myr-zel" viewBox="0 0 116 96" role="group" aria-label="Районы Зеленограда"></svg>
   </div>
   <svg id="myr-map" viewBox="0 0 600 620" role="img" aria-label="Карта районов Москвы по вашим настройкам"></svg>
+  <div class="myr-podium-strip" id="myr-podium-strip" aria-label="Тройка лидеров по вашим настройкам"></div>
   <div class="myr-selection" id="myr-selection" aria-live="polite">Наведите курсор на район для предпросмотра или нажмите, чтобы закрепить его разбор.</div>
   <div class="legend myr-key" id="myr-key" aria-label="Баллы районов на карте"></div>
 </section>
@@ -98,7 +100,10 @@ BLOCK = f"""<!--MY-RATING-->
     <ol class="myr-top5"></ol>
   </div>
   <div class="myr-all-head">
-    <h2>Все подходящие районы</h2>
+    <div class="myr-all-top">
+      <h2>Все подходящие районы</h2>
+      <div class="myr-sort" role="group" aria-label="Сортировка списка"><button type="button" data-sort="score" aria-pressed="true">По баллу</button><button type="button" data-sort="price" aria-pressed="false">Дешевле м²</button><button type="button" data-sort="center" aria-pressed="false">Ближе к центру</button></div>
+    </div>
     <p class="cnt" aria-live="polite"></p>
   </div>
   <ol class="myr-list"></ol>
@@ -107,8 +112,8 @@ BLOCK = f"""<!--MY-RATING-->
   <script type="application/json" id="myr-data">{data}</script>
   <script>window.ATLAS_DATA_ONLY=true;window.ATLAS_ROOT="../";</script>
   <script defer src="../assets/d3/d3-7.8.5.min.js"></script>
-  <script defer src="../assets/atlas.js?v=20261205"></script>
-  <script defer src="../assets/my-rating.js?v=20261205h"></script>
+  <script defer src="../assets/atlas.js?v=20261215c"></script>
+  <script defer src="../assets/my-rating.js?v=20261215c"></script>
 </section>
 <!--MY-RATING-END-->"""
 

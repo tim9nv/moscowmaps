@@ -9,9 +9,12 @@
   );
   const sliders = [...controls.querySelectorAll("input[type=range]")];
   const presetBtns = [...controls.querySelectorAll(".myr-preset")];
-  const budget = controls.querySelector("select");
+  const budget = controls.querySelector("#myr-budget") || controls.querySelector("select");
+  const okrugSelect = controls.querySelector("#myr-okrug");
   const resetBtn = controls.querySelector(".bud .rs");
   const list = resultsSec.querySelector(".myr-list");
+  const podiumStrip = document.getElementById("myr-podium-strip");
+  const sortBtns = [...resultsSec.querySelectorAll(".myr-sort button[data-sort]")];
   const top5 = resultsSec.querySelector(".myr-top5");
   const liveCnt = resultsSec.querySelector(".myr-live-cnt");
   const cntEl = resultsSec.querySelector(".cnt");
@@ -21,13 +24,13 @@
 
   const bySlug = new Map(rows.map(row => [row[0], row]));
   const bands = [
-    { min: 6.4, color: "#8AD9B3", text: "#0B1330", label: "6,4+ · лидеры" },
-    { min: 5.8, color: "#4CA88B", text: "#071612", label: "5,8–6,3 · хорошо" },
-    { min: 5.2, color: "#DFC46B", text: "#0B1330", label: "5,2–5,7 · средне" },
-    { min: 4.5, color: "#D98E4F", text: "#0B1330", label: "4,5–5,1 · ниже среднего" },
-    { min: 0,   color: "#C85A53", text: "#0B1330", label: "до 4,5 · слабо" }
+    { min: 6.4, color: "#38C493", text: "#061A13", label: "6,4+ · лидеры" },
+    { min: 5.8, color: "#228B82", text: "#F2FBF9", label: "5,8–6,3 · хорошо" },
+    { min: 5.2, color: "#1D5E86", text: "#F2F7FF", label: "5,2–5,7 · средне" },
+    { min: 4.5, color: "#173B6B", text: "#E4EEFF", label: "4,5–5,1 · ниже среднего" },
+    { min: 0,   color: "#112347", text: "#B4C1E4", label: "до 4,5 · слабо" }
   ];
-  const neutral = { color: "#223056", text: "#B4C1E4", label: "Вне бюджета" };
+  const neutral = { color: "#0B142B", text: "#8B9BC8", label: "Вне фильтра" };
   const capLabels = { eco: "экология", tr: "метро и электрички" };
 
   const areas = new Map();
@@ -37,6 +40,7 @@
   let pinnedSlug = null;
   let hoverSlug = null;
   let showAll = false;
+  let listSort = "score";
   let mapReady = false;
   let focusDistrict = null;
 
@@ -44,6 +48,7 @@
     const params = new URLSearchParams();
     params.set("w", keys.map(k => `${k}:${currentWeights[k] ?? 0}`).join(","));
     if (Number(budget.value)) params.set("b", String(budget.value));
+    if (okrugSelect?.value) params.set("o", okrugSelect.value);
     if (pinnedSlug) params.set("d", pinnedSlug);
     return `${location.origin}${location.pathname}?${params.toString()}`;
   }
@@ -186,6 +191,7 @@
   const formatPrice = price => (price ? `~${price} тыс. ₽/м²` : "цены нет");
   const formatFlat = price => (price ? `54 м² ≈ ${(price * 54 / 1000).toFixed(1).replace(".", ",")} млн ₽` : "");
   const withinBudget = row => !Number(budget.value) || (row[3] && row[3] <= Number(budget.value));
+  const withinOkrug = row => !okrugSelect || !okrugSelect.value || row[2] === okrugSelect.value;
 
   function bandFor(slug) {
     const result = results.get(slug);
@@ -258,9 +264,30 @@
         .join("");
   }
 
+  function renderPodiumStrip() {
+    if (!podiumStrip) return;
+    if (!ranked.length) {
+      podiumStrip.replaceChildren(element("span", "myr-ps-lbl", "Лидеры: нет районов под фильтр"));
+      return;
+    }
+    const label = element("span", "myr-ps-lbl", "Топ-3 сейчас");
+    const btns = ranked.slice(0, 3).map(({ row, value }, idx) => {
+      const btn = element("button", "myr-ps-btn" + (pinnedSlug === row[0] ? " is-active" : ""));
+      btn.type = "button";
+      const rk = element("span", "myr-ps-rk myr-ps-rk-" + (idx + 1), String(idx + 1));
+      const nm = element("span", "myr-ps-nm", row[1]);
+      const sc = element("span", "myr-ps-sc", formatScore(value));
+      btn.append(rk, nm, sc);
+      btn.addEventListener("click", () => pinDistrict(row[0], true));
+      return btn;
+    });
+    podiumStrip.replaceChildren(label, ...btns);
+  }
+
   function renderSelection() {
     if (!selection) return;
-    const activeSlug = pinnedSlug || hoverSlug;
+    const activeSlug = pinnedSlug || hoverSlug || (ranked[0]?.row[0] ?? null);
+    const isAutoLeader = !pinnedSlug && !hoverSlug && Boolean(activeSlug);
     const row = activeSlug ? bySlug.get(activeSlug) : null;
     selection.classList.toggle("is-pinned", Boolean(pinnedSlug && row));
     if (!row) {
@@ -291,11 +318,13 @@
     const metaSpan = element(
       "span",
       "myr-sel-okr",
-      result ? `${row[2]} · ${result.rank}-е из ${ranked.length}` : `${row[2]} · вне бюджета`
+      result ? `${row[2]} · ${result.rank}-е из ${ranked.length}` : `${row[2]} · вне фильтра`
     );
     head.append(metaSpan);
 
-    if (pinnedSlug === activeSlug) {
+    if (isAutoLeader) {
+      head.append(element("span", "myr-auto-tag", "№1 сейчас"));
+    } else if (pinnedSlug === activeSlug) {
       const pinTag = element("span", "myr-pin-tag", "Закреплено");
       const unpinBtn = element("button", "myr-unpin", "×");
       unpinBtn.type = "button";
@@ -305,6 +334,7 @@
         pinnedSlug = null;
         hoverSlug = null;
         paintAll();
+        renderPodiumStrip();
         renderSelection();
       });
       head.append(pinTag, unpinBtn);
@@ -320,11 +350,33 @@
 
     const details = element("div", "myr-sel-breakdown");
     if (result) {
-      const plus = breakdown(row, 3);
-      const parts = [];
-      if (plus.length) parts.push(`Сильные: ${plus.join(", ")}`);
-      if (result.lim) parts.push(`ограничил потолок по «${capLabels[result.lim] || result.lim}»`);
-      details.textContent = parts.join(" · ");
+      const items = keys
+        .map((k, idx) => ({ k, label: labels[k] || k, w: currentWeights[k] || 0, v: row[4][idx] }))
+        .filter(x => x.w > 0 && x.v >= 0)
+        .sort((a, b) => b.w - a.w || b.v - a.v)
+        .slice(0, 6);
+      if (items.length) {
+        const bars = element("div", "myr-bars");
+        items.forEach(x => {
+          const rEl = element("div", "myr-bar-row");
+          const lblEl = element("span", "myr-bar-lbl", x.label);
+          const track = element("i", "myr-bar-track");
+          const fill = element("b", "myr-bar-fill");
+          const pct = Math.max(4, Math.min(100, Math.round(x.v * 10)));
+          fill.style.width = `${pct}%`;
+          fill.style.background = x.v >= 6.5 ? "#38C493" : x.v >= 4.5 ? "#5BA8E6" : "#D99652";
+          track.append(fill);
+          const valEl = element("em", "myr-bar-val", formatScore(x.v));
+          rEl.append(lblEl, track, valEl);
+          bars.append(rEl);
+        });
+        details.append(bars);
+      }
+      if (result.lim) {
+        details.append(element("div", "myr-cap-note", `Потолок балла ограничен критерием «${capLabels[result.lim] || result.lim}»`));
+      }
+    } else if (!withinOkrug(row)) {
+      details.textContent = `Район относится к округу ${row[2]} (выбран фильтр ${okrugSelect.value}).`;
     } else if (!withinBudget(row)) {
       details.textContent = row[3]
         ? `Медиана ~${row[3]} тыс. ₽/м² выше выбранного бюджета (до ${budget.value} тыс. ₽/м²).`
@@ -336,11 +388,13 @@
     const actions = element("div", "myr-sel-actions");
     const goBtn = element("a", "myr-card-go", "Страница района →");
     goBtn.href = `../rayon/${row[0]}/`;
+    const sunBtn = element("a", "myr-card-sun", "☀ Солнце 3D");
+    sunBtn.href = `../sun.html`;
     const cmp = element("button", "cmp-toggle", "⇄ Сравнить");
     cmp.type = "button";
     cmp.dataset.compare = row[0];
     cmp.dataset.compareLabel = "short";
-    actions.append(goBtn, cmp);
+    actions.append(goBtn, sunBtn, cmp);
 
     selection.replaceChildren(head, facts, details, actions);
     window.AtlasCompare?.syncButtons(selection);
@@ -354,6 +408,7 @@
       if (zoomTo && focusDistrict) focusDistrict(slug);
     }
     paintAll();
+    renderPodiumStrip();
     renderSelection();
   }
 
@@ -415,12 +470,20 @@
   }
 
   function renderList() {
+    const sortedList = [...ranked];
+    if (listSort === "price") {
+      sortedList.sort((a, b) => (a.row[3] || 999999) - (b.row[3] || 999999) || b.value - a.value);
+    } else if (listSort === "center") {
+      sortedList.sort((a, b) => (a.row[5] || 999) - (b.row[5] || 999) || b.value - a.value);
+    }
     list.replaceChildren(
-      ...ranked.slice(0, showAll ? ranked.length : 15).map(({ row, value }) => {
+      ...sortedList.slice(0, showAll ? sortedList.length : 15).map(({ row, value }) => {
         const item = element("li", "myr-row", "");
         const nameBox = element("span", "myr-name", "");
         const topLine = element("span", "myr-name-top", "");
-        topLine.append(districtLink(row), element("span", "o", row[2]));
+        const ratingRank = results.get(row[0])?.rank;
+        const okrText = listSort !== "score" && ratingRank ? `${row[2]} · #${ratingRank}` : row[2];
+        topLine.append(districtLink(row), element("span", "o", okrText));
         const subLine = element("small", "myr-strengths", topStrengths(row));
         nameBox.append(topLine, subLine);
 
@@ -469,12 +532,13 @@
         const level = Number(slider.value);
         controls.querySelector("#v-" + slider.dataset.k).textContent = levels[level];
         slider.setAttribute("aria-valuetext", levels[level]);
+        slider.style.setProperty("--pct", `${(level / 5) * 100}%`);
         return [slider.dataset.k, level];
       })
     );
     syncPresetButtons(currentWeights);
     ranked = rows
-      .filter(withinBudget)
+      .filter(row => withinBudget(row) && withinOkrug(row))
       .map(row => {
         const sc = score(row, currentWeights);
         return sc ? { row, ...sc } : null;
@@ -483,27 +547,32 @@
       .sort((a, b) => b.value - a.value);
     results = new Map(ranked.map((result, index) => [result.row[0], { ...result, rank: index + 1 }]));
 
+    const filterParts = [];
+    if (okrugSelect?.value) filterParts.push(okrugSelect.value);
+    if (Number(budget.value)) filterParts.push(`вторичка до ${budget.value} тыс. ₽/м²`);
     cntEl.textContent = ranked.length
-      ? `Подходит районов: ${ranked.length}${Number(budget.value) ? ` (вторичка до ${budget.value} тыс. ₽/м²).` : " из 125."}`
+      ? `Подходит районов: ${ranked.length}${filterParts.length ? ` (${filterParts.join(", ")}).` : " из 125."}`
       : !Object.values(currentWeights).some(Boolean)
         ? "Выберите хотя бы один важный критерий."
-        : "Под выбранный бюджет районы не найдены — увеличьте потолок цены метра.";
+        : "Под выбранные фильтры районы не найдены — ослабьте ограничения.";
 
     renderTop5();
+    renderPodiumStrip();
     renderList();
     paintAll();
     renderSelection();
     try {
-      localStorage.setItem("myr", JSON.stringify({ w: currentWeights, b: Number(budget.value) }));
+      localStorage.setItem("myr", JSON.stringify({ w: currentWeights, b: Number(budget.value), o: okrugSelect?.value || "" }));
     } catch {}
   }
 
   const urlParams = new URLSearchParams(location.search);
   const urlW = urlParams.get("w");
   const urlB = urlParams.get("b");
+  const urlO = urlParams.get("o");
   const urlD = urlParams.get("d");
 
-  if (urlW || urlB || urlD) {
+  if (urlW || urlB || urlO || urlD) {
     if (urlW) {
       const mapW = {};
       urlW.split(",").forEach(part => {
@@ -520,6 +589,9 @@
     if (urlB && [...budget.options].some(option => option.value === urlB)) {
       budget.value = urlB;
     }
+    if (urlO && okrugSelect && [...okrugSelect.options].some(option => option.value === urlO)) {
+      okrugSelect.value = urlO;
+    }
   } else {
     try {
       const saved = JSON.parse(localStorage.getItem("myr"));
@@ -529,6 +601,7 @@
           if (Number.isInteger(value) && value >= 0 && value <= 5) slider.value = value;
         });
         if ([...budget.options].some(option => Number(option.value) === saved.b)) budget.value = saved.b;
+        if (saved.o && okrugSelect && [...okrugSelect.options].some(option => option.value === saved.o)) okrugSelect.value = saved.o;
       }
     } catch {}
   }
@@ -546,6 +619,14 @@
 
   sliders.forEach(slider => slider.addEventListener("input", update));
   budget.addEventListener("change", update);
+  okrugSelect?.addEventListener("change", update);
+  sortBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      listSort = btn.dataset.sort || "score";
+      sortBtns.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      renderList();
+    });
+  });
   more.addEventListener("click", () => {
     showAll = !showAll;
     renderList();
@@ -555,6 +636,9 @@
       slider.value = defaults[slider.dataset.k] || 0;
     });
     budget.value = 0;
+    if (okrugSelect) okrugSelect.value = "";
+    pinnedSlug = null;
+    hoverSlug = null;
     update();
   });
 

@@ -1,4 +1,11 @@
 /* Рейтинг районов — единая двухколоночная раскладка с большой картой Атласа */
+:root[data-theme="dark"] {
+  --c1: #112347;
+  --c2: #173B6B;
+  --c3: #1D5E86;
+  --c4: #228B82;
+  --c5: #38C493;
+}
 .myr-controls {
   border: 1px solid #3a4a80;
   border-radius: 2px;
@@ -133,7 +140,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 1px 8px;
   align-items: center;
-  padding-bottom: 5px;
+  padding-bottom: 4px;
   border-bottom: 1px dotted rgba(58, 74, 128, 0.45);
 }
 .myr-controls label.r b {
@@ -158,11 +165,43 @@
 }
 .myr-controls input[type=range] {
   grid-column: 1 / -1;
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
   height: 20px;
   margin: 2px 0 0;
+  background: transparent;
   accent-color: #ffd86b;
   cursor: pointer;
+}
+.myr-controls input[type=range]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffd86b 0%, #ffd86b var(--pct, 50%), #182754 var(--pct, 50%), #182754 100%);
+}
+.myr-controls input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #ffd86b;
+  border: 2px solid #070d22;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+.myr-controls input[type=range]::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffd86b 0%, #ffd86b var(--pct, 50%), #182754 var(--pct, 50%), #182754 100%);
+}
+.myr-controls input[type=range]::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffd86b;
+  border: 2px solid #070d22;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 .myr-controls .bud {
@@ -176,7 +215,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  flex: 1 1 180px;
+  flex: 1 1 135px;
 }
 .myr-controls .bud label span {
   font: 500 12px/1 var(--label, sans-serif);
@@ -292,6 +331,61 @@
   height: auto;
 }
 
+/* Полоса Топ-3 лидеров прямо под картой */
+.myr-podium-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 8px 12px;
+  border-top: 1px solid #223160;
+  background: rgba(8, 15, 38, 0.92);
+}
+.myr-ps-lbl {
+  font: 500 12px/1 var(--label, "Fira Sans Extra Condensed", sans-serif);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted, #b4c1e4);
+  margin-right: 2px;
+}
+.myr-ps-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 3px 9px 3px 5px;
+  border: 1px solid #2b3c70;
+  border-radius: 3px;
+  background: #0f1a3c;
+  color: #f2f5ff;
+  font: 500 13px/1.1 var(--body, sans-serif);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.myr-ps-btn:hover,
+.myr-ps-btn.is-active {
+  border-color: #ffd86b;
+  background: rgba(255, 216, 107, 0.12);
+}
+.myr-ps-rk {
+  display: inline-grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 2px;
+  font: 700 12px/1 var(--label, sans-serif);
+  color: #0b1330;
+  background: #228b82;
+}
+.myr-ps-rk-1 { background: #ffd86b; }
+.myr-ps-rk-2 { background: #38c493; }
+.myr-ps-rk-3 { background: #5ba8e6; }
+.myr-ps-sc {
+  font-weight: 700;
+  color: #ffd86b;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Карточка района при наведении / фиксации по клику */
 .myr-selection {
   padding: 11px 14px;
@@ -344,6 +438,16 @@
   padding: 3px 7px;
   border-radius: 2px;
 }
+.myr-auto-tag {
+  font: 600 11.5px/1 var(--label, sans-serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffd86b;
+  border: 1px solid rgba(255, 216, 107, 0.55);
+  background: rgba(255, 216, 107, 0.1);
+  padding: 3px 7px;
+  border-radius: 2px;
+}
 .myr-selection .myr-unpin {
   min-height: 28px;
   min-width: 28px;
@@ -361,27 +465,84 @@
   font-size: 12.5px;
   color: var(--muted);
 }
+.myr-bars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 12px;
+  margin-top: 2px;
+}
+.myr-bar-row {
+  display: grid;
+  grid-template-columns: minmax(78px, 118px) minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.myr-bar-lbl {
+  color: #b4c1e4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.myr-bar-track {
+  display: block;
+  height: 4.5px;
+  background: #16244d;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.myr-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+.myr-bar-val {
+  font-style: normal;
+  text-align: right;
+  color: #f2f5ff;
+  font-variant-numeric: tabular-nums;
+}
+.myr-cap-note {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #d99652;
+}
 .myr-sel-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 2px;
+  margin-top: 4px;
 }
-.myr-selection .myr-card-go {
+.myr-selection .myr-card-go,
+.myr-selection .myr-card-sun {
   display: inline-flex;
   align-items: center;
   min-height: 34px;
   padding: 0 12px;
-  border-color: #ffd86b;
+  border: 1px solid #ffd86b;
+  border-radius: 3px;
+  background: #0b1430;
   color: #ffd86b;
   text-decoration: none;
   font: 600 13.5px/1 var(--label, sans-serif);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.myr-selection .myr-card-go:hover {
+.myr-selection .myr-card-sun {
+  border-color: #3a4a80;
+  color: #f2f5ff;
+}
+.myr-selection .myr-card-go:hover,
+.myr-selection .myr-card-sun:hover {
+  border-color: #ffd86b;
+  color: #ffd86b;
   background: rgba(255, 216, 107, 0.12);
+}
+@media (max-width: 520px) {
+  .myr-bars {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .myr-key {
@@ -433,6 +594,9 @@
   border-radius: 2px;
   background: rgba(15, 26, 60, 0.75);
 }
+.myr-top5-card:first-child {
+  border-top: 2px solid #ffd86b;
+}
 .myr-top5-bar {
   display: flex;
   justify-content: space-between;
@@ -473,8 +637,43 @@
   color: var(--muted);
 }
 
+.myr-all-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 4px;
+}
 .myr-all-head h2 {
-  margin: 0 0 4px !important;
+  margin: 0 !important;
+}
+.myr-sort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.myr-sort button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid #3a4a80;
+  border-radius: 3px;
+  background: #0b1430;
+  color: #f2f5ff;
+  font: 500 12.5px/1 var(--label, sans-serif);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.myr-sort button:hover {
+  border-color: #ffd86b;
+  color: #ffd86b;
+}
+.myr-sort button[aria-pressed="true"] {
+  background: #ffd86b;
+  border-color: #ffd86b;
+  color: #0b1330;
+  font-weight: 600;
 }
 .myr-results .cnt {
   color: var(--muted);
