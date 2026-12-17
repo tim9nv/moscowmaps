@@ -2,6 +2,7 @@
 from pathlib import Path
 import html, json, re
 from urllib.parse import quote
+from station_notice import station_notice
 
 ROOT = Path(__file__).resolve().parents[1]
 E = lambda s: html.escape(str(s), quote=True)
@@ -50,7 +51,7 @@ def travel_html(p):
             '<dl class="zg-get">'+''.join(f'<dt>{E(t)}</dt><dd>{E(v)}</dd>' for t,v in steps)+'</dl>'
             f'<p class="nc-links"><a href="{E(p["timetable_out"])}" rel="noopener">Расписание туда</a> · '
             f'<a href="{E(p["timetable_back"])}" rel="noopener">Расписание обратно</a></p>' + bus +
-            f'<p class="zg-note">Проверено по источникам {CHECKED}; маршрут на месте не проверяли. '
+            f'<p class="zg-note">Проверено по источникам {E(p.get("checked", CHECKED))}; маршрут на месте не проверяли. '
             'Выберите дату поездки в расписании и проверьте остановку вашего поезда. Обратный рейс выберите до выезда: время последних отправлений зависит от даты.</p>'
             f'<p class="zg-note">Источники дороги: {links(p)}.</p></div>')
 
@@ -92,13 +93,13 @@ def collection_page(head, metrika):
                      f'<p class="nc-station">{E(p["station"])} · {"пешком от станции" if p["access"]=="walk" else "с автобусом"}</p>'
                      +travel_html(p)+f'<p><a href="../{E(p["slug"])}/#route">Что посмотреть и маршрут по месту →</a></p>'
                      f'<button type="button" class="nc-share" data-share-trip="{E(p["slug"])}" hidden>Скопировать ссылку на поездку</button></article>' for p in TRIPS)
-    return page+f'''<main class="wrap"><nav class="crumb" aria-label="Навигация"><a href="../">За город</a> / Без машины</nav>
+    return station_notice(page+f'''<main class="wrap"><nav class="crumb" aria-label="Навигация"><a href="../">За город</a> / Без машины</nav>
 <header class="hero"><p class="eyebrow">Атлас Москвы · поездки на день</p><h1>{title}</h1>
 <p>Города и музеи, к которым можно доехать на электричке. У каждой поездки — станция, подход до места и обратный путь. Две поездки требуют автобуса после поезда.</p></header>
-<p class="zg-note">Дорога проверена по официальным источникам {CHECKED}, а не на месте. Расписания и условия посещения меняются. На день поездки выберите поезд туда и обратно заранее; проверяйте остановки, часы работы и билет в музей. На лесной тропе световой день особенно важен.</p>
+<p class="zg-note">Дата проверки указана у каждой поездки. До выезда выберите обратный рейс и проверьте часы работы музея. На прогулку по лесной тропе оставьте запас светового дня.</p>
 <p><a href="../?access=verified#all">Все поездки без машины на схеме и с фильтрами →</a></p>
 <button type="button" class="nc-share" data-share-trip="" hidden>Скопировать ссылку на подборку</button>
 <span id="share-trip-status" role="status"></span>
 <input id="share-trip-link" type="url" aria-label="Ссылка на поездку" readonly hidden>
 <nav class="nc-jumps" aria-label="Выбрать поездку">{items}</nav>{articles}
-<footer class="zg-src"><p>Другие варианты: <a href="../">все места «За город»</a>. Источники и расписания приведены у каждой поездки.</p></footer></main>{metrika}</body></html>'''
+<footer class="zg-src"><p>Другие варианты: <a href="../">все места «За город»</a>. Источники и расписания приведены у каждой поездки.</p></footer></main>{metrika}</body></html>''')

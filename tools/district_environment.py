@@ -2,11 +2,30 @@
 import json
 import math
 import re
-from html import unescape
+from html import escape, unescape
 from pathlib import Path
 from search_snippets import render_district_search_copy
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Direct links checked against the station directory on 17 December 2026.
+AIR_STATIONS = {
+    "Капотня": "kapotnya",
+    "Люблино": "lyublino",
+    "Новокосино": "novokosino",
+    "Выхино-Жулебино": "m2-zhulebino",
+    "Косино-Ухтомский": "kozhuxovo",
+}
+
+
+def air_note(properties):
+    """Keep live station measurements separate from the district index."""
+    note = escape(properties.get("t") or "")
+    station = AIR_STATIONS.get(properties["n"])
+    if station:
+        note = (note.rstrip(".") + ". Эти замеры относятся к месту установки станции. "
+                f'<a href="https://mosecom.mos.ru/{station}/">Последние измерения Мосэкомониторинга</a>.')
+    return f'<p class="small" style="margin-top:10px">{note}</p>' if note else ""
 
 
 def read_constant(path, name):

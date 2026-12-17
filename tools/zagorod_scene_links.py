@@ -5,8 +5,8 @@ import re
 root = Path(__file__).resolve().parents[1]
 version = '20261212-explorer'
 guides = {
-    'arhangelskoe': ('Вход в парк по билету. До 11 апреля 2027 года действует зимнее расписание. Перед обратной поездкой сверьте остановку и время отправления до метро «Тушинская» или «Строгино».', 'https://arhangelskoe.su/for_visitor/working_hours/', 'Часы работы музея'),
-    'losinaya-biostantsiya': ('Билет на территорию и экскурсии по тропам оплачиваются отдельно. Для возвращения откройте на карте остановку «4-я Парковая улица» и сверьте рейсы до ВДНХ или платформы Перловская.', 'https://losinyiostrov.ru/ekotsentry/ob-ekokomplekse-losinaya-biostantsiya/', 'Условия посещения и транспорт'),
+    'arhangelskoe': ('Для возвращения к метро «Тушинская» ищите остановку «Архангельское» в сторону Москвы.', 'https://rasp.yandex.ru/all-transport/arkhangelskoe-moscow-and-moscow-region-s9740084--m-tushinskaya-bus-stop', 'Обратные рейсы'),
+    'losinaya-biostantsiya': ('Для «Оленьей тропы» хватит входного билета. К вольерам пускают только с экскурсоводом. Касса закрывается в 14:30.', 'https://losinyiostrov.ru/ekotsentry/ob-ekokomplekse-losinaya-biostantsiya/', 'Условия посещения и транспорт'),
 }
 
 def trip_map(page, slug):

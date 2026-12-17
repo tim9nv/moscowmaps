@@ -1,7 +1,7 @@
 import json, re, os, math, html, sys
 from pathlib import Path
 
-from district_environment import relief_section
+from district_environment import air_note, relief_section
 from search_snippets import render_district_search_copy
 
 import os as _os
@@ -252,7 +252,7 @@ def page(f):
     if p.get('pb'): fac.append('<div><span>Учтённые объекты в радиусе 3 км<span class="note">' + '; '.join(E(x[1]) + (f' — {fmt(x[2])} км' if x[2] else ' — в районе') for x in p['s']) + f'</span></span><b>+{fmt(p["pb"])}</b></div>')
     if p.get('tb'): fac.append(f'<div><span>Загруженные магистрали<span class="note">{E(", ".join(p["r"]))}</span></span><b>+{fmt(p["tb"])}</b></div>')
     if p.get('wb'): fac.append(f'<div><span>Подветренная сторона города</span><b>+{fmt(p["wb"])}</b></div>')
-    sec.append(f'<section><h2>Экология района {E(n)}</h2><div class="facts">{"".join(fac)}</div>' + (f'<p class="small" style="margin-top:10px">{E(p["t"])}</p>' if p.get('t') else '') +
+    sec.append(f'<section><h2>Экология района {E(n)}</h2><div class="facts">{"".join(fac)}</div>' + air_note(p) +
                f'<p class="small" style="margin-top:10px">Итоговый балл {fmt(p["i"])} из 10, чем меньше, тем чище.' + (f' Сумма составляющих {fmt(p["raw"])} приведена к шкале 1–10.' if p.get("raw") and abs(p["raw"]-p["i"])>0.15 else '') + f' <a href="../../ecology.html">Карта экологии всех районов</a>.</p></section>')
     if p.get('score') is not None:
         sec.append(f'<section><h2>Школы, детские сады и поликлиники</h2><div class="stats">{stat("Школы (здания)",p["school"],p["school_per"],p["school_10k"])}{stat("Детские сады",p["kinder"],p["kinder_per"],p["kinder_10k"])}{stat("Поликлиники и больницы",p["clinic"],p["clinic_per"],p["clinic_10k"])}</div>'

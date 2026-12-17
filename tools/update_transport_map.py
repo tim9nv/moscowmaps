@@ -93,6 +93,66 @@ def compute_road_load_props(data):
     return filled, rl_raw.get('k_m2_per_flat', 73.9)
 
 
+# 17.12.2026. Passenger names and D2 openings:
+# https://transport.mos.ru/mostrans/all_news/118988
+# https://transport.mos.ru/mostrans/all_news/132110
+# Platform centres (DMS rounded to 1″, not entrances):
+# https://ru.wikipedia.org/wiki/Щукинская_(платформа)
+# https://ru.wikipedia.org/wiki/Печатники_(платформа)
+# https://ru.wikipedia.org/wiki/Покровское_(платформа)
+D2_POINTS = {'Щукинская': (37.46056, 55.81111),
+             'Печатники': (37.73278, 55.69222),
+             'Покровское': (37.63194, 55.60306)}
+# https://transport.mos.ru/mostrans/oplata_proezda/ticket_rules §5.1.1
+# https://ru.wikipedia.org/wiki/Москва-Сити_(станция_МЦК)
+# https://ru.wikipedia.org/wiki/Шелепиха_(станция_МЦК)
+MCC_POINTS = {'Москва-Сити': (37.53222, 55.74722), 'Шелепиха': (37.52556, 55.75750)}
+
+
+def correct_rail(stations, edges):
+    """Keep existing station indices for saved ?station= links."""
+    for s in stations:
+        if s['l'] in ('МЦД-1', 'МЦД-4') and s['n'] == 'Тестовская':
+            s['n'] = 'Москва-Сити'
+        if s['l'] == 'МЦД-2' and s['n'] == 'Покровское-Стрешнево':
+            s['n'] = 'Щукинская'
+        if s['k'] == 'mcc' and s['n'] == 'Деловой центр':
+            s['n'] = 'Москва-Сити'
+
+    d2 = {s['n']: i for i, s in enumerate(stations) if s['l'] == 'МЦД-2'}
+    if 'Печатники' not in d2:
+        template = stations[d2['Люблино']]
+        d2['Печатники'] = len(stations)
+        stations.append({k: template[k] for k in ('c', 'k', 'l', 'lid', 'g', 'code')})
+    for name, (lon, lat) in D2_POINTS.items():
+        stations[d2[name]].update(n=name, x=lon, y=lat)
+
+    # HH had a duplicate point in the north, disconnected southern tracks
+    # and Марьина Роща appended after Подольск. Replace only affected edges.
+    chains = [('Тушинская', 'Щукинская', 'Стрешнево'),
+              ('Дмитровская', 'Марьина Роща', 'Рижская'),
+              ('Текстильщики', 'Печатники', 'Люблино'),
+              ('Царицыно', 'Покровское', 'Красный строитель')]
+    centres = {d2[mid] for _, mid, _ in chains}
+    shortcuts = [{d2[a], d2[b]} for a, _, b in chains]
+    edges[:] = [[a, b] for a, b in edges
+                if a not in centres and b not in centres and {a, b} not in shortcuts]
+    for a, mid, b in chains:
+        edges.extend([[d2[a], d2[mid]], [d2[mid], d2[b]]])
+
+    mcc = {s['n'].replace('ё', 'е'): i for i, s in enumerate(stations) if s['k'] == 'mcc'}
+    start, end = mcc['Кутузовская'], mcc['Хорошево']
+    for name, (lon, lat) in MCC_POINTS.items():
+        if name not in mcc:
+            mcc[name] = len(stations)
+            stations.append({k: stations[start][k] for k in ('c', 'k', 'l', 'lid', 'g', 'code')})
+        stations[mcc[name]].update(n=name, x=lon, y=lat)
+    via = [mcc['Москва-Сити'], mcc['Шелепиха']]
+    edges[:] = [[a, b] for a, b in edges
+                if a not in via and b not in via and {a, b} != {start, end}]
+    edges.extend([[start, via[0]], via, [via[1], end]])
+
+
 def main():
     req = urllib.request.Request(HH_URL, headers={'User-Agent': 'mskatlas-transport/1.0'})
     with urllib.request.urlopen(req, timeout=20) as resp:
@@ -171,6 +231,35 @@ def main():
                 s0 = in_mow[0]
                 mcd_badges.append({'code': code, 'l': name, 'c': color, 'x': s0['x'], 'y': s0['y']})
 
+    correct_rail(stations, edges)
+    hubs, leads = mark_hubs(stations)
+
+    cfg['lc'] = lc
+    cfg['lines'] = lines_out
+    cfg['st'] = stations
+    cfg['e'] = edges
+    cfg['badges'] = mcd_badges
+
+    rl_count, k_m2 = compute_road_load_props(data)
+    cfg['k_m2'] = k_m2
+
+    new_data_line = 'const DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';'
+    new_cfg_line = 'const CFG = ' + json.dumps(cfg, ensure_ascii=False, separators=(',', ':')) + ';'
+
+    updated = html[:m_data.start()] + new_data_line + html[m_data.end():]
+    m_cfg2 = re.search(r'^const CFG = (\{.*?\});$', updated, flags=re.M)
+    updated = updated[:m_cfg2.start()] + new_cfg_line + updated[m_cfg2.end():]
+    TRANSPORT_HTML.write_text(updated, encoding='utf-8', newline='\n')
+    print(
+        f'lines={len(lines_out)}, stations={len(stations)}, edges={len(edges)}, '
+        f'hubs={hubs}, hubLeads={leads}, badges={len(mcd_badges)}, rl={rl_count}'
+    )
+
+
+def mark_hubs(stations):
+    for station in stations:
+        for key in ('hub', 'tr', 'hubLead'):
+            station.pop(key, None)
     hubs = 0
     for i, a in enumerate(stations):
         tr = []
@@ -210,26 +299,7 @@ def main():
         a['hubLead'] = 1
         lead_stations.append(a)
 
-    cfg['lc'] = lc
-    cfg['lines'] = lines_out
-    cfg['st'] = stations
-    cfg['e'] = edges
-    cfg['badges'] = mcd_badges
-
-    rl_count, k_m2 = compute_road_load_props(data)
-    cfg['k_m2'] = k_m2
-
-    new_data_line = 'const DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';'
-    new_cfg_line = 'const CFG = ' + json.dumps(cfg, ensure_ascii=False, separators=(',', ':')) + ';'
-
-    updated = html[:m_data.start()] + new_data_line + html[m_data.end():]
-    m_cfg2 = re.search(r'^const CFG = (\{.*?\});$', updated, flags=re.M)
-    updated = updated[:m_cfg2.start()] + new_cfg_line + updated[m_cfg2.end():]
-    TRANSPORT_HTML.write_text(updated, encoding='utf-8', newline='\n')
-    print(
-        f'lines={len(lines_out)}, stations={len(stations)}, edges={len(edges)}, '
-        f'hubs={hubs}, hubLeads={len(lead_stations)}, badges={len(mcd_badges)}, rl={rl_count}'
-    )
+    return hubs, len(lead_stations)
 
 
 if __name__ == '__main__':

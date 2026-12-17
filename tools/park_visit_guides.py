@@ -15,6 +15,18 @@ def guide_ready(slug):
 
 
 def apply_visit_guide(page, slug):
+    if slug == 'muzey-zapovednik-tsaritsyno':
+        # Show the dated notice until the last affected day ends in Moscow.
+        notice = '''<section class="park-sec" id="holiday-hours" aria-labelledby="holiday-title">
+  <h2 id="holiday-title">Царицыно в новогодние праздники</h2>
+  <p><b>31 декабря 2026 года</b> парк открыт с 06:00 до 22:00. В остальные дни праздников можно гулять с 06:00 до полуночи.</p>
+  <p><b>31 декабря и 1 января</b> Большой дворец, Хлебный и Оперный дома, Третий Кавалерский корпус и оранжереи закрыты. С 2 по 10 января 2027 года они открыты с 10:00 до 18:00. <a href="https://tsaritsyno-museum.ru/the_museum/press-center/news/rezhim-raboty-muzeya-i-parka-v-novogodnie-prazdniki/">Расписание музея и касс</a></p>
+</section>
+<script>if(Date.now()>=Date.parse("2027-01-11T00:00:00+03:00"))document.getElementById("holiday-hours").remove()</script>'''
+        page = re.sub(r'<!--PARK-HOURS-->.*?<!--/PARK-HOURS-->', '', page, flags=re.S)
+        return re.sub(r'(<h1 id="title">.*?</header>)',
+                      lambda m: m[1] + '<!--PARK-HOURS-->' + notice + '<!--/PARK-HOURS-->',
+                      page, count=1, flags=re.S)
     if not guide_ready(slug):
         return page
     guide = GUIDES[slug]

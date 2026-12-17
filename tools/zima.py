@@ -6,6 +6,7 @@ tools/data/winter.json (сверенные с официальными сайт�
 """
 import html, json, math, os, re
 from zg_scheme import scheme_items, km
+from station_notice import station_notice
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 E = lambda s: html.escape(str(s), quote=True)
@@ -197,4 +198,4 @@ def zima_page(head, METRIKA, hubpt):
           'var els=document.querySelectorAll(".zw-map");'
           'if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);draw(e.target)}})},{rootMargin:"300px"});els.forEach(function(e){io.observe(e)})}else els.forEach(draw)});</script>')
     body = body.replace('</main>', '</main>\n' + js, 1)
-    return h.replace('</head>', css + '</head>', 1) + body
+    return station_notice(h.replace('</head>', css + '</head>', 1) + body)
