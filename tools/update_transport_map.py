@@ -107,6 +107,12 @@ D2_POINTS = {'Щукинская': (37.46056, 55.81111),
 # https://ru.wikipedia.org/wiki/Москва-Сити_(станция_МЦК)
 # https://ru.wikipedia.org/wiki/Шелепиха_(станция_МЦК)
 MCC_POINTS = {'Москва-Сити': (37.53222, 55.74722), 'Шелепиха': (37.52556, 55.75750)}
+# 21.12.2026. Platform centres (DMS rounded to 1″, not entrances):
+# https://ru.wikipedia.org/wiki/Фабричная_(платформа)
+# https://ru.wikipedia.org/wiki/Раменское_(платформа)
+# https://ru.wikipedia.org/wiki/Чухлинка_(платформа)
+D3_POINTS = {'Фабричная': (38.20667, 55.57278), 'Раменское': (38.22611, 55.56528)}
+D4_POINTS = {'Чухлинка': (37.76556, 55.73389)}
 
 
 def correct_rail(stations, edges):
@@ -151,6 +157,32 @@ def correct_rail(stations, edges):
     edges[:] = [[a, b] for a, b in edges
                 if a not in via and b not in via and {a, b} != {start, end}]
     edges.extend([[start, via[0]], via, [via[1], end]])
+
+    d3 = {s['n']: i for i, s in enumerate(stations) if s.get('l') == 'МЦД-3' or s.get('c') == '#EA5B04'}
+    if {'Есенинская', 'Фабричная', 'Раменское', 'Ипподром'} <= d3.keys():
+        for name, (lon, lat) in D3_POINTS.items():
+            stations[d3[name]].update(n=name, x=lon, y=lat)
+        d3_fix = {d3['Фабричная'], d3['Раменское']}
+        d3_shortcuts = [{d3['Есенинская'], d3['Ипподром']}, {d3['Есенинская'], d3['Раменское']}]
+        edges[:] = [[a, b] for a, b in edges
+                    if a not in d3_fix and b not in d3_fix and {a, b} not in d3_shortcuts]
+        edges.extend([
+            [d3['Есенинская'], d3['Фабричная']],
+            [d3['Фабричная'], d3['Раменское']],
+            [d3['Раменское'], d3['Ипподром']],
+        ])
+
+    d4 = {s['n']: i for i, s in enumerate(stations) if s.get('l') == 'МЦД-4' or s.get('c') == '#00CC66'}
+    if {'Кусково', 'Чухлинка', 'Нижегородская'} <= d4.keys():
+        for name, (lon, lat) in D4_POINTS.items():
+            stations[d4[name]].update(n=name, x=lon, y=lat)
+        d4_ch = d4['Чухлинка']
+        edges[:] = [[a, b] for a, b in edges
+                    if a != d4_ch and b != d4_ch and {a, b} != {d4['Кусково'], d4['Нижегородская']}]
+        edges.extend([
+            [d4['Кусково'], d4_ch],
+            [d4_ch, d4['Нижегородская']],
+        ])
 
 
 def main():

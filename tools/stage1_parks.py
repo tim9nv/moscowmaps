@@ -58,6 +58,20 @@ def before_map(data, park, center, records):
     # No entrance coordinates are inferred from center, boundary or metro.
     if park.get("entrance"):
         raise ValueError("A verified entrance requires explicit route implementation and source review")
+    entrances = park.get("entrances") or []
+    if entrances:
+        ent_items = "".join(
+            f'<li><strong>{esc(e["name"])}</strong> — {esc(e["landmark"])} '
+            f'<span class="stage1-note">Проверено {esc(e["checked"])} · '
+            f'{source_link(data, e["source"], "OpenStreetMap")}</span></li>'
+            for e in entrances
+        )
+        access_block = (
+            f'<p class="stage1-status">Проверенные входы по картографической выгрузке (проверено {esc(entrances[0]["checked"])}):</p>'
+            f'<ul class="stage1-entrances">{ent_items}</ul>'
+        )
+    else:
+        access_block = '<p class="stage1-status">Вход и маршрут прогулки пока не проверены.</p>'
     toilets = sum(row[2] == "wc" for row in records)
     wc = (f"В выгрузке OpenStreetMap — {toilets} записи; наличие и работа на месте не проверены."
           if toilets else "В выгрузке OpenStreetMap туалеты не найдены; наличие на месте не проверено.")
@@ -67,8 +81,8 @@ def before_map(data, park, center, records):
 </section>
 <section class="stage1-park" aria-labelledby="stage1-access">
 <h2 id="stage1-access">Как попасть</h2><p>{esc(park["approach"])} {source_link(data, park["approach_source"])}.</p>
-<p class="stage1-status">Вход и маршрут прогулки пока не проверены.</p>
-<p><a href="{esc(location)}">Показать парк на карте ↗</a></p><p class="stage1-note">На карте — территория парка.</p>
+{access_block}
+<p><a href="{esc(location)}">Показать парк на карте ↗</a></p><p class="stage1-note">На карте — территория парка{(" и проверенные входы" if entrances else "")}.</p>
 </section>
 <section class="stage1-park" aria-labelledby="stage1-before">
 <h2 id="stage1-before">Перед посещением</h2>
@@ -112,6 +126,7 @@ def build(slugs=None):
     source = (ROOT / "parks.html").read_text(encoding="utf-8")
     park_shapes = json.loads(re.search(r"const PARKS = (.*?);\n", source).group(1))
     selected = slugs or list(data["parks"])
+    entrances_export = {}
     for slug in selected:
         if slug not in data["parks"]:
             raise ValueError(f"Not a pilot: {slug}")
@@ -123,6 +138,35 @@ def build(slugs=None):
             raise ValueError(f"Unexpected park id in {path}")
         source_park = park_shapes[int(park["id"]) - 1]
         config = {"id": park["id"], "slug": slug, "checked": data["checked"]}
+        if park.get("entrances"):
+            resolved = []
+            export_list = []
+            for ent in park["entrances"]:
+                src = data["sources"][ent["source"]]
+                resolved.append({
+                    "id": ent["id"],
+                    "name": ent["name"],
+                    "short": ent["short"],
+                    "lat": ent["lat"],
+                    "lon": ent["lon"],
+                    "checked": ent["checked"],
+                    "description": f'{ent["landmark"]} Проверено {ent["checked"]}.',
+                    "url": src["url"],
+                    "source_title": src["title"],
+                })
+                export_list.append({
+                    "id": ent["id"],
+                    "name": ent["name"],
+                    "short": ent["short"],
+                    "landmark": ent["landmark"],
+                    "lat": ent["lat"],
+                    "lon": ent["lon"],
+                    "checked": ent["checked"],
+                    "sourceTitle": src["title"],
+                    "sourceUrl": src["url"],
+                })
+            config["entrances"] = resolved
+            entrances_export[slug + "/"] = export_list
         if park.get("cofix"):
             cafe = park["cofix"]
             config["cofix"] = {**cafe, "description": cofix_description(data, park, source_park),
@@ -130,11 +174,11 @@ def build(slugs=None):
             if not any(row[:2] == [cafe["lat"], cafe["lon"]] and row[3] == cafe["name"]
                        for row in places["parks"].get(park["id"], [])):
                 raise ValueError("Cofix identity/coordinates changed; review before enrichment")
-        head = marked("head", '<link rel="stylesheet" href="../../assets/stage1-parks.css?v=20261114b">\n'
+        head = marked("head", '<link rel="stylesheet" href="../../assets/stage1-parks.css?v=20261221">\n'
                       + '<script>window.PARK_STAGE1=' + json.dumps(config, ensure_ascii=False).replace("<", "\\u003c") + ';</script>\n'
-                      + '<script defer src="../../assets/stage1-parks.js?v=20261114b"></script>')
+                      + '<script defer src="../../assets/stage1-parks.js?v=20261221"></script>')
         page = page.replace("</head>", head + "\n</head>")
-        page = re.sub(r'(<script defer src="../catalog/catalog.js\?v=)[^"\s]+', r'\g<1>20261114-stage1', page)
+        page = re.sub(r'(<script defer src="../catalog/catalog\.js\?v=)[^"\s]+', r'\g<1>20261221-stage1', page)
         page = re.sub(r'(<p id="intro">).*?(</p>)', lambda m: m[1] + esc(park["intro"]) + m[2], page, count=1, flags=re.S)
         anchor = '  <p id="load-error"'
         if anchor not in page:
@@ -148,6 +192,10 @@ def build(slugs=None):
         page = page.replace(footer, reference(data, park, places["parks"].get(park["id"], []), places["date"], source_park) + "\n" + footer, 1)
         path.write_text(page, encoding="utf-8", newline="\n")
         print(f"Stage-one park: {slug}")
+    if not slugs:
+        export_path = ROOT / "assets/park-entrances.json"
+        export_path.write_text(json.dumps(entrances_export, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"Exported entrances: {export_path.relative_to(ROOT).as_posix()}")
 
 
 if __name__ == "__main__":

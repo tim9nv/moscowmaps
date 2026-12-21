@@ -9,6 +9,12 @@
 .stage1-park dt{font-weight:600}.stage1-park dd{margin:0}
 .stage1-park summary{cursor:pointer;min-height:44px;padding:10px 0}
 .stage1-park a:focus-visible,.stage1-park summary:focus-visible{outline:3px solid #ffd86b;outline-offset:4px}
+.stage1-entrances{margin:10px 0 12px;padding-left:20px}
+.stage1-entrances li{margin:8px 0;line-height:1.5}
+.stage1-return-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 16px;padding:10px 14px;border:1px solid #3a4a80;border-left:3px solid #ffd86b;border-radius:3px;background:#0f1a3c}
+.stage1-return-link{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #ffd86b;border-radius:3px;background:#ffd86b;color:#0b1330!important;font:600 14px/1.1 var(--label,"Fira Sans Extra Condensed",sans-serif);letter-spacing:.04em;text-transform:uppercase;text-decoration:none}
+.stage1-return-link:hover{filter:brightness(1.06)}
+.stage1-return-note{font-size:13.5px;color:var(--muted,#b4c1e4)}
 @media(max-width:580px){
   .stage1-park dl{grid-template-columns:1fr;gap:4px}.stage1-park dd{margin-bottom:12px}
   .topbar .in{display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:nowrap!important;gap:8px;min-width:0}

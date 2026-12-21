@@ -3,14 +3,14 @@
   if (script?.src && !document.querySelector('.atlas-feedback-footer')) {
     const destination = new URL('../feedback.html', script.src);
     if (location.pathname !== destination.pathname) {
-      destination.searchParams.set('page', location.href);
+      destination.searchParams.set('page', location.origin + location.pathname);
       const footer = document.createElement('footer');
       footer.className = 'atlas-feedback-footer';
       const link = document.createElement('a');
       link.href = destination.href;
       link.textContent = 'Сообщить об ошибке';
       link.addEventListener('click', () => {
-        destination.searchParams.set('page', location.href);
+        destination.searchParams.set('page', location.origin + location.pathname);
         link.href = destination.href;
       });
       footer.append(link);

@@ -1036,7 +1036,8 @@ async function load(){
    if(seq!==request)return;
    data=index.parks;sourceDate=index.date
   }
-  const [route,spot]=(location.hash.slice(1)||'vdnh').split('/');
+  const [rawRoute,spot]=(location.hash.slice(1)||'vdnh').split('/');
+  const route=rawRoute==='botanicheskiy-sad-sechenovskogo-universiteta'?'botanicheskiy-sad-pervogo-mgmu-imeni-i-m-sechenova':rawRoute;
   const item=data.find(p=>route==='vdnh'?p.id==='21':p.slug===route);
   if(!item){$('#back').href='./';$('#back b').textContent='К паркам';$('#pending p').textContent='В каталоге нет такой карты. Выберите парк в поиске.';return}
   const out=item.slug.startsWith('z-');

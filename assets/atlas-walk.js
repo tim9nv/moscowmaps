@@ -10,7 +10,15 @@
   const bands = [[15, '#a095db'], [10, '#57aceb'], [5, '#2fdbad']];
   const generations = new WeakMap();
   let pending;
+  let entrancesPromise;
   const tileCache = new Map();
+
+  function loadEntrances() {
+    entrancesPromise ??= fetch(new URL('park-entrances.json?v=20261221', import.meta.url))
+      .then(r => r.ok ? r.json() : {})
+      .catch(() => ({}));
+    return entrancesPromise;
+  }
 
   function meters(a, b) {
     return Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 62550);
@@ -227,7 +235,76 @@
     return value < 1000 ? Math.round(value) + ' м' : (value / 1000).toLocaleString('ru-RU', {maximumFractionDigits: 2}) + ' км';
   }
 
-  function draw({map, group, panel}, net, start) {
+  async function loadPair(pointA, pointB, outline) {
+    pending ??= read('index').then(data => ({...data, available: new Set(data.tiles)}))
+      .catch(error => { pending = null; throw error; });
+    const meta = await pending;
+    const [latScale, lonScale] = meta.scales;
+    const coord = distance => Math.floor(distance / meta.cell);
+    const pad = 450;
+    const minLon = Math.min(pointA[1], pointB[1]) * lonScale - pad;
+    const maxLon = Math.max(pointA[1], pointB[1]) * lonScale + pad;
+    const minLat = Math.min(pointA[0], pointB[0]) * latScale - pad;
+    const maxLat = Math.max(pointA[0], pointB[0]) * latScale + pad;
+    const requests = [];
+    for (let col = coord(minLon); col <= coord(maxLon); col++) {
+      for (let row = coord(minLat); row <= coord(maxLat); row++) {
+        const key = col + '-' + row;
+        if (meta.available.has(key)) requests.push(getTile(key));
+      }
+    }
+    const [west, south, east, north] = meta.area;
+    const park = pointA[1] >= west && pointA[1] <= east && pointA[0] >= south && pointA[0] <= north;
+    return prepare(meta, await Promise.all(requests), park);
+  }
+
+  function reconstructPath(net, start, goal, distances, previous) {
+    let bestNode = -1;
+    let bestTotal = Infinity;
+    const candidates = [
+      [goal.edge.a, goal.ratio * goal.edge.length],
+      [goal.edge.b, (1 - goal.ratio) * goal.edge.length]
+    ];
+    if (goal.edge === start.edge) {
+      const sameDist = Math.abs(goal.ratio - start.ratio) * start.edge.length;
+      return {path: [start.xy, goal.xy], length: sameDist};
+    }
+    for (const [node, tail] of candidates) {
+      const total = distances[node] + tail;
+      if (Number.isFinite(total) && total < bestTotal) {
+        bestTotal = total;
+        bestNode = node;
+      }
+    }
+    if (bestNode === -1) return null;
+    const path = [goal.xy];
+    for (let n = bestNode; n !== -1; n = previous[n]) path.push(net.coords[n]);
+    path.push(start.xy);
+    path.reverse();
+    return {path, length: bestTotal};
+  }
+
+  async function routeTo({point, outline, targetPoint}) {
+    const net = await loadPair(point, targetPoint, outline);
+    const start = snapHouse(net, point, outline);
+    const goal = snap(net, targetPoint);
+    if (!start || !goal) return null;
+    const {distances, previous} = solve(net, start);
+    const result = reconstructPath(net, start, goal, distances, previous);
+    if (!result) return null;
+    return {
+      path: result.path,
+      meters: result.length,
+      straightMeters: meters(start.xy, goal.xy),
+      minutes: Math.max(1, Math.ceil(result.length / metersPerMinute)),
+      startOffset: Math.round(start.offset),
+      goalOffset: Math.round(goal.offset),
+      fromOutline: Boolean(start.fromOutline),
+      timestamp: net.timestamp
+    };
+  }
+
+  function draw({map, group, panel, returnParams}, net, start, verifiedBest) {
     const {distances, previous} = solve(net, start);
     let outer;
     for (const [minutes, color] of bands) {
@@ -241,7 +318,20 @@
       if (Number.isFinite(distances[item[0]]) && (!target || distances[item[0]] < distances[target[0]])) target = item;
     }
     let routeBounds;
-    if (target) {
+    let useVerified = false;
+    if (verifiedBest) {
+      const vGoal = snap(net, [verifiedBest.ent.lat, verifiedBest.ent.lon]);
+      const vRes = vGoal && reconstructPath(net, start, vGoal, distances, previous);
+      if (vRes && (!target || vRes.length < distances[target[0]])) {
+        useVerified = {ent: verifiedBest.ent, slug: verifiedBest.slug, path: vRes.path, length: vRes.length, goalXy: vGoal.xy};
+      }
+    }
+    if (useVerified) {
+      L.polyline(useVerified.path, {color: '#282238', weight: 8, opacity: .92, interactive: false}).addTo(group);
+      routeBounds = L.polyline(useVerified.path, {color: '#ffc268', weight: 4, opacity: 1, interactive: false}).addTo(group).getBounds();
+      L.circleMarker([useVerified.ent.lat, useVerified.ent.lon], {radius: 7, color: '#362a1e', fillColor: '#ffc268', fillOpacity: 1, weight: 2})
+        .bindTooltip('Проверенный вход: ' + useVerified.ent.short).addTo(group);
+    } else if (target) {
       const path = [];
       for (let n = target[0]; n !== -1; n = previous[n]) path.push(net.coords[n]);
       path.push(start.xy);
@@ -254,7 +344,22 @@
     L.circleMarker(start.xy, {radius: 5, color: '#22324c', fillColor: '#fff', fillOpacity: 1, weight: 2})
       .bindTooltip('Начало пути').addTo(group);
     const top = document.createElement('div');
-    if (target) {
+    if (useVerified) {
+      const summary = document.createElement('p');
+      const heading = document.createElement('strong');
+      heading.textContent = 'До входа в парк «Отрадное» · ' + Math.max(1, Math.ceil(useVerified.length / metersPerMinute)) + ' мин';
+      summary.append(heading, document.createElement('br'),
+        describeDistance(useVerified.length) + ' пешком (' + useVerified.ent.short + '). ',
+        'Проверено ' + useVerified.ent.checked + '. ');
+      const parkLink = document.createElement('a');
+      const hash = new URLSearchParams(returnParams || '');
+      hash.set('from', 'rayon');
+      hash.set('ent', useVerified.ent.id);
+      parkLink.href = '../../parks/' + useVerified.slug + '#' + hash.toString();
+      parkLink.textContent = 'Карта парка →';
+      summary.append(parkLink);
+      top.append(summary);
+    } else if (target) {
       const length = distances[target[0]];
       const summary = document.createElement('p');
       const heading = document.createElement('strong');
@@ -333,14 +438,23 @@
     }
     panel.textContent = 'Загружаем пешеходные пути…';
     try {
-      const net = await load(point, outline);
+      const [net, entrances] = await Promise.all([load(point, outline), loadEntrances()]);
       if (!current()) return;
       const start = snapHouse(net, point, outline);
       if (!start) {
         panel.textContent = 'Рядом с этим домом не нашли доступной дорожки в данных. Попробуйте выбрать соседний дом или другой адрес.';
         return;
       }
-      draw(options, net, start);
+      let verifiedBest = null;
+      for (const [slug, items] of Object.entries(entrances || {})) {
+        for (const ent of items) {
+          const d = meters(point, [ent.lat, ent.lon]);
+          if (d <= 2500 && (!verifiedBest || d < verifiedBest.d)) {
+            verifiedBest = {slug, ent, d};
+          }
+        }
+      }
+      draw(options, net, start, verifiedBest);
     } catch {
       if (current()) {
         const retry = document.createElement('button');
@@ -352,5 +466,5 @@
     }
   }
 
-  window.AtlasWalk = {show};
+  window.AtlasWalk = {show, routeTo};
 })();

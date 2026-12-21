@@ -153,12 +153,16 @@ CATS = [('sight', 'Достопримечательности', ('достопр
 used = set(RESERVED); urls = []
 for p in parks:   # первый проход: адреса
     if p['id'] in GUIDES: p['url'] = GUIDES[p['id']]; continue
-    sl = slugify(p['name']) or f'park-{p["id"]}'
-    if sl in used: sl = f'{sl}-{p["id"]}'
+    if p['id'] == '198':
+        sl = 'botanicheskiy-sad-pervogo-mgmu-imeni-i-m-sechenova'
+    else:
+        sl = slugify(p['name']) or f'park-{p["id"]}'
+        if sl in used: sl = f'{sl}-{p["id"]}'
     used.add(sl); p['url'] = f'../{sl}/'; p['slug'] = sl
 for p in parks:
     pid = p['id']
     if pid in GUIDES: p['url'] = GUIDES[pid]; continue
+    if PARKS[int(pid) - 1].get('dup'): continue
     sl = p['slug']
     note_path = Path(REPO, 'tools', 'data', 'park_notes', sl + '.html')
     visit_note = note_path.read_text(encoding='utf-8') if note_path.exists() else ''

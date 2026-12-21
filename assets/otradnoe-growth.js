@@ -128,7 +128,7 @@ function walkingTools() {
     css.rel = 'stylesheet';
     css.href = asset('leaflet/leaflet.css');
     document.head.append(css);
-    dependencies = Promise.all([import('./leaflet/leaflet.js'), import('./atlas-walk.js')]);
+    dependencies = Promise.all([import('./leaflet/leaflet.js'), import('./atlas-walk.js?v=20261221')]);
   }
   return dependencies;
 }
@@ -188,7 +188,7 @@ async function openWalk(link, outline, data) {
     L.circleMarker(point, {radius:5, color:'#fff',fillColor:'#f65f3e',fillOpacity:1, weight:2}).bindTooltip('Выбранный дом').addTo(map);
     const group = L.layerGroup().addTo(map);
     addStation(point, map, dialog).catch(() => {}); // The walking graph also works without station data.
-    await window.AtlasWalk.show({map,group,point,outline,panel,active:()=>dialog.open});
+    await window.AtlasWalk.show({map,group,point,outline,panel,active:()=>dialog.open,returnParams:link.hash.slice(1)});
   } catch (error) {
     panel.textContent = 'Схему не удалось загрузить. Места у дома доступны по ссылке ниже.';
   }

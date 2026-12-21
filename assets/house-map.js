@@ -78,6 +78,9 @@ function clearSelection() {
   highlight.clearLayers();
   ui.card.hidden = true;
   updateHouseLinks();
+  if (!atlasMode && location.hash.includes('p=')) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
   if (neighborhoodMode || atlasMode) ui.map.dispatchEvent(new Event('atlas-house-cleared'));
 }
 
@@ -139,6 +142,15 @@ function showCard(feature, title, districtId, point, cell, address = title) {
     if (address) params.set('address', address);
     updateHouseLinks('#' + params);
   }
+  if (!atlasMode) {
+    const stateParams = new URLSearchParams({p: point.map(value => value.toFixed(6)).join(',')});
+    if (feature && cell) {
+      stateParams.set('id', feature[0]);
+      stateParams.set('cell', cell);
+    }
+    if (address) stateParams.set('address', address);
+    history.replaceState(null, '', '#' + stateParams);
+  }
   ui.card.hidden = false;
   map.invalidateSize({pan: false});
   const shape = feature
@@ -152,7 +164,7 @@ function showCard(feature, title, districtId, point, cell, address = title) {
     icon: L.divIcon({className: 'house-pulse-pin', iconSize: [44, 44], iconAnchor: [22, 22]})
   }));
   if (neighborhoodMode || atlasMode) {
-    const outline = atlasMode && feature ? shape.getLatLngs().map(polygon =>
+    const outline = feature ? shape.getLatLngs().map(polygon =>
       polygon[0].map(vertex => [vertex.lat, vertex.lng])) : undefined;
     ui.map.dispatchEvent(new CustomEvent('atlas-house-selected', {detail: {map, point, cell, id: feature?.[0], title, outline}}));
   }

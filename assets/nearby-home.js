@@ -27,6 +27,28 @@ let renderSequence = 0;
 let selected;
 let pendingSelection;
 let mapLayers;
+let routeLayer;
+let walkLoader;
+
+function loadWalkModule() {
+  walkLoader ??= import(new URL('./atlas-walk.js?v=20261221', import.meta.url).href)
+    .then(() => window.AtlasWalk)
+    .catch(err => { walkLoader = undefined; throw err; });
+  return walkLoader;
+}
+
+function houseHash(current, extra = {}) {
+  const params = new URLSearchParams({p: current.point.map(v => v.toFixed(6)).join(',')});
+  if (current.id && current.cell) {
+    params.set('id', current.id);
+    params.set('cell', current.cell);
+  }
+  if (current.title) params.set('address', current.title);
+  for (const [k, v] of Object.entries(extra)) {
+    if (v) params.set(k, v);
+  }
+  return '#' + params.toString();
+}
 
 async function json(name) {
   const response = await fetch(new URL(name, import.meta.url));
@@ -36,8 +58,9 @@ async function json(name) {
 
 function loadPlaces() {
   request ??= Promise.all([
-    json('./nearby-home.json?v=20261129-environment'),
-    json('./district-parks.json?v=20261122')
+    json('./nearby-home.json?v=20261221'),
+    json('./district-parks.json?v=20261221'),
+    json('./park-entrances.json?v=20261221').catch(() => ({}))
   ]).catch(error => {
     request = undefined;
     throw error;
@@ -90,13 +113,26 @@ function nearestDistinct(places, placeKey, limit, meters, home, map) {
   }).slice(0, limit);
 }
 
-function aroundHome(index, parks, home, map, meters) {
+function aroundHome(index, parks, entrances, home, map, meters) {
   const stations = index.stations.map(([lon, lat, kind, name]) => ({
     name, point: [lat, lon], kind, label: stationLabels[kind]
   }));
   const green = parks.flatMap(([name, slug, , rings]) => {
+    const verified = entrances?.[slug];
+    if (Array.isArray(verified) && verified.length) {
+      const ent = verified
+        .map(item => ({...item, d: map.distance(home, [item.lat, item.lon])}))
+        .sort((a, b) => a.d - b.d)[0];
+      return [{
+        name,
+        point: [ent.lat, ent.lon],
+        url: 'parks/' + slug,
+        verifiedEntrance: ent,
+        label: 'Проверенный вход: ' + ent.short + ' (проверено ' + ent.checked + ')'
+      }];
+    }
     const point = closestBoundary(rings, home);
-    return point ? [{name, point, url: 'parks/' + slug, label: 'Ближайшая граница парка'}] : [];
+    return point ? [{name, point, url: 'parks/' + slug, label: 'Ближайшая граница парка (вход не проверен)'}] : [];
   });
   const sites = [...index.ecology, neva, ...ECO_ADDITIONAL_SITES].map(site => ({
     name: site.n,
@@ -123,7 +159,55 @@ function walkingRoute(home, destination) {
   return url.href;
 }
 
-function popupContent(place, kind, home) {
+function showParkRoute(place, current, summaryBox, button) {
+  const map = current.map;
+  routeLayer?.clearLayers();
+  routeLayer ??= L.layerGroup().addTo(map);
+  button.disabled = true;
+  summaryBox.hidden = false;
+  summaryBox.textContent = 'Строим пеший маршрут до входа…';
+  loadWalkModule()
+    .then(walk => walk.routeTo({point: current.point, outline: current.outline, targetPoint: place.point}))
+    .then(result => {
+      if (current !== selected) return;
+      if (!result) {
+        summaryBox.replaceChildren('Не удалось построить путь по дорожкам. ', link('Открыть в Яндекс Картах ↗', walkingRoute(current.point, place.point)));
+        return;
+      }
+      L.polyline(result.path, {color: '#282238', weight: 8, opacity: .92, interactive: false}).addTo(routeLayer);
+      const line = L.polyline(result.path, {color: '#ffc268', weight: 4, opacity: 1, interactive: false}).addTo(routeLayer);
+      const pin = L.circleMarker(place.point, {radius: 7, color: '#362a1e', fillColor: '#ffc268', fillOpacity: 1, weight: 2})
+        .bindTooltip('Проверенный вход: ' + place.verifiedEntrance.short, {direction: 'bottom', offset: [0, 10]}).addTo(routeLayer);
+      svgMap.scrollIntoView({block: 'nearest'});
+      map.invalidateSize({pan: false});
+      map.fitBounds(line.getBounds(), {padding: [36, 36], maxZoom: 17, animate: false});
+      pin.openTooltip();
+      const head = document.createElement('strong');
+      head.textContent = `${place.name} — ${result.minutes} мин пешком (${distanceLabel(result.meters)})`;
+      const meta = document.createElement('p');
+      meta.textContent = `Вход: ${place.verifiedEntrance.short}. ${place.verifiedEntrance.landmark} Скорость 4,5 км/ч, без светофоров.`;
+      const src = document.createElement('p');
+      src.className = 'nearby-route-meta';
+      src.append(`Проверено ${place.verifiedEntrance.checked} · `, link('OpenStreetMap', place.verifiedEntrance.sourceUrl));
+      const links = document.createElement('div');
+      links.className = 'nearby-actions';
+      const parkLink = link('Карта парка →', place.url + houseHash(current, {ent: place.verifiedEntrance.id}));
+      parkLink.className = 'nearby-action';
+      const yxLink = link('Яндекс Карты ↗', walkingRoute(current.point, place.point));
+      yxLink.className = 'nearby-action';
+      links.append(parkLink, yxLink);
+      summaryBox.replaceChildren(head, meta, src, links);
+    })
+    .catch(() => {
+      if (current !== selected) return;
+      summaryBox.replaceChildren('Сеть дорожек недоступна. ', link('Открыть в Яндекс Картах ↗', walkingRoute(current.point, place.point)));
+    })
+    .finally(() => {
+      button.disabled = false;
+    });
+}
+
+function popupContent(place, kind, home, current) {
   const content = document.createElement('div');
   const name = document.createElement('strong');
   name.textContent = place.name;
@@ -139,7 +223,15 @@ function popupContent(place, kind, home) {
   if (kind === 'station' || services[kind]) {
     content.append(link('Пеший маршрут в Яндекс Картах', walkingRoute(home, place.point)));
   } else if (place.url) {
-    content.append(link('Карта и сведения о парке', place.url));
+    const hash = place.verifiedEntrance
+      ? houseHash(current, {ent: place.verifiedEntrance.id})
+      : houseHash(current);
+    content.append(link('Карта и сведения о парке', place.url + hash));
+    if (place.verifiedEntrance) {
+      const meta = document.createElement('p');
+      meta.append('Источник входа: ', link('OpenStreetMap', place.verifiedEntrance.sourceUrl));
+      content.append(meta);
+    }
   } else if (place.record) {
     for (const [heading, value] of [['Объект', place.record.status], ['Обращения', place.record.appeal],
       ['Отзывы', place.record.reports], ['Проверки', place.record.check], ['Транспорт', place.record.neighborhood]]) {
@@ -161,7 +253,7 @@ function link(text, href) {
   return anchor;
 }
 
-function renderGroup(kind, places, home) {
+function renderGroup(kind, places, home, current) {
   const group = groups[kind] || services[kind];
   const section = document.createElement('section');
   section.className = 'nearby-group';
@@ -178,7 +270,7 @@ function renderGroup(kind, places, home) {
   const items = document.createElement('ul');
   for (const place of places) {
     const marker = L.circleMarker(place.point, {radius: 8, color: '#fff', weight: 2,
-      fillColor: group.color, fillOpacity: 1}).bindPopup(popupContent(place, kind, home), {maxHeight: 230});
+      fillColor: group.color, fillOpacity: 1}).bindPopup(popupContent(place, kind, home, current), {maxHeight: 230});
     mapLayers.addLayer(marker);
     const item = document.createElement('li');
     const button = document.createElement('button');
@@ -190,6 +282,10 @@ function renderGroup(kind, places, home) {
       const address = document.createElement('small');
       address.textContent = place.address;
       name.append(address);
+    } else if (kind === 'park') {
+      const sub = document.createElement('small');
+      sub.textContent = place.label;
+      name.append(sub);
     }
     const distance = document.createElement('small');
     distance.textContent = distanceLabel(place.distance);
@@ -204,6 +300,26 @@ function renderGroup(kind, places, home) {
       action.className = 'nearby-action';
       action.setAttribute('aria-label', 'Пеший маршрут: ' + place.name);
       item.append(action);
+    } else if (kind === 'park' && place.verifiedEntrance) {
+      const actions = document.createElement('div');
+      actions.className = 'nearby-actions';
+      const routeBtn = document.createElement('button');
+      routeBtn.type = 'button';
+      routeBtn.className = 'nearby-route-btn';
+      routeBtn.textContent = 'Пеший маршрут';
+      const summaryBox = document.createElement('div');
+      summaryBox.className = 'nearby-route-summary';
+      summaryBox.hidden = true;
+      summaryBox.setAttribute('role', 'status');
+      routeBtn.onclick = () => showParkRoute(place, current, summaryBox, routeBtn);
+      const parkPage = link('Карта парка', place.url + houseHash(current, {ent: place.verifiedEntrance.id}));
+      parkPage.className = 'nearby-action';
+      actions.append(routeBtn, parkPage);
+      item.append(actions, summaryBox);
+    } else if (kind === 'park' && place.url) {
+      const parkPage = link('Карта парка', place.url + houseHash(current));
+      parkPage.className = 'nearby-action';
+      item.append(parkPage);
     }
     items.append(item);
   }
@@ -235,11 +351,12 @@ async function render() {
   serviceSource.hidden = true;
   ecologyNote.hidden = view !== 'overview';
   method.textContent = view === 'overview'
-    ? 'Расстояния по прямой. Для парков показана ближайшая граница.'
+    ? 'Для парков с проверенным входом доступен пеший маршрут по дорожкам. Для остальных показана ближайшая граница.'
     : 'Расстояния по прямой. По ссылке можно построить пеший маршрут в Яндекс Картах.';
   status.textContent = 'Подбираем места рядом…';
   list.replaceChildren();
   mapLayers?.clearLayers();
+  routeLayer?.clearLayers();
   mapLayers ??= L.layerGroup().addTo(map);
   const meters = Number(radiusInput.value) * 1000;
   setLegend(view);
@@ -258,11 +375,11 @@ async function render() {
         data.dates.join(', ') + '. Список может быть неполным. В нём есть частные учреждения.';
       serviceSource.hidden = false;
     } else {
-      const [index, parks] = await loadPlaces();
+      const [index, parks, entrances] = await loadPlaces();
       if (run !== renderSequence) return;
-      places = aroundHome(index, parks, point, map, meters);
+      places = aroundHome(index, parks, entrances, point, map, meters);
     }
-    list.replaceChildren(...Object.entries(places).map(([kind, items]) => renderGroup(kind, items, point)));
+    list.replaceChildren(...Object.entries(places).map(([kind, items]) => renderGroup(kind, items, point, current)));
     const bounds = L.latLngBounds([point, ...Object.values(places).flat().map(place => place.point)]);
     map.invalidateSize({pan: false});
     map.fitBounds(bounds, {maxZoom: 16, padding: [40, 40], animate: false});
@@ -292,6 +409,7 @@ svgMap.addEventListener('atlas-house-cleared', () => {
   filters.hidden = true;
   results.hidden = true;
   mapLayers?.clearLayers();
+  routeLayer?.clearLayers();
 });
 radiusInput.addEventListener('change', render);
 category.addEventListener('change', render);

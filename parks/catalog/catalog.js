@@ -133,13 +133,25 @@ async function renderPark(park) {
       geometry: { type: "MultiLineString", coordinates: lines.map(line => line.map(([lat, lon]) => [lon, lat])) } });
   }
   // Что есть в парке: tools/extract_park_places.py -> places.json (OpenStreetMap)
-  const LABELS = { sight: ["Достопримечательности", "★", "#8a3b2e"], museum: ["Музеи", "М", "#694477"], view: ["Смотровые", "◉", "#245f91"], art: ["Скульптуры", "С", "#7a5a2e"],
+  const LABELS = { entrance: ["Входы", "В", "#87491f"], sight: ["Достопримечательности", "★", "#8a3b2e"], museum: ["Музеи", "М", "#694477"], view: ["Смотровые", "◉", "#245f91"], art: ["Скульптуры", "С", "#7a5a2e"],
     food: ["Кафе", "К", "#87491f"], play: ["Детские площадки", "Д", "#406428"], wc: ["Туалеты", "WC", "#4d5a5a"], water: ["Вода", "В", "#2f6fa8"] };
   let places = [], placesDate = "";
   try {
     const all = await read("places.json", "json");
     placesDate = all.date;
     places = (all.parks[park.id] || []).map(([lat, lon, category, name], i) => ({ id: "p" + i, name, category, lat, lon }));
+    if (stage1 && Array.isArray(pilot.entrances) && pilot.entrances.length) {
+      const verified = pilot.entrances.map((e, i) => ({
+        id: "ent" + i,
+        name: e.name,
+        category: "entrance",
+        lat: e.lat,
+        lon: e.lon,
+        description: e.description,
+        url: e.url
+      }));
+      places = [...verified, ...places];
+    }
     if (stage1 && pilot.cofix) {
       const cafe = pilot.cofix;
       const place = places.find(item => item.name === cafe.name && item.lat === cafe.lat && item.lon === cafe.lon && item.category === "food");

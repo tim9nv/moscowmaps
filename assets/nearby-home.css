@@ -14,8 +14,18 @@
 .nearby-item small { flex: none; color: var(--muted); }
 .nearby-item span small { display: block; overflow-wrap: anywhere; }
 .nearby-action { display: inline-flex; align-items: center; min-height: 44px; margin-left: 0; font-size: 14px; }
+.nearby-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.nearby-route-btn { min-height: 44px; padding: 0 13px; border: 1px solid #ffd86b; border-radius: 3px; background: #ffd86b; color: #0b1330; font: 600 13.5px/1.1 var(--label, "Fira Sans Extra Condensed", sans-serif); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.nearby-route-btn:hover { filter: brightness(1.06); }
+.nearby-route-btn:disabled { opacity: .65; cursor: wait; }
+.nearby-route-summary { margin: 8px 0 6px; padding: 10px 12px; border: 1px solid #3a4a80; border-left: 3px solid #ffd86b; border-radius: 3px; background: #0f1a3c; font-size: 13.5px; line-height: 1.45; }
+.nearby-route-summary p { margin: 4px 0 0; }
+.nearby-route-meta { color: var(--muted); font-size: 12.5px; }
 .nearby-sources { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 14px; }
 .nearby-home .leaflet-popup-content { max-width: calc(100vw - 120px); overflow-wrap: anywhere; }
+.nearby-home .leaflet-tooltip-pane { z-index: 900 !important; }
+.nearby-home .leaflet-tooltip { max-width: min(260px, calc(100vw - 64px)); white-space: normal; text-align: center; background: #0f1a3c; color: #f2f5ff; border: 1px solid #ffd86b; box-shadow: 0 6px 18px rgba(0, 0, 0, .55); }
+.nearby-home .leaflet-tooltip-bottom::before { border-bottom-color: #ffd86b; }
 .nearby-home .leaflet-popup-content a { color: #244b7b; }
 #nearby-status:empty { display: none; }
 @media (min-width: 761px) {

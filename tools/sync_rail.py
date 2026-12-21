@@ -12,7 +12,7 @@ from shapely.geometry import Point, shape
 
 from build_atlas_layers import constant, rail_network, read_json
 from build_sun_map_data import KIND_MAP, lonlat_to_xy
-from update_transport_map import D2_POINTS, MCC_POINTS, correct_rail, mark_hubs
+from update_transport_map import D2_POINTS, D3_POINTS, D4_POINTS, MCC_POINTS, correct_rail, mark_hubs
 
 ROOT = Path(__file__).resolve().parents[1]
 ATLAS = 'assets/atlas.js'
@@ -21,9 +21,10 @@ SOURCES = (
     ', <a href="https://transport.mos.ru/mostrans/oplata_proezda/ticket_rules">МЦК</a>'
     ' и <a href="https://transport.mos.ru/mostrans/all_news/132110">название «Москва-Сити»</a>.'
     ' Координаты платформ взяты из справочных статей о станциях '
-    + ', '.join(f'<a href="https://ru.wikipedia.org/wiki/{s}_(платформа)">{s}</a>' for s in D2_POINTS)
+    + ', '.join(f'<a href="https://ru.wikipedia.org/wiki/{s}_(платформа)">{s}</a>'
+                for s in (*D2_POINTS, *D3_POINTS, *D4_POINTS))
     + ', ' + ', '.join(f'<a href="https://ru.wikipedia.org/wiki/{s}_(станция_МЦК)">{s}</a>' for s in MCC_POINTS)
-    + '. Схема и расчёт до выбранной станции обновлены 17 декабря 2026 года.'
+    + '. Схема и расчёт до выбранной станции обновлены 21 декабря 2026 года.'
     ' Районные баллы, охват и время до центра рассчитаны по прежней сети.'
 )
 
@@ -77,6 +78,49 @@ def district_page(page, stations):
     return out
 
 
+def drop_legacy_kakhovskaya(rail):
+    """Remove the 3 duplicated legacy Kakhovskaya stations from METRO without touching BKL."""
+    names = {'Каширская', 'Варшавская', 'Каховская'}
+    candidates = {i for i, s in enumerate(rail['s'])
+                  if s[2] == '#88CDCF' and s[3] == 'metro' and s[4] in names}
+    if len(candidates) <= 3:
+        return 0
+    adj = {i: set() for i in candidates}
+    external = {i: False for i in candidates}
+    for a, b in rail['e']:
+        if a in candidates:
+            if b in candidates:
+                adj[a].add(b)
+            else:
+                external[a] = True
+        if b in candidates:
+            if a in candidates:
+                adj[b].add(a)
+            else:
+                external[b] = True
+    seen, drop = set(), set()
+    for node in sorted(candidates):
+        if node in seen:
+            continue
+        comp, stack = set(), [node]
+        while stack:
+            cur = stack.pop()
+            if cur in comp:
+                continue
+            comp.add(cur)
+            stack.extend(adj[cur] - comp)
+        seen |= comp
+        if not any(external[x] for x in comp):
+            drop |= comp
+    if len(drop) != 3:
+        raise ValueError(f'Unexpected legacy Kakhovskaya candidates: {drop} ({external})')
+    keep_idx = [i for i in range(len(rail['s'])) if i not in drop]
+    remap = {old: new for new, old in enumerate(keep_idx)}
+    rail['s'] = [rail['s'][i] for i in keep_idx]
+    rail['e'] = [[remap[a], remap[b]] for a, b in rail['e'] if a not in drop and b not in drop]
+    return len(drop)
+
+
 def main():
     shapes = {f['properties']['n']: shape(f['geometry']).buffer(0)
               for f in read_json('tools/data/districts.json')['features']}
@@ -86,12 +130,14 @@ def main():
         raise ValueError(f'Check station boundaries before updating: {targets}')
     if not all(shapes['Пресненский'].covers(Point(xy)) for xy in MCC_POINTS.values()):
         raise ValueError('Check MCC district boundaries')
+    if not shapes['Нижегородский'].covers(Point(D4_POINTS['Чухлинка'])):
+        raise ValueError('Check Chukhlinka district boundary')
 
     data = constant(ATLAS, 'DATA')
     districts = {}
     for f in data['features']:
         p = f['properties']
-        if p['n'] not in (*targets.values(), 'Пресненский'):
+        if p['n'] not in (*targets.values(), 'Пресненский', 'Нижегородский'):
             continue
         rows = [s for s in p['tr']['st'] if not (
             s[1] == 'mcd' and s[0] in (*targets, 'Покровское-Стрешнево'))]
@@ -102,6 +148,9 @@ def main():
         if p['n'] == 'Пресненский':
             rows = [s for s in rows if not (s[1] == 'mcc' and s[0] in MCC_POINTS)]
             rows.extend([name, 'mcc', ['МЦК']] for name in MCC_POINTS)
+        if p['n'] == 'Нижегородский':
+            rows = [s for s in rows if not (s[1] == 'mcd' and s[0] == 'Чухлинка')]
+            rows.append(['Чухлинка', 'mcd', ['МЦД-4']])
         districts[p['n']] = sorted(rows, key=lambda x: x[0])
 
     for file in ('transport.html', 'roads.html'):
@@ -112,10 +161,13 @@ def main():
 
         def update(text):
             text = replace_constant(replace_constant(text, 'DATA', info), 'CFG', cfg)
-            if SOURCES not in text:
-                marker = ' Границы районов — OpenStreetMap. Время в пути рассчитано по модели.'
-                if text.count(marker) != 1:
-                    raise ValueError('Check transport source note')
+            marker = ' Границы районов — OpenStreetMap. Время в пути рассчитано по модели.'
+            if text.count(marker) != 1:
+                raise ValueError('Check transport source note')
+            prior = re.search(r' Уточнены <a href="https://transport\.mos\.ru/mostrans/all_news/118988">.*?по прежней сети\.', text)
+            if prior:
+                text = text[:prior.start()] + SOURCES + text[prior.end():]
+            else:
                 text = text.replace(marker, SOURCES + marker)
             return text
 
@@ -128,6 +180,7 @@ def main():
                      lid='', g='', code='') for x, y, c, kind, n in rail['s']]
     correct_rail(stations, rail['e'])
     rail['s'] = [[s[k] for k in ('x', 'y', 'c', 'k', 'n')] for s in stations]
+    drop_legacy_kakhovskaya(rail)
     sync_districts(data, districts, 'tr')
     edit(ATLAS, lambda text: replace_constant(replace_constant(text, 'DATA', data), 'METRO', rail))
 
