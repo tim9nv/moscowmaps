@@ -328,4 +328,34 @@
   if (new URLSearchParams(location.search).get("mode") === "timemachine") {
     setMode("timemachine");
   }
+
+  const navTm = document.querySelector('.topbar .tabs a.nav-tm');
+  if (navTm) {
+    navTm.addEventListener("click", e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      if (stage.hidden) {
+        e.preventDefault();
+        const u = new URL(location.href);
+        u.searchParams.set("mode", "timemachine");
+        try { history.replaceState(null, "", u.pathname + u.search); } catch {}
+        setMode("timemachine");
+      }
+    });
+  }
+
+  const backBtn = document.getElementById("hm-back");
+  if (backBtn) {
+    backBtn.addEventListener("click", e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      if (history.length > 1 && document.referrer) {
+        try {
+          const ref = new URL(document.referrer);
+          if (ref.origin === location.origin && ref.href !== location.href) {
+            e.preventDefault();
+            history.back();
+          }
+        } catch {}
+      }
+    });
+  }
 })();

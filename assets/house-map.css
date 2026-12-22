@@ -8,10 +8,18 @@
   color-scheme: dark;
   --bg: #070d22;
   --panel: #0f1a3c;
+  --surface: #0f1a3c;
   --text: #f2f5ff;
+  --fg: #f2f5ff;
   --muted: #b4c1e4;
   --line: #334476;
   --accent: #ffd86b;
+  --nav-bg: #0a1230;
+  --nav-fg: #f2f5ff;
+  --nav-muted: #b4c1e4;
+  --nav-line: #1f2d5c;
+  --nav-hover: #16244d;
+  --nav-accent: #ffd86b;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -27,6 +35,126 @@ button { cursor: pointer; }
 .house-header .brand { gap: 8px; color: var(--text); font-family: Literata, Georgia, serif; text-decoration: none; }
 .house-header nav a { font-size: 14px; color: var(--muted); min-height: 38px; display: inline-flex; align-items: center; }
 @media (pointer: coarse) { .house-header nav a { min-height: 44px; } }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgb(10 18 48 / 92%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--nav-line);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.topbar.atlas-nav-compact {
+  background: #0a1230;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.topbar.atlas-nav-compact .tabs {
+  background: #0a1230;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.topbar .in {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+}
+.topbar .brand {
+  font-size: 0;
+  gap: 0;
+  flex: none;
+  color: var(--nav-fg);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.topbar .brand i {
+  width: 32px;
+  height: 32px;
+  display: inline-block;
+  flex: none;
+  background: url("logo.svg?v=2") center/contain no-repeat;
+}
+.topbar .tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+  flex: 1 1 auto;
+  margin-left: 0;
+}
+.topbar .tabs::-webkit-scrollbar { display: none; }
+.topbar .tabs a {
+  color: var(--nav-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .15s;
+}
+.topbar .tabs a:focus-visible { outline: 2px solid var(--nav-accent); outline-offset: 1px; }
+.topbar .go-out {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 6px;
+  padding: 8px 14px;
+  border: 1.5px solid #ffd86b;
+  color: #ffd86b;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s ease, color .15s ease;
+}
+.topbar .go-out svg { flex: none; }
+@media (hover: hover) {
+  .topbar .go-out:hover { background: #ffd86b; color: #0b1330; }
+}
+@media (max-width: 600px) {
+  .topbar .go-out { padding: 7px 10px; font-size: 13px; gap: 5px; margin-left: 0; }
+}
+.house-back-row {
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.house-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px 6px 9px;
+  border: 1px solid #3a4a80;
+  border-radius: 3px;
+  background: rgba(15, 26, 60, .82);
+  color: var(--text);
+  text-decoration: none;
+  font: 600 13.5px/1 var(--label, "Fira Sans Extra Condensed", sans-serif);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.house-back-btn svg { color: var(--accent); flex: none; }
+.house-back-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(255, 216, 107, .1);
+}
+@media (pointer: coarse) {
+  .house-back-btn { min-height: 44px; padding-inline: 14px 16px; }
+}
+@media (max-width: 760px) {
+  .house-back-row { margin-bottom: 6px; }
+}
+@media (forced-colors: active) {
+  .topbar .tabs a[aria-current="page"], .house-back-btn { border: 1px solid ButtonText; }
+}
 main { padding-block: 22px 28px; }
 .house-intro h1 { font: 400 clamp(30px, 4vw, 52px)/1.12 Literata, Georgia, serif; margin: 0; }
 .house-intro p { margin: 12px 0 24px; color: var(--muted); max-width: 78ch; }
