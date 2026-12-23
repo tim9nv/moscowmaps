@@ -158,6 +158,8 @@ body.roads-off .ov-roads{display:none}
 .seg button{font:500 13px/1 var(--label,"Fira Sans Extra Condensed",sans-serif);letter-spacing:.05em;text-transform:uppercase;padding:8px 10px;min-height:36px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--fg);cursor:pointer;transition:border-color .15s,background .15s,color .15s}
 .seg button:hover{border-color:#ffd86b;color:#ffd86b}
 .seg button[aria-pressed="true"]{background:#ffd86b;border-color:#ffd86b;color:#0B1330;font-weight:600}
+.tr-hist-link{display:inline-flex;align-items:center;gap:6px;width:fit-content;margin-top:8px;min-height:36px;padding:7px 12px;border:1px solid #ffd86b;border-radius:3px;background:rgba(255,216,107,.08);color:#ffd86b;font:600 13px/1 var(--label,"Fira Sans Extra Condensed",sans-serif);letter-spacing:.05em;text-transform:uppercase;text-decoration:none;transition:background .15s,color .15s}
+.tr-hist-link:hover{background:#ffd86b;color:#0B1330}
 .tr-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 14px;border-top:1px solid var(--line);background:rgba(10,18,48,.55)}
 .tr-bar{display:flex;flex-wrap:wrap;gap:5px}
 .tr-bar button{font:500 12.5px/1 var(--label,"Fira Sans Extra Condensed",sans-serif);letter-spacing:.05em;text-transform:uppercase;padding:7px 10px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--fg);cursor:pointer}
@@ -252,6 +254,7 @@ body.roads-off .ov-roads{display:none}
       <button type="button" role="tab" data-tab="metro" aria-selected="true">На метро</button>
       <button type="button" role="tab" data-tab="auto" aria-selected="false">На автомобиле</button>
     </div>
+    <a class="tr-hist-link" href="metro-history.html"><span aria-hidden="true">▶</span> История метро 1935–2026</a>
   </header>
   <div class="seg" id="tr-modes" role="group" aria-label="Показатель карты"></div>
   <section class="filt" id="flt" aria-label="Фильтр районов"></section>
