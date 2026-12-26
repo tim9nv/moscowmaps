@@ -206,9 +206,9 @@ body.roads-off .ov-roads{display:none}
 <!-- /Yandex.Metrika counter -->
 <link rel="stylesheet" href="assets/map-controls.css?v=20261215b">
 <link rel="stylesheet" href="assets/leaflet/leaflet.css">
-<link rel="stylesheet" href="assets/future-transport.css?v=20261226b">
+<link rel="stylesheet" href="assets/future-transport.css?v=20261226c">
 <script defer src="assets/leaflet/leaflet.js?v=20261205b"></script>
-<script type="module" src="assets/future-transport.js?v=20261226b"></script>
+<script type="module" src="assets/future-transport.js?v=20261226c"></script>
 <meta property="og:title" content="Будущее метро и МЦД Москвы 2027–2035 — карта станций и цен">
 <meta property="og:description" content="Новые станции метро, МЦД и ВСМ-1 на 2027–2035 годы на реальных улицах Москвы: круги пешей доступности, цены ₽/м² по районам, расчёт пути и дороги.">
 <meta property="og:url" content="https://www.mskatlas.ru/transport.html">
@@ -256,49 +256,30 @@ body.roads-off .ov-roads{display:none}
 
 <div class="wrap">
   <header>
-    <h1 id="tr-h1">Будущее метро и МЦД</h1>
-    <p class="lede" id="tr-lede">Новые станции 2027–2035 на реальных улицах, круги 10 и 15 мин пешком и эффект для цены района.</p>
+    <h1 id="tr-h1">Будущее метро</h1>
+    <p class="lede" id="tr-lede">Новые станции до 2035 года — нажмите на точку на карте, чтобы увидеть путь пешком и цены рядом.</p>
     <div class="trsw" id="tr-tab-switch" role="tablist" aria-label="Режим раздела Транспорт">
-      <button type="button" role="tab" data-tab="future" aria-selected="true">Будущее 2027–2035</button>
-      <button type="button" role="tab" data-tab="metro" aria-selected="false">До вашей станции</button>
-      <button type="button" role="tab" data-tab="auto" aria-selected="false">Авто / дороги</button>
+      <button type="button" role="tab" data-tab="future" aria-selected="true">Будущее метро</button>
+      <button type="button" role="tab" data-tab="metro" aria-selected="false">До моей станции</button>
+      <button type="button" role="tab" data-tab="auto" aria-selected="false">На машине</button>
     </div>
-    <a class="tr-hist-link" href="metro-history.html"><span aria-hidden="true">▶</span> История метро 1935–2026</a>
   </header>
 
-  <section class="ft-controls" id="ft-controls" aria-label="Фильтры будущих станций">
+  <section class="ft-controls" id="ft-controls" aria-label="Поиск и фильтр">
     <div class="ft-search-wrap">
-      <input id="ft-search" type="search" placeholder="Найти станцию, старое название или район…" autocomplete="off" aria-label="Поиск будущей станции или района">
+      <input id="ft-search" type="search" placeholder="Найти станцию или район…" autocomplete="off" aria-label="Поиск будущей станции или района">
       <div class="ft-suggest" id="ft-suggest" hidden></div>
     </div>
-    <div class="ft-ctrl-row">
-      <div class="ft-ctrl-lbl">Горизонт ввода <span id="ft-horizon-note">вся программа 2027–2035</span></div>
-      <div class="ft-years" id="ft-years" role="group" aria-label="Год запуска"></div>
+    <div class="ft-filter" id="ft-filter" role="group" aria-label="Что показать на карте">
+      <button type="button" data-f="all" aria-pressed="true">Все планы</button>
+      <button type="button" data-f="building" aria-pressed="false">Строят сейчас</button>
+      <button type="button" data-f="mcd" aria-pressed="false">МЦД</button>
     </div>
-    <div class="ft-ctrl-row">
-      <div class="ft-ctrl-lbl">Статус и слои</div>
-      <div class="ft-toggles" role="group" aria-label="Статусы строек">
-        <button type="button" class="ft-pill" id="ft-st-building" aria-pressed="true">Строится</button>
-        <button type="button" class="ft-pill is-design" id="ft-st-design" aria-pressed="true">Проект / АИП</button>
-        <button type="button" class="ft-pill is-plan" id="ft-st-plan" aria-pressed="true">Планы 2035</button>
-      </div>
-      <div class="ft-toggles" role="group" aria-label="Типы линий">
-        <button type="button" class="ft-pill" id="ft-tog-metro" aria-pressed="true">Метро</button>
-        <button type="button" class="ft-pill" id="ft-tog-mcd" aria-pressed="true">МЦД</button>
-        <button type="button" class="ft-pill" id="ft-tog-existing" aria-pressed="true">Действ. сеть</button>
-      </div>
-    </div>
-    <div class="ft-ctrl-row">
-      <div class="ft-ctrl-lbl">Подложка районов</div>
-      <div class="ft-underlays" id="ft-underlays" role="group" aria-label="Раскраска районов">
-        <button type="button" class="ft-pill" data-u="impact" aria-pressed="true">Эффект района</button>
-        <button type="button" class="ft-pill" data-u="prices" aria-pressed="false">Цены ₽/м²</button>
-        <button type="button" class="ft-pill" data-u="streets" aria-pressed="false">Только улицы</button>
-      </div>
-    </div>
+    <label class="ft-prices-row"><input type="checkbox" id="ft-prices-chk"> <span>Показать цены ₽/м² по районам</span></label>
   </section>
 
   <section class="ft-card" id="ft-card" aria-live="polite"></section>
+  <a class="ft-hist-subtle" id="ft-hist-subtle" href="metro-history.html">История метро 1935–2026 →</a>
 
   <div class="seg" id="tr-modes" role="group" aria-label="Показатель карты" hidden></div>
   <section class="filt" id="flt" aria-label="Фильтр районов" hidden></section>
@@ -322,7 +303,6 @@ body.roads-off .ov-roads{display:none}
         <div id="ft-map" class="ft-leaflet-map" aria-label="Интерактивная карта будущих станций метро, МЦД и ВСМ-1 Москвы 2027–2035"></div>
         <div class="ft-hover-pill" id="ft-hover-pill" aria-hidden="true" hidden></div>
       </div>
-      <div class="ft-line-strip" id="ft-line-strip" role="group" aria-label="Фильтр по линиям"></div>
       <div class="ft-legend" id="ft-legend"></div>
     </div>
     <div id="tr-d3-stage" hidden>
@@ -346,27 +326,25 @@ body.roads-off .ov-roads{display:none}
     <div><h2 id="h_b"></h2><ol id="best"></ol></div>
   </section>
 
-  <section class="ft-analytics" id="ft-analytics" aria-label="Районы-бенефициары и хронология пусков">
+  <section class="ft-analytics" id="ft-analytics" aria-label="Где появится метро и когда что откроют">
     <div>
       <div class="ft-sec-head">
-        <h2>Главные бенефициары: где появится метро и сколько там сейчас стоит м²</h2>
-        <span>Сравнение медианы вторичного рынка и текущего времени пешком до станции</span>
+        <h2>Где появится метро и сколько там сейчас стоит жильё</h2>
+        <span>Средняя цена квадратного метра и пеший путь до ближайшей станции сейчас</span>
       </div>
       <div class="ft-ben-grid" id="ft-beneficiaries"></div>
     </div>
     <div>
       <div class="ft-sec-head">
-        <h2>Хронология пусков 2027–2035</h2>
-        <span>Нажмите на любую станцию, чтобы открыть её на карте с кругами 10/15 мин пешком</span>
+        <h2>Когда что откроют (2027–2035)</h2>
+        <span>Нажмите на станцию, чтобы найти её на карте с кругами 10 и 15 мин пешком</span>
       </div>
       <div class="ft-tl-grid" id="ft-timeline"></div>
     </div>
-    <div class="ft-mcd5-note">
-      <strong>Что с Подмосковьем, МЦД-5 и ВСМ-1?</strong> Выход метро в <b>Мытищи</b> (КРЛ от «Медведково», «Челобитьево» оставлено в резерве), <b>Балашиху</b> (АПЛ через «Восточный»), <b>Химки / Куркино</b> (ТКЛ) и <b>Красногорск</b> (РАЛ) заложен на второй этап программы — 2031–2035 годы. <b>Филёвская линия в Сколково</b> (5 станций) получила утверждённый проект планировки в июне 2026 года, а <b>центральный участок КСЛ</b> («Волхонка», «Плющиха», «Дорогомиловская») включён в АИП 2026–2031 гг. Центральный подземный тоннель <b>МЦД-5</b> отложен за горизонт 2030 года (город развивает действующие диаметры и пересадки — «Рижская», «Петровско-Разумовская», «Котляково», «Дмитровская», «Серп и Молот»).
-    </div>
     <details class="ft-details">
-      <summary>Источники данных и точность сроков</summary>
-      <p>Программа развития метрополитена до 2035 года сведена по материалам Комплекса градостроительной политики и строительства Москвы (<a href="https://stroi.mos.ru/" target="_blank" rel="noopener">stroi.mos.ru</a>, <a href="https://www.mos.ru/" target="_blank" rel="noopener">mos.ru</a>), Адресной инвестиционной программе (АИП 2026–2031), утверждённому ППТ продления Филёвской линии (июнь 2026), данным Москомархитектуры и справочникам <a href="https://ru.wikipedia.org/" target="_blank" rel="noopener">Википедии</a> / <a href="https://www.moscowmap.ru/" target="_blank" rel="noopener">moscowmap.ru</a>. Действующая сеть (21 линия метро, МЦК и МЦД-1…4) построена по данным справочника HeadHunter и OpenStreetMap со сглаженными траекториями. Медианы цен ₽/м², время пешком и до центра — срез Атласа Москвы (ноябрь 2026). Сроки ввода на 2031–2035 годы являются плановыми и регулярно уточняются городом.</p>
+      <summary>Что с Подмосковьем, МЦД-5 и откуда данные?</summary>
+      <p><strong>Подмосковье и МЦД-5.</strong> Выход метро в <b>Мытищи</b> (оранжевая линия от «Медведково», «Челобитьево» оставлено в резерве), <b>Балашиху</b> (синяя линия через «Восточный»), <b>Химки и Куркино</b> (фиолетовая линия) и <b>Красногорск</b> (Рублёво-Архангельская линия) намечен на этап 2031–2035 годов. <b>Филёвская линия в Сколково</b> (5 станций) получила утверждённый проект планировки в июне 2026 года, а <b>центральный участок жёлтой линии</b> («Волхонка», «Плющиха», «Дорогомиловская») включён в городскую программу строительства 2026–2031. Центральный подземный тоннель <b>МЦД-5</b> отложен за 2030 год — сейчас город обновляет пересадочные вокзалы на действующих диаметрах («Рижская», «Петровско-Разумовская», «Котляково», «Дмитровская», «Серп и Молот»).</p>
+      <p><strong>Источники.</strong> Программа развития метрополитена до 2035 года сведена по материалам Комплекса градостроительной политики и строительства Москвы (<a href="https://stroi.mos.ru/" target="_blank" rel="noopener">stroi.mos.ru</a>, <a href="https://www.mos.ru/" target="_blank" rel="noopener">mos.ru</a>), городской программы строительства 2026–2031, утверждённого проекта планировки Филёвской линии (июнь 2026), данным Москомархитектуры и справочникам <a href="https://ru.wikipedia.org/" target="_blank" rel="noopener">Википедии</a> / <a href="https://www.moscowmap.ru/" target="_blank" rel="noopener">moscowmap.ru</a>. Действующая сеть (21 линия метро, МЦК и МЦД-1…4) построена по справочнику HeadHunter и OpenStreetMap. Цены ₽/м², время пешком и до центра — срез Атласа Москвы (ноябрь 2026). Сроки на 2031–2035 годы плановые и могут уточняться.</p>
     </details>
   </section>
 
@@ -447,8 +425,8 @@ const inner={type:"FeatureCollection",features:F.filter(f=>!OUT.has(f.properties
 const INITIAL_TAB = "future";
 const TAB_META={
   future:{
-    h1:"Будущее метро и МЦД",
-    lede:"Новые станции 2027–2035 на реальных улицах, круги 10 и 15 мин пешком и эффект для цены района.",
+    h1:"Будущее метро",
+    lede:"Новые станции до 2035 года — нажмите на точку на карте, чтобы увидеть путь пешком и цены рядом.",
     modes:[],
     layers:[],
     searchPh:"",
@@ -1023,6 +1001,7 @@ function renderTabControls(){
   });
   const ftCtrl=document.getElementById("ft-controls");
   const ftCard=document.getElementById("ft-card");
+  const ftHistSubtle=document.getElementById("ft-hist-subtle");
   const ftStage=document.getElementById("ft-map-stage");
   const ftAn=document.getElementById("ft-analytics");
   const d3Stage=document.getElementById("tr-d3-stage");
@@ -1034,6 +1013,7 @@ function renderTabControls(){
   const trSrc=document.getElementById("tr-src-wrap");
   if(ftCtrl)ftCtrl.hidden=!isFuture;
   if(ftCard)ftCard.hidden=!isFuture;
+  if(ftHistSubtle)ftHistSubtle.hidden=!isFuture;
   if(ftStage)ftStage.hidden=!isFuture;
   if(ftAn)ftAn.hidden=!isFuture;
   if(d3Stage)d3Stage.hidden=isFuture;
