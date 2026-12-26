@@ -121,7 +121,7 @@ function atlasMapControls(svg, features, projection, parks = []) {
       if (e.key === 'Escape' && container.classList.contains('atlas-map-fs') && !document.fullscreenElement) setFs(false);
     });
     controls.append(fsBtn);
-    container.insertBefore(controls, node);
+    (node.parentNode || container).insertBefore(controls, node);
   }
   let hovered = false;
   container.addEventListener('pointerenter', () => { hovered = true; });
