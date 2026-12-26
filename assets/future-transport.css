@@ -151,9 +151,10 @@ body.tab-future .atlas-zoom-hint {
   border-radius: 50%;
   flex: none;
 }
-.ft-suggest i.is-hub {
-  border-radius: 1px;
-  transform: rotate(45deg);
+.ft-suggest i.is-mcd {
+  border-radius: 2px;
+  width: 12px;
+  height: 7px;
 }
 .ft-suggest small {
   margin-left: auto;
@@ -262,10 +263,15 @@ body.tab-future .atlas-zoom-hint {
   color: var(--gold, #FFD86B);
   font-weight: 600;
 }
+.ft-pill.is-design[aria-pressed="true"] {
+  background: rgba(40, 194, 244, 0.16);
+  border-color: #28C2F4;
+  color: #8ee3ff;
+}
 .ft-pill.is-plan[aria-pressed="true"] {
-  background: rgba(240, 78, 69, 0.2);
-  border-color: #f47a73;
-  color: #ffaaa5;
+  background: rgba(240, 126, 36, 0.18);
+  border-color: #F07E24;
+  color: #ffc18f;
 }
 .ft-underlays .ft-pill[aria-pressed="true"] {
   background: var(--gold, #FFD86B);
@@ -363,6 +369,11 @@ body.tab-future .atlas-zoom-hint {
   background: rgba(240, 78, 69, 0.16);
   border: 1px solid #f47a73;
   color: #ffaaa5;
+}
+.ft-badge.is-mcd {
+  background: rgba(231, 70, 131, 0.18);
+  border: 1px solid #e74683;
+  color: #ff9bc0;
 }
 .ft-badge.is-year {
   background: #070D22;
@@ -523,7 +534,7 @@ body.tab-future .atlas-zoom-hint {
 }
 .ft-leaflet-map {
   width: 100%;
-  height: clamp(500px, calc(100svh - 190px), 740px);
+  height: clamp(470px, calc(100svh - 220px), 680px);
   background: #0A1429;
   color: #F2F5FF;
   isolation: isolate;
@@ -653,6 +664,48 @@ body.tab-future .atlas-zoom-hint {
 .ft-st-lbl.is-first {
   border-color: #2AD39B;
   color: #d8ffef;
+}
+.ft-st-lbl.is-mcd {
+  border-color: #e74683;
+  color: #ffe3ee;
+}
+.ft-suburb-lbl {
+  white-space: nowrap;
+  color: rgba(186, 204, 240, 0.72);
+  font: 600 11px/1 var(--label, "Fira Sans Extra Condensed", sans-serif);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  text-shadow: 0 1px 4px #04091a, 0 0 6px #04091a;
+  pointer-events: none;
+}
+.ft-mcd-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1.5px solid #060c1f;
+  font: 700 10px/1 var(--label, "Fira Sans Extra Condensed", sans-serif);
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ft-mcd-marker.is-design {
+  border-style: dashed;
+  border-color: #FFFFFF;
+}
+.ft-mcd-marker.is-plan {
+  opacity: 0.85;
+}
+.ft-mcd-marker.is-dim {
+  opacity: 0.22;
+}
+.ft-mcd-marker.is-sel {
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(255, 216, 107, 0.5), 0 3px 10px rgba(0, 0, 0, 0.75);
 }
 .ft-st-lbl.is-sel {
   background: #FFD86B;
@@ -821,13 +874,40 @@ body.tab-future .atlas-zoom-hint {
 .ft-leg-line.is-open {
   border-top-color: #9FB0C8;
 }
-.ft-leg-diamond {
-  width: 9px;
-  height: 9px;
-  background: #FFD86B;
-  border: 1px solid #070D22;
-  transform: rotate(45deg);
+.ft-leg-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
   display: inline-block;
+  box-sizing: border-box;
+}
+.ft-leg-dot.is-build {
+  background: #E84A7F;
+  border: 1.5px solid #060c1f;
+}
+.ft-leg-dot.is-design {
+  background: #0F1A3C;
+  border: 2.4px solid #28C2F4;
+}
+.ft-leg-dot.is-plan {
+  background: #070D22;
+  border: 1.8px solid #F07E24;
+}
+.ft-leg-mcd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #E74683;
+  color: #fff;
+  font: 700 10px/1.15 var(--label, "Fira Sans Extra Condensed", sans-serif);
+  letter-spacing: 0.03em;
+}
+.ft-tl-col li button i.is-mcd {
+  border-radius: 2px;
+  width: 11px;
+  height: 6px;
 }
 .ft-leg-sw {
   width: 12px;

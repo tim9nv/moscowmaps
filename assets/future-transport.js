@@ -1,11 +1,11 @@
-// Interactive Future Metro & MCD 2027-2035 map on MskAtlas vector street base.
+// Interactive Future Metro & MCD 2027-2035 map (v2)
+// Full smoothly-curved existing rail network + seamless extensions + distinct Metro/MCD grammar.
 import { mountBase } from './atlas-base.js?v=20261205b';
 
 const STATUS_META = {
-  opened: { label: 'Открыто (2026)', cls: 'is-first' },
   building: { label: 'Строится', cls: 'is-building' },
-  design: { label: 'Проектируется', cls: 'is-design' },
-  plan: { label: 'Перспектива', cls: 'is-plan' },
+  design: { label: 'Проект / АИП', cls: 'is-design' },
+  plan: { label: 'План до 2035', cls: 'is-plan' },
 };
 
 const PRICE_BANDS = [
@@ -18,26 +18,51 @@ const PRICE_BANDS = [
 
 const QUICK_PICKS = [
   { id: 'bir-biryulevo', label: 'Бирюлёво · ~250к/м²', color: '#E84A7F' },
-  { id: 'apl-golyanovo', label: 'Гольяново · ~377к/м²', color: '#3B9EFF' },
-  { id: 'bir-lipetskaya', label: 'Липецкая · ~361к/м²', color: '#E84A7F' },
-  { id: 'ral-serebryanyy-bor', label: 'Серебряный Бор · 2027', color: '#9FB0C8' },
-  { id: 'kl-dostoevskaya', label: 'Достоевская · 2030', color: '#C87A4B' },
+  { id: 'apl-golyanovo', label: 'Гольяново · ~377к/м²', color: '#258CE8' },
+  { id: 'krl-mytischi', label: 'Мытищи · 2033', color: '#F07E24' },
+  { id: 'fl-skolkovo', label: 'Сколково · 2031', color: '#28C2F4' },
+  { id: 'ksl-volkhonka', label: 'Волхонка · КСЛ', color: '#FFCD1C' },
 ];
 
 const LINE_GROUPS = [
   { key: 'all', label: 'Все', color: '#FFD86B' },
-  { key: 'ral', label: 'РАЛ 2027', color: '#9FB0C8' },
-  { key: 'bir', label: 'Бирюлёвская 2028–29', color: '#E84A7F' },
-  { key: 'tr', label: 'Троицкая 2029–30', color: '#2AD39B' },
-  { key: 'apl', label: 'Гольяново 2028', color: '#3B9EFF' },
-  { key: 'ldl', label: 'Южный порт 2030', color: '#BED12C' },
-  { key: 'kl', label: 'Достоевская 2030', color: '#C87A4B' },
-  { key: 'vsm', label: 'МЦД / ВСМ', color: '#FFD86B' },
-  { key: 'sl', label: 'СЛ 2035', color: '#F04E45' },
+  { key: 'ral', label: 'РАЛ', color: '#9FB0C8' },
+  { key: 'bir', label: 'Бирюлёвская', color: '#E84A7F' },
+  { key: 'tr', label: 'Троицкая', color: '#22C58E' },
+  { key: 'fl', label: 'Сколково (ФЛ)', color: '#28C2F4' },
+  { key: 'ksl', label: 'КСЛ центр', color: '#FFCD1C' },
+  { key: 'apl', label: 'Гольяново · Балашиха', color: '#258CE8' },
+  { key: 'mytischi', label: 'Мытищи', color: '#F07E24' },
+  { key: 'khimki', label: 'Химки · Куркино', color: '#AE54A9' },
+  { key: 'sl', label: 'Ярославский (СЛ)', color: '#E42313' },
+  { key: 'center', label: 'Встройки', color: '#B8734B' },
+  { key: 'mcd', label: 'МЦД', color: '#E74683' },
 ];
 
-const DEFAULT_BOUNDS = [[55.465, 37.24], [55.90, 37.86]];
-const MAX_BOUNDS = [[55.34, 37.02], [56.10, 38.12]];
+const GROUP_PARENT_LINES = {
+  ral: ['Рублёво-Архангельская'],
+  bir: [],
+  tr: ['Троицкая'],
+  fl: ['Филевская'],
+  ksl: ['Калининская', 'Солнцевская'],
+  apl: ['Арбатско-Покровская'],
+  mytischi: ['Калужско-Рижская'],
+  khimki: ['Таганско-Краснопресненская'],
+  sl: ['Сокольническая'],
+  center: ['Кольцевая', 'Люблинско-Дмитровская'],
+  mcd: ['МЦД-1', 'МЦД-2', 'МЦД-3', 'МЦД-4'],
+};
+
+const DEFAULT_BOUNDS = [[55.475, 37.26], [55.925, 37.94]];
+const MAX_BOUNDS = [[55.34, 37.04], [56.06, 38.12]];
+
+const FLAGSHIP_LABELS = new Set([
+  'krl-mytischi', 'tkl-khimki', 'apl-balashikha', 'apl-golyanovo',
+  'bir-biryulevo', 'bir-scherbinka', 'fl-skolkovo', 'tr-troitsk',
+  'ral-izumrudnye', 'ral-novorizhskaya', 'sl-mgsu',
+  'kl-dostoevskaya', 'ksl-volkhonka', 'ldl-yuzhnyy-port',
+  'mcd-kotlyakovo', 'mcd-rizhskaya',
+]);
 
 const motionOk = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const norm = s => String(s || '').trim().toLowerCase().replace(/ё/g, 'е');
@@ -54,47 +79,77 @@ const state = {
   cmpMap: {},
   districtGeoBySlug: new Map(),
   districtLayer: null,
+  suburbLayer: null,
+  existingLayer: null,
   lineLayer: null,
   markerLayer: null,
   labelLayer: null,
   walkLayer: null,
   hoverPill: null,
-  horizon: 2030,
+  horizon: 2035,
+  showBuilding: true,
+  showDesign: true,
+  showPlan: true,
   showMetro: true,
-  showVsm: true,
-  showPlan: false,
+  showMcd: true,
+  showExisting: true,
   underlay: 'impact', // 'impact' | 'prices' | 'streets'
   lineGroup: 'all',
   selectedId: null,
   selectedDistrictSlug: null,
-  districtImpactMap: new Map(), // slug -> 'first' | 'upgrade'
+  hoveredId: null,
+  hoveredGroup: null,
+  districtImpactMap: new Map(),
 };
 
-function isStationVisible(st) {
-  if (st.kind === 'metro' && !state.showMetro) return false;
-  if (st.kind === 'mcd_vsm' && !state.showVsm) return false;
-  if (st.status === 'plan' && !state.showPlan && state.horizon < 2035) return false;
-  if (st.year > state.horizon) return false;
-  if (state.lineGroup !== 'all') {
-    const ln = state.lineById.get(st.line);
-    if (ln && ln.group !== state.lineGroup) return false;
-  }
+function statusAllowed(status) {
+  if (status === 'building') return state.showBuilding;
+  if (status === 'design') return state.showDesign;
+  if (status === 'plan') return state.showPlan;
   return true;
 }
 
 function isStationHardFiltered(st) {
   if (st.kind === 'metro' && !state.showMetro) return true;
-  if (st.kind === 'mcd_vsm' && !state.showVsm) return true;
-  if (st.status === 'plan' && !state.showPlan && state.horizon < 2035) return true;
+  if (st.kind === 'mcd' && !state.showMcd) return true;
+  if (!statusAllowed(st.status)) return true;
   return false;
 }
 
+function isStationVisible(st) {
+  if (isStationHardFiltered(st)) return false;
+  if (st.year > state.horizon) return false;
+  if (state.lineGroup !== 'all' && st.group !== state.lineGroup) return false;
+  return true;
+}
+
 function isLineHardFiltered(ln) {
-  if (ln.status === 'opened') return !state.showMetro;
-  if (ln.kind === 'metro' && !state.showMetro) return true;
-  if (ln.kind === 'mcd_vsm' && !state.showVsm) return true;
-  if (ln.status === 'plan' && !state.showPlan && state.horizon < 2035) return true;
+  if (!state.showMetro) return true;
+  if (!statusAllowed(ln.status)) return true;
   return false;
+}
+
+function activeHighlightSet() {
+  // Returns { parents: Set<string>, group: string | null } or null if default view
+  if (state.hoveredId) {
+    const st = state.stationById.get(state.hoveredId);
+    if (st) {
+      return { parents: new Set(st.parentLines || []), group: st.group || null };
+    }
+  }
+  if (state.hoveredGroup) {
+    return { parents: new Set(GROUP_PARENT_LINES[state.hoveredGroup] || []), group: state.hoveredGroup };
+  }
+  if (state.selectedId) {
+    const st = state.stationById.get(state.selectedId);
+    if (st) {
+      return { parents: new Set(st.parentLines || []), group: st.group || null };
+    }
+  }
+  if (state.lineGroup !== 'all') {
+    return { parents: new Set(GROUP_PARENT_LINES[state.lineGroup] || []), group: state.lineGroup };
+  }
+  return null;
 }
 
 function priceColor(hp) {
@@ -126,9 +181,9 @@ function districtStyle(feature) {
 
   if (state.underlay === 'streets') {
     return {
-      color: isSel ? '#FFD86B' : '#536c9e',
-      weight: isSel ? 2.4 : 0.85,
-      opacity: isSel ? 0.95 : 0.35,
+      color: isSel ? '#FFD86B' : '#465e8c',
+      weight: isSel ? 2.4 : 0.75,
+      opacity: isSel ? 0.95 : 0.30,
       fillOpacity: 0,
     };
   }
@@ -136,40 +191,40 @@ function districtStyle(feature) {
   if (state.underlay === 'prices') {
     const hp = state.cmpMap[slug]?.hp;
     return {
-      color: isSel ? '#FFD86B' : '#1f3358',
-      weight: isSel ? 2.6 : 0.85,
-      opacity: isSel ? 0.98 : 0.55,
+      color: isSel ? '#FFD86B' : '#1b2c4e',
+      weight: isSel ? 2.5 : 0.75,
+      opacity: isSel ? 0.98 : 0.45,
       fillColor: priceColor(hp),
-      fillOpacity: isClose ? (isSel ? 0.14 : 0.05) : isMid ? (isSel ? 0.24 : 0.14) : (isSel ? 0.42 : 0.32),
+      fillOpacity: isClose ? (isSel ? 0.14 : 0.04) : isMid ? (isSel ? 0.24 : 0.14) : (isSel ? 0.40 : 0.30),
     };
   }
 
-  // Default: 'impact'
+  // Subtle 'impact' tint so full colored lines pop cleanly
   const imp = state.districtImpactMap.get(slug);
   if (imp === 'first') {
     return {
       color: isSel ? '#FFD86B' : '#2AD39B',
-      weight: isSel ? 2.6 : 1.55,
-      opacity: isSel ? 0.98 : 0.82,
+      weight: isSel ? 2.6 : 1.15,
+      opacity: isSel ? 0.98 : 0.56,
       fillColor: '#2AD39B',
-      fillOpacity: isClose ? 0.08 : isMid ? 0.18 : 0.30,
+      fillOpacity: isClose ? 0.06 : isMid ? 0.11 : 0.16,
     };
   }
   if (imp === 'upgrade') {
     return {
-      color: isSel ? '#FFD86B' : '#FFD86B',
-      weight: isSel ? 2.4 : 1.05,
-      opacity: isSel ? 0.96 : 0.48,
+      color: isSel ? '#FFD86B' : '#7b93c2',
+      weight: isSel ? 2.4 : 0.75,
+      opacity: isSel ? 0.95 : 0.34,
       fillColor: '#FFD86B',
-      fillOpacity: isClose ? 0.04 : isMid ? 0.09 : 0.16,
+      fillOpacity: isClose ? 0.02 : isMid ? 0.05 : 0.07,
     };
   }
   return {
-    color: isSel ? '#FFD86B' : '#2b4269',
-    weight: isSel ? 2.2 : 0.7,
-    opacity: isSel ? 0.9 : 0.34,
+    color: isSel ? '#FFD86B' : '#283d66',
+    weight: isSel ? 2.2 : 0.6,
+    opacity: isSel ? 0.9 : 0.26,
     fillColor: '#132242',
-    fillOpacity: isClose ? 0 : 0.06,
+    fillOpacity: isClose ? 0 : 0.04,
   };
 }
 
@@ -178,16 +233,15 @@ function updateLegend() {
   if (!el) return;
   let extra = '';
   if (state.underlay === 'impact') {
-    extra = `<span><i class="ft-leg-sw" style="background:rgba(42,211,155,.45);border:1px solid #2AD39B"></i>Первое метро</span><span><i class="ft-leg-sw" style="background:rgba(255,216,107,.28);border:1px solid #FFD86B"></i>Новая линия / ТПУ</span>`;
+    extra = `<span><i class="ft-leg-sw" style="background:rgba(42,211,155,.32);border:1px solid #2AD39B"></i>Первое метро</span>`;
   } else if (state.underlay === 'prices') {
     extra = PRICE_BANDS.map(([, lbl, c]) => `<span><i class="ft-leg-sw" style="background:${c};opacity:.78"></i>${lbl}</span>`).join('');
   }
   el.innerHTML =
-    `<span><i class="ft-leg-line"></i>Строится</span>` +
-    `<span><i class="ft-leg-line is-design"></i>Проектируется</span>` +
-    `<span><i class="ft-leg-line is-plan"></i>Перспектива 2035</span>` +
-    `<span><i class="ft-leg-line is-open"></i>Открыто 2026</span>` +
-    `<span><i class="ft-leg-diamond"></i>ТПУ МЦД / ВСМ-1</span>` +
+    `<span><i class="ft-leg-dot is-build"></i>Строится</span>` +
+    `<span><i class="ft-leg-dot is-design"></i>Проект / АИП</span>` +
+    `<span><i class="ft-leg-dot is-plan"></i>План до 2035</span>` +
+    `<span><i class="ft-leg-mcd">D2</i>МЦД (хабы)</span>` +
     extra;
 }
 
@@ -196,9 +250,7 @@ function syncYearCounts() {
   btns.forEach(btn => {
     const y = Number(btn.dataset.year);
     const cnt = state.data.stations.filter(s => {
-      if (s.kind === 'metro' && !state.showMetro) return false;
-      if (s.kind === 'mcd_vsm' && !state.showVsm) return false;
-      if (y < 2035 && s.status === 'plan') return false;
+      if (isStationHardFiltered(s)) return false;
       return s.year <= y;
     }).length;
     const sm = btn.querySelector('small');
@@ -208,29 +260,108 @@ function syncYearCounts() {
   const noteEl = document.getElementById('ft-horizon-note');
   if (noteEl) {
     noteEl.textContent = state.horizon >= 2035
-      ? 'включая перспективу 2031–2035'
+      ? 'вся программа 2027–2035'
       : state.horizon === 2027
         ? 'ближайшие пуски'
-        : `подтверждённые планы до ${state.horizon}`;
+        : `до ${state.horizon} года`;
+  }
+}
+
+function renderSuburbLabels(occupied = []) {
+  state.suburbLayer.clearLayers();
+  const zoom = state.map.getZoom();
+  if (zoom > 12.2 || !state.data.context?.suburbLabels) return;
+  for (const s of state.data.context.suburbLabels) {
+    const px = state.map.latLngToContainerPoint([s.lat, s.lon]);
+    const w = s.n.length * 8 + 14;
+    const h = 16;
+    const rect = L.bounds([px.x - w / 2, px.y - h / 2], [px.x + w / 2, px.y + h / 2]);
+    if (occupied.some(o => o.intersects(rect))) continue;
+    occupied.push(rect);
+    const el = document.createElement('span');
+    el.className = 'ft-suburb-lbl';
+    el.textContent = s.n;
+    L.marker([s.lat, s.lon], {
+      pane: 'ft-context',
+      interactive: false,
+      keyboard: false,
+      icon: L.divIcon({ className: '', html: el, iconSize: [w, h], iconAnchor: [w / 2, h / 2] }),
+    }).addTo(state.suburbLayer);
+  }
+}
+
+function renderExistingLines() {
+  state.existingLayer.clearLayers();
+  if (!state.showExisting || !state.data.existingLines) return;
+  const hi = activeHighlightSet();
+  const renderer = state._exRenderer;
+
+  // Draw dimmed lines first, highlighted parent lines on top
+  const ordered = [...state.data.existingLines].sort((a, b) => {
+    const ah = hi && hi.parents.has(a.name) ? 1 : 0;
+    const bh = hi && hi.parents.has(b.name) ? 1 : 0;
+    return ah - bh;
+  });
+
+  for (const ln of ordered) {
+    const isMcd = ln.kind === 'mcd';
+    const isParentHi = Boolean(hi && hi.parents.has(ln.name));
+    const isDim = Boolean(hi && !isParentHi);
+
+    const casingW = isParentHi ? 6.2 : isMcd ? 2.6 : 3.6;
+    const strokeW = isParentHi ? (isMcd ? 3.2 : 3.8) : isMcd ? 1.55 : 2.15;
+    const opacity = isParentHi ? 0.96 : isDim ? (isMcd ? 0.08 : 0.12) : isMcd ? 0.30 : 0.44;
+    const dashArray = isMcd ? (isParentHi ? '7 4' : '5 4') : undefined;
+
+    for (const pts of ln.paths) {
+      if (isParentHi || !isDim) {
+        L.polyline(pts, {
+          pane: 'ft-existing',
+          renderer,
+          color: '#060c1f',
+          weight: casingW,
+          opacity: isParentHi ? 0.85 : 0.42,
+          lineCap: 'round',
+          lineJoin: 'round',
+          interactive: false,
+        }).addTo(state.existingLayer);
+      }
+      L.polyline(pts, {
+        pane: 'ft-existing',
+        renderer,
+        color: ln.color,
+        weight: strokeW,
+        opacity,
+        dashArray,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false,
+      }).addTo(state.existingLayer);
+    }
   }
 }
 
 function renderLines() {
   state.lineLayer.clearLayers();
+  const hi = activeHighlightSet();
+
   for (const ln of state.data.lines) {
     if (isLineHardFiltered(ln)) continue;
     const beyondYear = ln.year > state.horizon;
-    const otherGroup = state.lineGroup !== 'all' && ln.group !== state.lineGroup;
+    const otherGroup = Boolean(hi && hi.group && ln.group !== hi.group);
+    const isHot = Boolean(hi && hi.group && ln.group === hi.group && !beyondYear);
     const dim = beyondYear || otherGroup;
-    const dashArray = ln.status === 'design' ? '9 6' : ln.status === 'plan' ? '3 7' : undefined;
-    const haloWeight = ln.status === 'opened' ? 5.5 : dim ? 4.5 : 7.5;
-    const strokeWeight = ln.status === 'opened' ? 2.8 : ln.kind === 'mcd_vsm' ? 2.8 : dim ? 2.4 : 4.2;
+
+    const dashArray = ln.status === 'design' ? '10 6' : ln.status === 'plan' ? '4 6' : undefined;
+    const baseW = ln.status === 'building' ? 4.4 : ln.status === 'design' ? 3.6 : 2.9;
+    const haloWeight = isHot ? baseW + 4.4 : dim ? baseW + 1.8 : baseW + 3.0;
+    const strokeWeight = isHot ? baseW + 1.0 : dim ? baseW * 0.72 : baseW;
 
     L.polyline(ln.path, {
       pane: 'ft-lines',
-      color: '#070D22',
+      color: '#060c1f',
       weight: haloWeight,
-      opacity: dim ? 0.25 : 0.9,
+      opacity: dim ? 0.18 : 0.9,
       lineCap: 'round',
       lineJoin: 'round',
       interactive: false,
@@ -240,14 +371,25 @@ function renderLines() {
       pane: 'ft-lines',
       color: ln.color,
       weight: strokeWeight,
-      opacity: ln.status === 'opened' ? 0.65 : dim ? 0.2 : 0.98,
+      opacity: dim ? 0.16 : ln.status === 'plan' ? 0.86 : 0.98,
       dashArray,
       lineCap: 'round',
       lineJoin: 'round',
-      interactive: !dim && ln.status !== 'opened',
+      interactive: !dim,
     }).addTo(state.lineLayer);
 
-    if (ln.status !== 'opened' && !dim) {
+    if (!dim) {
+      line.on('mouseover', () => {
+        if (!window.matchMedia('(hover: hover)').matches) return;
+        state.hoveredGroup = ln.group;
+        renderExistingLines();
+        showHoverPill(`<strong>${esc(ln.name)}</strong><span>${ln.year} · ${esc(STATUS_META[ln.status].label)}</span>`);
+      });
+      line.on('mouseout', () => {
+        state.hoveredGroup = null;
+        renderExistingLines();
+        hideHoverPill();
+      });
       line.on('click', () => {
         selectLineGroup(state.lineGroup === ln.group ? 'all' : ln.group);
       });
@@ -284,7 +426,6 @@ function renderWalkRings() {
   }).addTo(state.walkLayer);
 
   if (state.map.getZoom() >= 12) {
-    // 1 deg latitude ≈ 111,320 m
     const lbl10 = document.createElement('span');
     lbl10.className = 'ft-walk-lbl';
     lbl10.textContent = '10 мин · 800 м';
@@ -307,6 +448,21 @@ function renderWalkRings() {
   }
 }
 
+function stationColor(st) {
+  if (st.color) return st.color;
+  return state.lineById.get(st.line)?.color || '#FFD86B';
+}
+
+function mcdTextFg(hex) {
+  const m = String(hex).replace('#', '');
+  if (m.length !== 6) return '#070D22';
+  const ch = [0, 2, 4].map(i => {
+    const c = parseInt(m.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return (0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]) > 0.22 ? '#070D22' : '#FFFFFF';
+}
+
 function renderMarkersAndLabels() {
   state.markerLayer.clearLayers();
   state.labelLayer.clearLayers();
@@ -318,44 +474,69 @@ function renderMarkersAndLabels() {
 
   for (const st of state.data.stations) {
     if (isStationHardFiltered(st)) continue;
-    const ln = state.lineById.get(st.line);
-    const color = ln?.color || '#FFD86B';
+    const color = stationColor(st);
     const vis = isStationVisible(st);
     const isSel = st.id === state.selectedId;
-    const isHub = st.kind === 'mcd_vsm';
+    const isMcd = st.kind === 'mcd';
 
     if (isSel) {
       L.marker([st.lat, st.lon], {
         pane: 'ft-walk',
         interactive: false,
         keyboard: false,
-        icon: L.divIcon({ className: 'ft-pulse-ring', iconSize: [34, 34], iconAnchor: [17, 17] }),
+        icon: L.divIcon({ className: 'ft-pulse-ring', iconSize: [36, 36], iconAnchor: [18, 18] }),
       }).addTo(state.markerLayer);
     }
 
     let marker;
-    if (isHub) {
-      const div = document.createElement('div');
-      div.className = 'ft-marker-hub' + (isSel ? ' is-sel' : !vis ? ' is-dim' : '');
+    if (isMcd) {
+      const badgeText = st.mcdBadge || 'D';
+      const w = Math.max(26, badgeText.length * 6.5 + 10);
+      const pill = document.createElement('span');
+      pill.className = 'ft-mcd-marker' + (isSel ? ' is-sel' : !vis ? ' is-dim' : '') + (st.status === 'design' ? ' is-design' : st.status === 'plan' ? ' is-plan' : '');
+      pill.style.background = color;
+      pill.style.color = mcdTextFg(color);
+      pill.textContent = badgeText;
       marker = L.marker([st.lat, st.lon], {
         pane: 'ft-markers',
-        title: `${st.name} (${st.year})`,
+        title: `${st.name} (${badgeText}, ${st.year})`,
         icon: L.divIcon({
           className: '',
-          html: div,
-          iconSize: [isSel ? 17 : 14, isSel ? 17 : 14],
-          iconAnchor: [isSel ? 8.5 : 7, isSel ? 8.5 : 7],
+          html: pill,
+          iconSize: [w, 17],
+          iconAnchor: [w / 2, 8.5],
         }),
       });
-    } else {
+    } else if (st.status === 'building') {
       marker = L.circleMarker([st.lat, st.lon], {
         pane: 'ft-markers',
-        radius: isSel ? 8.5 : vis ? (st.firstMetro ? 6.5 : 5.5) : 4,
-        color: isSel ? '#FFFFFF' : '#070D22',
+        radius: isSel ? 8.5 : vis ? (st.firstMetro ? 6.2 : 5.4) : 3.8,
+        color: isSel ? '#FFFFFF' : '#060c1f',
         weight: isSel ? 2.6 : 1.9,
         fillColor: color,
-        fillOpacity: vis || isSel ? 1 : 0.25,
-        opacity: vis || isSel ? 1 : 0.35,
+        fillOpacity: vis || isSel ? 1 : 0.24,
+        opacity: vis || isSel ? 1 : 0.30,
+      });
+    } else if (st.status === 'design') {
+      marker = L.circleMarker([st.lat, st.lon], {
+        pane: 'ft-markers',
+        radius: isSel ? 8.2 : vis ? 5.6 : 3.8,
+        color: isSel ? '#FFFFFF' : color,
+        weight: isSel ? 2.8 : 2.5,
+        fillColor: '#0F1A3C',
+        fillOpacity: vis || isSel ? 0.96 : 0.30,
+        opacity: vis || isSel ? 1 : 0.30,
+      });
+    } else {
+      // 'plan' (2031-2035)
+      marker = L.circleMarker([st.lat, st.lon], {
+        pane: 'ft-markers',
+        radius: isSel ? 7.8 : vis ? 5.0 : 3.4,
+        color: isSel ? '#FFFFFF' : color,
+        weight: isSel ? 2.5 : 2.0,
+        fillColor: '#070D22',
+        fillOpacity: vis || isSel ? 0.92 : 0.25,
+        opacity: vis || isSel ? 0.9 : 0.25,
       });
     }
 
@@ -365,47 +546,53 @@ function renderMarkersAndLabels() {
     });
     marker.on('mouseover', () => {
       if (!window.matchMedia('(hover: hover)').matches) return;
-      showHoverPill(`<strong>${esc(st.name)}</strong><span>${st.year} · ${esc(STATUS_META[st.status].label)}</span>`);
+      state.hoveredId = st.id;
+      renderExistingLines();
+      const kindLbl = isMcd ? `МЦД (${st.mcdBadge})` : STATUS_META[st.status].label;
+      showHoverPill(`<strong>${esc(st.name)}</strong><span>${st.year} · ${esc(kindLbl)}</span>`);
     });
     marker.on('mouseout', () => {
+      state.hoveredId = null;
+      renderExistingLines();
       hideHoverPill();
     });
     marker.addTo(state.markerLayer);
 
     if ((vis || isSel) && bounds.contains([st.lat, st.lon])) {
+      const isFlagship = FLAGSHIP_LABELS.has(st.id);
       const prio = isSel ? 100
-        : (st.id === 'bir-biryulevo' || st.id === 'apl-golyanovo' || st.id === 'ral-novorizhskaya' || st.id === 'tr-troitsk' || st.id === 'kl-dostoevskaya' || st.id === 'sl-kholmogorskaya') ? 80
-        : st.firstMetro ? 65
-        : (st.id === 'ral-serebryanyy-bor' || st.id === 'bir-kuryanovo' || st.id === 'ldl-yuzhnyy-port' || st.id === 'hub-kryukovo') ? 55
-        : 30;
-      if (isSel || zoom >= 12.5 || prio >= 55) {
-        labelCandidates.push({ st, prio, isSel, isHub });
+        : isFlagship ? 80
+        : st.firstMetro ? 60
+        : 35;
+      // Clean uncluttered overview: show flagship labels (or whole selected branch); reveal all at zoom >= 12.2
+      if (isSel || state.lineGroup !== 'all' || zoom >= 12.2 || prio >= 80) {
+        labelCandidates.push({ st, prio, isSel, isMcd });
       }
     }
   }
 
   labelCandidates.sort((a, b) => b.prio - a.prio);
   for (const cand of labelCandidates) {
-    const { st, isSel, isHub } = cand;
-    const shortName = st.name.replace(' (ТПУ / ВСМ-1)', '').replace(' (ТПУ D1+D4)', '').replace(' (ТПУ D2+D4)', '').replace(' (ВСМ-1)', '').replace(' (Кольцевая)', '');
+    const { st, isSel, isMcd } = cand;
+    const shortName = st.name.replace(' (Кольцевая)', '');
     const px = state.map.latLngToContainerPoint([st.lat, st.lon]);
-    const labelText = isSel ? `${shortName} · ${st.year}` : shortName;
-    const w = Math.min(200, labelText.length * 6.8 + 18);
-    const h = 20;
-    const yOff = isSel ? 22 : 16;
+    const showYear = isSel || zoom >= 12.8 || state.lineGroup !== 'all';
+    const labelText = showYear ? `${shortName} · ${st.year}` : shortName;
+    const w = Math.min(210, labelText.length * 6.5 + 18);
+    const h = 19;
+    const yOff = isSel ? 23 : isMcd ? 19 : 16;
     const rect = L.bounds([px.x - w / 2, px.y - yOff - h / 2], [px.x + w / 2, px.y - yOff + h / 2]);
 
-    // Avoid top-right controls and edge clipping (except selected station)
     if (!isSel) {
-      if (px.x < 18 || px.x > size.x - 18 || px.y < 36 || px.y > size.y - 16) continue;
+      if (px.x < 24 || px.x > size.x - 24 || px.y < 32 || px.y > size.y - 14) continue;
       if (rect.intersects(L.bounds([size.x - 62, 0], [size.x, 190]))) continue;
-      if (rect.intersects(L.bounds([0, 0], [210, 48]))) continue;
+      if (rect.intersects(L.bounds([0, 0], [210, 46]))) continue;
       if (occupied.some(o => o.intersects(rect))) continue;
     }
     occupied.push(rect);
     const el = document.createElement('span');
-    el.className = 'ft-st-lbl' + (isSel ? ' is-sel' : st.firstMetro ? ' is-first' : '');
-    el.innerHTML = `${esc(shortName)}${isSel || zoom >= 13 || isHub ? ` <small>${st.year}</small>` : ''}`;
+    el.className = 'ft-st-lbl' + (isSel ? ' is-sel' : isMcd ? ' is-mcd' : st.firstMetro ? ' is-first' : '');
+    el.innerHTML = `${esc(shortName)}${showYear ? ` <small>${st.year}</small>` : ''}`;
     L.marker([st.lat, st.lon], {
       pane: 'ft-labels',
       interactive: false,
@@ -413,29 +600,42 @@ function renderMarkersAndLabels() {
       icon: L.divIcon({ className: '', html: el, iconSize: [w, h], iconAnchor: [w / 2, yOff + h / 2] }),
     }).addTo(state.labelLayer);
   }
+  // Reserve space around visible station dots/badges so suburb labels never sit underneath them
+  const markerOccupied = [...occupied];
+  for (const st of state.data.stations) {
+    if (isStationHardFiltered(st) || !isStationVisible(st)) continue;
+    const mpx = state.map.latLngToContainerPoint([st.lat, st.lon]);
+    const hw = st.kind === 'mcd' ? Math.max(18, (st.mcdBadge || 'D').length * 4 + 8) : 12;
+    const hh = 12;
+    markerOccupied.push(L.bounds([mpx.x - hw, mpx.y - hh], [mpx.x + hw, mpx.y + hh]));
+  }
+  renderSuburbLabels(markerOccupied);
 }
 
 function redrawAll() {
   if (!state.map) return;
   computeDistrictImpact();
   if (state.districtLayer) state.districtLayer.setStyle(districtStyle);
+  renderExistingLines();
   renderLines();
   renderWalkRings();
   renderMarkersAndLabels();
   syncYearCounts();
   updateLegend();
+
   document.querySelectorAll('#ft-line-strip button[data-group]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.group === state.lineGroup));
   });
   document.querySelectorAll('#ft-underlays button[data-u]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.u === state.underlay));
   });
-  const btnMetro = document.getElementById('ft-tog-metro');
-  const btnVsm = document.getElementById('ft-tog-vsm');
-  const btnPlan = document.getElementById('ft-tog-plan');
-  if (btnMetro) btnMetro.setAttribute('aria-pressed', String(state.showMetro));
-  if (btnVsm) btnVsm.setAttribute('aria-pressed', String(state.showVsm));
-  if (btnPlan) btnPlan.setAttribute('aria-pressed', String(state.showPlan || state.horizon >= 2035));
+  const bindState = (id, val) => { const el = document.getElementById(id); if (el) el.setAttribute('aria-pressed', String(val)); };
+  bindState('ft-st-building', state.showBuilding);
+  bindState('ft-st-design', state.showDesign);
+  bindState('ft-st-plan', state.showPlan);
+  bindState('ft-tog-metro', state.showMetro);
+  bindState('ft-tog-mcd', state.showMcd);
+  bindState('ft-tog-existing', state.showExisting);
 }
 
 function showHoverPill(html) {
@@ -452,12 +652,13 @@ function hideHoverPill() {
 function renderCardIntro() {
   const card = document.getElementById('ft-card');
   if (!card) return;
-  const totalShown = state.data.stations.filter(isStationVisible).length;
-  const firstCount = state.data.stations.filter(s => isStationVisible(s) && s.firstMetro).length;
+  const shown = state.data.stations.filter(isStationVisible);
+  const metroCnt = shown.filter(s => s.kind === 'metro').length;
+  const mcdCnt = shown.filter(s => s.kind === 'mcd').length;
   card.innerHTML = `
     <div class="ft-card-intro">
-      <h2>Нажмите на будущую станцию</h2>
-      <p>На карте показаны <b>${totalShown}</b> станций и ТПУ до ${state.horizon} года (${firstCount} — впервые дадут пешее метро кварталам). При клике на улицах появятся круги 10 и 15 минут пешком и цены района.</p>
+      <h2>Нажмите на станцию или ветку</h2>
+      <p>На карте показаны <b>${metroCnt}</b> будущих станций метро и <b>${mcdCnt}</b> узлов МЦД до ${state.horizon} года. Выберите точку — подсветятся вся её ветка, круги 10 и 15 мин пешком и цены района.</p>
       <div class="ft-quick-chips">
         ${QUICK_PICKS.map(p => `<button type="button" data-pick="${p.id}"><i style="background:${p.color}"></i>${esc(p.label)}</button>`).join('')}
       </div>
@@ -471,10 +672,12 @@ function renderCardIntro() {
 function renderStationCard(st) {
   const card = document.getElementById('ft-card');
   if (!card) return;
-  const ln = state.lineById.get(st.line);
+  const ln = st.line ? state.lineById.get(st.line) : null;
+  const parentName = ln ? ln.name : (st.parentLines || []).join(' + ');
   const stMeta = STATUS_META[st.status] || STATUS_META.building;
+  const color = stationColor(st);
   const d = st.district ? state.cmpMap[st.district] : null;
-  const isHub = st.kind === 'mcd_vsm';
+  const isMcd = st.kind === 'mcd';
   const houseUrl = `house-map.html#p=${st.lat.toFixed(6)},${st.lon.toFixed(6)}&address=${encodeURIComponent('Будущая ст. ' + st.name)}`;
 
   const statsHtml = d
@@ -491,19 +694,27 @@ function renderStationCard(st) {
     ? `<div class="ft-card-transfers"><b>Пересадки:</b> ${st.transfers.map(esc).join(' · ')}</div>`
     : '';
 
+  const aliasHtml = st.aliases && st.aliases.length
+    ? `<div class="ft-card-sub">Также известна как: ${st.aliases.map(esc).join(', ')}</div>`
+    : '';
+
   card.innerHTML = `
     <div class="ft-badges">
       <span class="ft-badge is-year">${st.year} · план</span>
       <span class="ft-badge ${stMeta.cls}">${esc(stMeta.label)}</span>
+      ${isMcd ? `<span class="ft-badge is-mcd">МЦД ${esc(st.mcdBadge)}</span>` : ''}
       ${st.firstMetro ? '<span class="ft-badge is-first">Первое метро</span>' : ''}
     </div>
     <div class="ft-card-head">
       <div class="ft-card-title">
-        <i class="ft-line-dot${isHub ? ' is-hub' : ''}" style="background:${ln?.color || '#FFD86B'}"></i>
+        ${isMcd
+          ? `<span class="ft-leg-mcd" style="background:${color};color:${mcdTextFg(color)}">${esc(st.mcdBadge)}</span>`
+          : `<i class="ft-line-dot" style="background:${color}"></i>`}
         <h2>${esc(st.name)}</h2>
       </div>
-      <div class="ft-card-sub">${esc(ln?.name || '')}${d ? ` · район <b>${esc(d.n)}</b> (${esc(d.o)})` : st.areaLabel ? ` · ${esc(st.areaLabel)}` : ''}</div>
+      <div class="ft-card-sub">${esc(parentName)}${d ? ` · район <b>${esc(d.n)}</b> (${esc(d.o)})` : st.areaLabel ? ` · ${esc(st.areaLabel)}` : ''}</div>
       <div class="ft-card-sub">Ориентир: ${esc(st.street)}</div>
+      ${aliasHtml}
     </div>
     <p class="ft-card-impact">${esc(st.impact)}</p>
     ${trHtml}
@@ -514,7 +725,7 @@ function renderStationCard(st) {
       ${st.district ? `<button type="button" class="cmp-toggle" data-compare="${esc(st.district)}" data-compare-label="short">⇄ Сравнить</button>` : ''}
       <button type="button" class="ft-btn-sec" id="ft-share-btn">Поделиться</button>
     </div>
-    <p class="ft-card-note">Круги на карте: 800 м (≈10 мин пешком) и 1,2 км (≈15 мин). Сроки — по планам стройкомплекса Москвы.</p>
+    <p class="ft-card-note">Круги на карте: 800 м (≈10 мин пешком) и 1,2 км (≈15 мин). Вся родительская ветка подсвечена ярко.</p>
   `;
 
   window.AtlasCompare?.syncButtons(card);
@@ -550,10 +761,10 @@ function renderDistrictCard(slug) {
   const card = document.getElementById('ft-card');
   const d = state.cmpMap[slug];
   if (!card || !d) return;
-  const nearSt = state.data.stations.filter(s => s.district === slug && !isStationHardFiltered(s));
+  const nearSt = state.data.stations.filter(s => s.district === slug);
   const chips = nearSt.length
-    ? `<div class="ft-quick-chips">${nearSt.map(s => `<button type="button" data-pick="${s.id}"><i style="background:${state.lineById.get(s.line)?.color || '#FFD86B'}"></i>${esc(s.name)} (${s.year})</button>`).join('')}</div>`
-    : `<p class="ft-card-note">В границах этого района новых станций в выбранном горизонте нет — проверьте соседние ветки или вкладку «До вашей станции».</p>`;
+    ? `<div class="ft-quick-chips">${nearSt.map(s => `<button type="button" data-pick="${s.id}"><i style="background:${stationColor(s)}"></i>${esc(s.name)} (${s.year})</button>`).join('')}</div>`
+    : `<p class="ft-card-note">В границах этого района новых станций в программе 2027–2035 нет — проверьте соседние ветки или вкладку «До вашей станции».</p>`;
   card.innerHTML = `
     <div class="ft-card-head">
       <div class="ft-card-title"><h2>${esc(d.n)}</h2></div>
@@ -578,18 +789,14 @@ function renderDistrictCard(slug) {
 function selectStation(id, fly = true, updateUrl = true) {
   const st = state.stationById.get(id);
   if (!st || !state.map) return;
-  if (st.status === 'plan') {
-    state.showPlan = true;
-    if (state.horizon < 2035) state.horizon = 2035;
-  } else if (st.year > state.horizon) {
-    state.horizon = st.year <= 2027 ? 2027 : st.year <= 2028 ? 2028 : st.year <= 2029 ? 2029 : st.year <= 2030 ? 2030 : 2035;
-  }
-  if (st.kind === 'metro' && !state.showMetro) state.showMetro = true;
-  if (st.kind === 'mcd_vsm' && !state.showVsm) state.showVsm = true;
-  if (state.lineGroup !== 'all') {
-    const ln = state.lineById.get(st.line);
-    if (ln && ln.group !== state.lineGroup) state.lineGroup = 'all';
-  }
+  if (st.status === 'building') state.showBuilding = true;
+  if (st.status === 'design') state.showDesign = true;
+  if (st.status === 'plan') state.showPlan = true;
+  if (st.kind === 'metro') state.showMetro = true;
+  if (st.kind === 'mcd') state.showMcd = true;
+  if (st.year > state.horizon) state.horizon = st.year <= 2027 ? 2027 : st.year <= 2028 ? 2028 : st.year <= 2029 ? 2029 : st.year <= 2030 ? 2030 : 2035;
+  if (state.lineGroup !== 'all' && st.group !== state.lineGroup) state.lineGroup = 'all';
+
   state.selectedId = st.id;
   state.selectedDistrictSlug = st.district || null;
   if (updateUrl) {
@@ -602,7 +809,7 @@ function selectStation(id, fly = true, updateUrl = true) {
   redrawAll();
   renderStationCard(st);
   if (fly) {
-    const targetZoom = Math.max(state.map.getZoom(), 13.5);
+    const targetZoom = Math.max(state.map.getZoom(), 12.8);
     if (motionOk()) state.map.flyTo([st.lat, st.lon], targetZoom, { duration: 0.65, easeLinearity: 0.35 });
     else state.map.setView([st.lat, st.lon], targetZoom, { animate: false });
   }
@@ -610,33 +817,34 @@ function selectStation(id, fly = true, updateUrl = true) {
 
 function selectLineGroup(group) {
   state.lineGroup = group;
-  if (group === 'sl') {
-    state.showPlan = true;
-    state.horizon = 2035;
-  } else if (group === 'vsm') {
-    state.showVsm = true;
-  } else if (group !== 'all') {
-    state.showMetro = true;
-  }
-  redrawAll();
-  if (!state.map) return;
+  state.selectedId = null;
   if (group === 'all') {
+    redrawAll();
+    renderCardIntro();
     if (motionOk()) state.map.flyToBounds(DEFAULT_BOUNDS, { padding: [20, 20], duration: 0.55 });
     else state.map.fitBounds(DEFAULT_BOUNDS, { padding: [20, 20], animate: false });
     return;
   }
-  const pts = [];
-  for (const ln of state.data.lines) {
-    if (ln.group === group) pts.push(...ln.path);
+  if (group === 'mcd') state.showMcd = true;
+  else state.showMetro = true;
+
+  // Ensure stations of this group are not hidden by status/horizon
+  const groupSts = state.data.stations.filter(s => s.group === group);
+  for (const s of groupSts) {
+    if (s.status === 'building') state.showBuilding = true;
+    if (s.status === 'design') state.showDesign = true;
+    if (s.status === 'plan') state.showPlan = true;
+    if (s.year > state.horizon) state.horizon = 2035;
   }
-  for (const st of state.data.stations) {
-    const ln = state.lineById.get(st.line);
-    if (ln && ln.group === group) pts.push([st.lat, st.lon]);
-  }
-  if (pts.length) {
-    const b = L.latLngBounds(pts);
-    if (motionOk()) state.map.flyToBounds(b, { padding: [46, 46], maxZoom: 13.5, duration: 0.6 });
-    else state.map.fitBounds(b, { padding: [46, 46], maxZoom: 13.5, animate: false });
+  redrawAll();
+  if (groupSts.length) {
+    const b = L.latLngBounds(groupSts.map(s => [s.lat, s.lon]));
+    for (const ln of state.data.lines) {
+      if (ln.group === group) ln.path.forEach(p => b.extend(p));
+    }
+    if (motionOk()) state.map.flyToBounds(b, { padding: [54, 54], maxZoom: 13.0, duration: 0.6 });
+    else state.map.fitBounds(b, { padding: [54, 54], maxZoom: 13.0, animate: false });
+    renderCardIntro();
   }
 }
 
@@ -656,15 +864,15 @@ function renderAnalytics() {
   const benEl = document.getElementById('ft-beneficiaries');
   if (benEl) {
     const rows = [
-      { slug: 'biryulevo-zapadnoe', stId: 'bir-biryulevo', tag: 'Первое метро', isAlt: false, desc: 'Ст. «Бирюлёво» (2029) · самый доступный район старой Москвы' },
-      { slug: 'biryulevo-vostochnoe', stId: 'bir-lipetskaya', tag: 'Первое метро · 3 ст.', isAlt: false, desc: 'Каспийская, Липецкая, Лебедянская (2029) — выход на БКЛ и МЦК' },
-      { slug: 'golyanovo', stId: 'apl-golyanovo', tag: 'Первое метро', isAlt: false, desc: 'Ст. «Гольяново» (2028) · разгрузит «Щёлковскую» для 164 тыс. жителей' },
-      { slug: 'yaroslavskiy', stId: 'sl-mgsu', tag: 'Перспектива 2033', isAlt: true, desc: 'МГСУ и Холмогорская (продление СЛ) — сейчас 41 мин до станции' },
-      { slug: 'tsaritsyno', stId: 'bir-luganskaya', tag: 'Новая линия', isAlt: true, desc: 'Ст. «Луганская» (2029) · разгрузит узел «Царицыно»' },
-      { slug: 'moskvoreche-saburovo', stId: 'bir-moskvoreche', tag: 'Новая линия', isAlt: true, desc: 'Ст. «Москворечье» (2029) · метро в жилой центр района у МИФИ' },
-      { slug: 'pechatniki', stId: 'bir-kuryanovo', tag: '2 новые станции', isAlt: true, desc: 'Курьяново (2028) и Южный порт (2030) · редевелопмент набережных' },
-      { slug: 'strogino', stId: 'ral-strogino', tag: 'Вторая ветка', isAlt: true, desc: 'Строгино РАЛ (2027) · прямой путь до Москва-Сити за ~16 мин' },
-      { slug: 'kryukovo', stId: 'hub-kryukovo', tag: 'ВСМ-1 · 2028', isAlt: true, desc: 'Остановка высокоскоростных поездов ВСМ-1 в Зеленограде' },
+      { slug: 'biryulevo-zapadnoe', stId: 'bir-biryulevo', tag: 'Строится · 2029', isAlt: false, desc: 'Первое метро в самом доступном районе старой Москвы' },
+      { slug: 'biryulevo-vostochnoe', stId: 'bir-lipetskaya', tag: 'Строится · 3 ст.', isAlt: false, desc: 'Каспийская, Липецкая, Лебедянская (2029) — выход к БКЛ и МЦК' },
+      { slug: 'vostochnyy', stId: 'apl-vostochnyy', tag: 'План 2033', isAlt: true, desc: 'Продление АПЛ через Гольяново в пос. Восточный (сейчас 77 мин пешком)' },
+      { slug: 'kurkino', stId: 'tkl-kurkino', tag: 'План 2033', isAlt: true, desc: 'Продление ТКЛ в Химки и Куркино (сейчас 53 мин до станции)' },
+      { slug: 'yaroslavskiy', stId: 'sl-mgsu', tag: 'План 2032', isAlt: true, desc: 'МГСУ и Холмогорская (СЛ) — сейчас 41 мин до станции' },
+      { slug: 'golyanovo', stId: 'apl-golyanovo', tag: 'Строится · 2028', isAlt: false, desc: 'Первое метро внутри Гольянова для 164 тыс. жителей' },
+      { slug: 'mozhayskiy', stId: 'fl-vereyskaya', tag: 'Проект · 2031', isAlt: true, desc: 'Верейская, Сколковское ш., Марфино и Сколково (ППТ июня 2026)' },
+      { slug: 'pechatniki', stId: 'bir-kuryanovo', tag: '2 новые станции', isAlt: false, desc: 'Курьяново (2028) и Южный порт (2030) на перегоне ЛДЛ' },
+      { slug: 'strogino', stId: 'ral-strogino', tag: 'Строится · 2027', isAlt: false, desc: 'Вторая ветка (РАЛ): прямой путь до Москва-Сити за ~16 мин' },
     ];
     benEl.innerHTML = rows.map(r => {
       const d = state.cmpMap[r.slug];
@@ -709,9 +917,9 @@ function renderAnalytics() {
         <h3>${g.title}</h3>
         <ul>
           ${g.items.map(s => {
-            const c = state.lineById.get(s.line)?.color || '#FFD86B';
-            const tag = s.kind === 'mcd_vsm' ? 'ТПУ' : s.status === 'plan' ? 'план' : s.status === 'design' ? 'проект' : '';
-            return `<li><button type="button" data-fly="${s.id}"><i style="background:${c}"></i><span>${esc(s.name)}</span>${tag ? `<small>${tag}</small>` : ''}</button></li>`;
+            const c = stationColor(s);
+            const tag = s.kind === 'mcd' ? s.mcdBadge : s.status === 'plan' ? 'план' : s.status === 'design' ? 'проект' : '';
+            return `<li><button type="button" data-fly="${s.id}"><i class="${s.kind === 'mcd' ? 'is-mcd' : ''}" style="background:${c}"></i><span>${esc(s.name)}</span>${tag ? `<small>${esc(tag)}</small>` : ''}</button></li>`;
           }).join('')}
         </ul>
       </div>`).join('');
@@ -733,7 +941,6 @@ function wireControls() {
     yearsEl.querySelectorAll('button[data-year]').forEach(btn => {
       btn.onclick = () => {
         state.horizon = Number(btn.dataset.year);
-        if (state.horizon >= 2035) state.showPlan = true;
         if (state.selectedId) {
           const st = state.stationById.get(state.selectedId);
           if (st && st.year > state.horizon) {
@@ -747,19 +954,25 @@ function wireControls() {
     });
   }
 
-  const btnMetro = document.getElementById('ft-tog-metro');
-  const btnVsm = document.getElementById('ft-tog-vsm');
-  const btnPlan = document.getElementById('ft-tog-plan');
-  if (btnMetro) btnMetro.onclick = () => { state.showMetro = !state.showMetro; redrawAll(); };
-  if (btnVsm) btnVsm.onclick = () => { state.showVsm = !state.showVsm; redrawAll(); };
-  if (btnPlan) btnPlan.onclick = () => {
-    const next = !(state.showPlan || state.horizon >= 2035);
-    state.showPlan = next;
-    if (next && state.horizon < 2035) state.horizon = 2035;
-    if (!next && state.horizon >= 2035) state.horizon = 2030;
-    redrawAll();
-    if (!state.selectedId) renderCardIntro();
+  const toggle = (id, key) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.onclick = () => {
+      state[key] = !state[key];
+      if (state.selectedId && isStationHardFiltered(state.stationById.get(state.selectedId))) {
+        state.selectedId = null;
+        state.selectedDistrictSlug = null;
+      }
+      redrawAll();
+      if (!state.selectedId && !state.selectedDistrictSlug) renderCardIntro();
+    };
   };
+  toggle('ft-st-building', 'showBuilding');
+  toggle('ft-st-design', 'showDesign');
+  toggle('ft-st-plan', 'showPlan');
+  toggle('ft-tog-metro', 'showMetro');
+  toggle('ft-tog-mcd', 'showMcd');
+  toggle('ft-tog-existing', 'showExisting');
 
   document.querySelectorAll('#ft-underlays button[data-u]').forEach(btn => {
     btn.onclick = () => {
@@ -778,7 +991,6 @@ function wireControls() {
     });
   }
 
-  // Search box (stations + old aliases + 125 districts)
   const inp = document.getElementById('ft-search');
   const sug = document.getElementById('ft-suggest');
   if (inp && sug) {
@@ -786,12 +998,10 @@ function wireControls() {
       const q = norm(inp.value);
       if (!q) { sug.hidden = true; sug.replaceChildren(); return; }
       const stHits = state.data.stations.filter(s => {
-        const hay = norm([s.name, ...(s.aliases || []), state.lineById.get(s.line)?.name || '', s.street || ''].join(' '));
+        const hay = norm([s.name, ...(s.aliases || []), ...(s.parentLines || []), s.street || '', s.areaLabel || ''].join(' '));
         return hay.includes(q);
-      }).slice(0, 7);
-      const dHits = Object.entries(state.cmpMap)
-        .filter(([, d]) => norm(d.n).includes(q))
-        .slice(0, 4);
+      }).slice(0, 8);
+      const dHits = Object.entries(state.cmpMap).filter(([, d]) => norm(d.n).includes(q)).slice(0, 4);
 
       if (!stHits.length && !dHits.length) {
         sug.innerHTML = '<button type="button" disabled>Ничего не найдено</button>';
@@ -800,10 +1010,10 @@ function wireControls() {
       }
       sug.innerHTML =
         stHits.map(s => {
-          const c = state.lineById.get(s.line)?.color || '#FFD86B';
-          const aliasNote = s.aliases?.length && !norm(s.name).includes(q) && s.aliases.some(a => norm(a).includes(q))
-            ? ` (бывш. ${s.aliases[0]})` : '';
-          return `<button type="button" data-st="${s.id}"><i class="${s.kind === 'mcd_vsm' ? 'is-hub' : ''}" style="background:${c}"></i><span>${esc(s.name)}${esc(aliasNote)}</span><small>${s.year} · ${s.kind === 'mcd_vsm' ? 'ТПУ' : 'метро'}</small></button>`;
+          const c = stationColor(s);
+          const aliasHit = s.aliases?.find(a => norm(a).includes(q) && !norm(s.name).includes(q));
+          const aliasNote = aliasHit ? ` (${aliasHit})` : '';
+          return `<button type="button" data-st="${s.id}"><i class="${s.kind === 'mcd' ? 'is-mcd' : ''}" style="background:${c}"></i><span>${esc(s.name)}${esc(aliasNote)}</span><small>${s.year} · ${s.kind === 'mcd' ? esc(s.mcdBadge) : 'метро'}</small></button>`;
         }).join('') +
         dHits.map(([slug, d]) =>
           `<button type="button" data-dist="${slug}"><i style="background:#5a72ad"></i><span>${esc(d.n)}</span><small>${esc(d.o)} · ~${d.hp}к/м²</small></button>`
@@ -858,8 +1068,8 @@ function addMapControls(map, mapFrame) {
     state.lineGroup = 'all';
     redrawAll();
     renderCardIntro();
-    if (motionOk()) map.flyToBounds(DEFAULT_BOUNDS, { padding: [18, 18], duration: 0.55 });
-    else map.fitBounds(DEFAULT_BOUNDS, { padding: [18, 18], animate: false });
+    if (motionOk()) map.flyToBounds(DEFAULT_BOUNDS, { padding: [20, 20], duration: 0.55 });
+    else map.fitBounds(DEFAULT_BOUNDS, { padding: [20, 20], animate: false });
   };
   zEl.appendChild(resetBtn);
 
@@ -923,20 +1133,18 @@ async function initMap() {
   const mapFrame = container?.closest('section.map');
   if (!container || !mapFrame) return;
 
-  const waitLeaflet = async () => {
-    if (window.L) return;
+  if (!window.L) {
     await new Promise(resolve => {
       let tries = 0;
       const t = setInterval(() => {
         if (window.L || ++tries > 100) { clearInterval(t); resolve(); }
       }, 30);
     });
-  };
-  await waitLeaflet();
+  }
   if (!window.L) throw new Error('Leaflet unavailable');
 
   const [ftData, layersData, cmpData] = await Promise.all([
-    fetch('assets/future-transport-data.json?v=20261226a').then(r => { if (!r.ok) throw new Error('ft-data'); return r.json(); }),
+    fetch('assets/future-transport-data.json?v=20261226b').then(r => { if (!r.ok) throw new Error('ft-data'); return r.json(); }),
     fetch('assets/atlas-layers.json?v=20261129-environment').then(r => { if (!r.ok) throw new Error('layers'); return r.json(); }),
     fetch('assets/compare-data.json?v=20261206a').then(r => r.ok ? r.json() : { districts: {} }).catch(() => ({ districts: {} })),
   ]);
@@ -963,13 +1171,12 @@ async function initMap() {
   });
   state.map = map;
 
-  // Set initial view BEFORE adding Canvas layers so Leaflet Canvas._bounds is initialized
-  map.fitBounds(DEFAULT_BOUNDS, { padding: [18, 18], animate: false });
+  // Set initial bounds BEFORE adding any Canvas layers so Leaflet Canvas._bounds exists
+  map.fitBounds(DEFAULT_BOUNDS, { padding: [20, 20], animate: false });
 
-  // Ordered panes so real streets sit cleanly between backdrop and future lines
   map.createPane('ft-context').style.zIndex = '295';
   map.createPane('ft-districts').style.zIndex = '340';
-  map.createPane('ft-existing').style.zIndex = '370';
+  map.createPane('ft-existing').style.zIndex = '375';
   map.createPane('ft-walk').style.zIndex = '410';
   map.createPane('ft-lines').style.zIndex = '430';
   map.createPane('ft-markers').style.zIndex = '460';
@@ -978,14 +1185,14 @@ async function initMap() {
   map.getPane('ft-walk').style.pointerEvents = 'none';
   map.getPane('ft-existing').style.pointerEvents = 'none';
 
-  // 1. TiNAO & outer highway context (so Troitsk / SberCity never float in empty space)
+  // 1. TiNAO landmass & suburban radial highways context
   const ctxRenderer = L.canvas({ pane: 'ft-context', padding: 0.25 });
   if (ftData.context?.tinao) {
     L.geoJSON(ftData.context.tinao, {
       pane: 'ft-context',
       renderer: ctxRenderer,
       interactive: false,
-      style: { fillColor: '#132336', fillOpacity: 0.92, color: '#455c78', weight: 1.0, opacity: 0.7 },
+      style: { fillColor: '#122235', fillOpacity: 0.90, color: '#3f5775', weight: 1.0, opacity: 0.65 },
     }).addTo(map);
   }
   if (ftData.context?.roads) {
@@ -993,16 +1200,16 @@ async function initMap() {
       pane: 'ft-context',
       renderer: ctxRenderer,
       interactive: false,
-      color: '#9c8660',
-      weight: 1.5,
-      opacity: 0.45,
+      color: '#8f7b58',
+      weight: 1.25,
+      opacity: 0.24,
     }).addTo(map);
   }
 
-  // 2. Shared MskAtlas vector street base (parks, rivers, outline, lazy-loaded district streets)
+  // 2. Shared MskAtlas vector street base
   mountBase(map, { parkInteractive: false }).catch(() => {});
 
-  // 3. 125 districts overlay (impact / prices / outlines)
+  // 3. 125 district polygons
   state.districtLayer = L.geoJSON(layersData.districts, {
     pane: 'ft-districts',
     style: districtStyle,
@@ -1026,28 +1233,16 @@ async function initMap() {
     },
   }).addTo(map);
 
-  // 4. Existing metro/MCC/MCD as quiet blueprint reference layer
-  const exRenderer = L.canvas({ pane: 'ft-existing', padding: 0.2 });
-  if (layersData.rail?.segments) {
-    for (const [, , pts] of layersData.rail.segments) {
-      L.polyline(pts.map(([lon, lat]) => [lat, lon]), {
-        pane: 'ft-existing',
-        renderer: exRenderer,
-        color: '#7f97c9',
-        weight: 1.25,
-        opacity: 0.26,
-        interactive: false,
-      }).addTo(map);
-    }
-  }
-
+  // 4. Dedicated Canvas renderer for smooth full existing rail network
+  state._exRenderer = L.canvas({ pane: 'ft-existing', padding: 0.25 });
+  state.suburbLayer = L.layerGroup().addTo(map);
+  state.existingLayer = L.layerGroup().addTo(map);
   state.walkLayer = L.layerGroup().addTo(map);
   state.lineLayer = L.layerGroup().addTo(map);
   state.markerLayer = L.layerGroup().addTo(map);
   state.labelLayer = L.layerGroup().addTo(map);
 
   addMapControls(map, mapFrame);
-
   wireControls();
   renderAnalytics();
 
@@ -1057,7 +1252,6 @@ async function initMap() {
     renderMarkersAndLabels();
   });
 
-  // Restore deep-linked station (?st=<id>)
   const qSt = new URLSearchParams(location.search).get('st');
   if (qSt && state.stationById.has(qSt)) {
     selectStation(qSt, true, false);
