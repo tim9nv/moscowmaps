@@ -8,7 +8,7 @@ from search_snippets import render_district_search_copy
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Direct links checked against the station directory on 17 December 2026.
+# Direct links checked against the station directory on 27 December 2026.
 AIR_STATIONS = {
     "Капотня": "kapotnya",
     "Люблино": "lyublino",

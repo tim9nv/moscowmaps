@@ -842,10 +842,10 @@ function renderAnalytics() {
       { slug: 'biryulevo-vostochnoe', stId: 'bir-lipetskaya', tag: 'Строят · 3 ст.', isAlt: false, desc: 'Каспийская, Липецкая, Лебедянская (2029) — выход к Большому кольцу и МЦК' },
       { slug: 'vostochnyy', stId: 'apl-vostochnyy', tag: 'План · 2033', isAlt: true, desc: 'Продление синей линии через Гольяново (сейчас 77 мин пешком до метро)' },
       { slug: 'kurkino', stId: 'tkl-kurkino', tag: 'План · 2033', isAlt: true, desc: 'Продление фиолетовой линии в Химки и Куркино (сейчас 53 мин до метро)' },
-      { slug: 'yaroslavskiy', stId: 'sl-mgsu', tag: 'План · 2032', isAlt: true, desc: 'Станции МГСУ и Холмогорская на красной линии (сейчас 41 мин до метро)' },
+      { slug: 'yaroslavskiy', stId: 'sl-mgsu', tag: 'Проект · 2032', isAlt: true, desc: 'Станции МГСУ и Холмогорская на красной линии (сейчас 41 мин до метро; ППТ утверждён в мае 2026)' },
       { slug: 'golyanovo', stId: 'apl-golyanovo', tag: 'Строят · 2028', isAlt: false, desc: 'Первое метро внутри Гольянова для 164 тыс. жителей' },
       { slug: 'mozhayskiy', stId: 'fl-vereyskaya', tag: 'Проект · 2031', isAlt: true, desc: 'Верейская, Сколковское шоссе, Марфино и Сколково (проект утверждён в июне 2026)' },
-      { slug: 'pechatniki', stId: 'bir-kuryanovo', tag: '2 новые станции', isAlt: false, desc: 'Курьяново (2028) и Южный порт (2030) на салатовой линии' },
+      { slug: 'pechatniki', stId: 'bir-kuryanovo', tag: 'Строят · 2 ст.', isAlt: false, desc: 'Курьяново (2028) и Южный порт (2029–2030, стройка с июня 2026) на салатовой линии' },
       { slug: 'strogino', stId: 'ral-strogino', tag: 'Строят · 2027', isAlt: false, desc: 'Вторая ветка в район: прямой путь до Москва-Сити за ~16 мин' },
     ];
     benEl.innerHTML = rows.map(r => {
@@ -1091,7 +1091,7 @@ async function initMap() {
   if (!window.L) throw new Error('Leaflet unavailable');
 
   const [ftData, layersData, cmpData] = await Promise.all([
-    fetch('assets/future-transport-data.json?v=20261226c').then(r => { if (!r.ok) throw new Error('ft-data'); return r.json(); }),
+    fetch('assets/future-transport-data.json?v=20261227').then(r => { if (!r.ok) throw new Error('ft-data'); return r.json(); }),
     fetch('assets/atlas-layers.json?v=20261129-environment').then(r => { if (!r.ok) throw new Error('layers'); return r.json(); }),
     fetch('assets/compare-data.json?v=20261206a').then(r => r.ok ? r.json() : { districts: {} }).catch(() => ({ districts: {} })),
   ]);
