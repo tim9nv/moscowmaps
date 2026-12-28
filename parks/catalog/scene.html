@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Объёмные 3D-карты 385 парков и усадеб Москвы · Атлас Москвы</title><meta name="description" content="Интерактивные 3D-карты всех парков Москвы и загородных усадеб: архитектура, аллеи, пруды, рельеф, 4 сезона, ночной режим, поворот и прогулочные маршруты."><link rel="canonical" href="https://www.mskatlas.ru/parks/catalog/scene.html"><link rel="icon" href="../../assets/logo.svg?v=2"><meta name="robots" content="index,follow"><meta name="theme-color" content="#070D22">
+<title>Объёмные 3D-карты 378 парков и усадеб Москвы · Атлас Москвы</title><meta name="description" content="Интерактивные 3D-карты всех парков Москвы и загородных усадеб: архитектура, аллеи, пруды, рельеф, 4 сезона, ночной режим, поворот и прогулочные маршруты."><link rel="canonical" href="https://www.mskatlas.ru/parks/catalog/scene.html"><link rel="icon" href="../../assets/logo.svg?v=2"><meta name="robots" content="index,follow"><meta name="theme-color" content="#070D22">
 <link rel="stylesheet" href="../../assets/site-navigation.css?v=20261215b"><script defer src="../../assets/site-navigation.js?v=20261210-social"></script>
 <style>
 @font-face{font-family:Plex;font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20BD;src:url(../../assets/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
@@ -193,10 +193,10 @@ body:has(#pending:not([hidden])) main,body:has(#pending:not([hidden])) footer{di
 <meta property="og:site_name" content="Атлас Москвы">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:description" content="Интерактивные 3D-карты всех парков Москвы и загородных усадеб: архитектура, аллеи, пруды, рельеф, 4 сезона, ночной режим, поворот и прогулочные маршруты.">
-<meta property="og:title" content="Объёмные 3D-карты 385 парков и усадеб Москвы · Атлас Москвы">
+<meta property="og:title" content="Объёмные 3D-карты 378 парков и усадеб Москвы · Атлас Москвы">
 <meta property="og:image" content="https://www.mskatlas.ru/assets/og/parks.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<!--SEO-SCHEMA--><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Объёмные 3D-карты 385 парков и усадеб Москвы · Атлас Москвы","description":"Интерактивные 3D-карты всех парков Москвы и загородных усадеб: архитектура, аллеи, пруды, рельеф, 4 сезона, ночной режим, поворот и прогулочные маршруты.","url":"https://www.mskatlas.ru/parks/catalog/scene.html","inLanguage":"ru","applicationCategory":"UtilitiesApplication","operatingSystem":"Web"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://www.mskatlas.ru/"},{"@type":"ListItem","position":2,"name":"Объёмные 3D-карты 385 парков и усадеб Москвы · Атлас Москвы","item":"https://www.mskatlas.ru/parks/catalog/scene.html"}]}]}</script><!--SEO-SCHEMA-END-->
+<!--SEO-SCHEMA--><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Объёмные 3D-карты 378 парков и усадеб Москвы · Атлас Москвы","description":"Интерактивные 3D-карты всех парков Москвы и загородных усадеб: архитектура, аллеи, пруды, рельеф, 4 сезона, ночной режим, поворот и прогулочные маршруты.","url":"https://www.mskatlas.ru/parks/catalog/scene.html","inLanguage":"ru","applicationCategory":"UtilitiesApplication","operatingSystem":"Web"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://www.mskatlas.ru/"},{"@type":"ListItem","position":2,"name":"Объёмные 3D-карты 378 парков и усадеб Москвы · Атлас Москвы","item":"https://www.mskatlas.ru/parks/catalog/scene.html"}]}]}</script><!--SEO-SCHEMA-END-->
 <!-- Yandex.RTB -->
 <script>window.yaContextCb=window.yaContextCb||[]</script>
 <script src="https://yandex.ru/ads/system/context.js" async></script>
@@ -1046,7 +1046,8 @@ async function load(){
    data=index.parks;sourceDate=index.date
   }
   const [rawRoute,spot]=(location.hash.slice(1)||'vdnh').split('/');
-  const route=rawRoute==='botanicheskiy-sad-sechenovskogo-universiteta'?'botanicheskiy-sad-pervogo-mgmu-imeni-i-m-sechenova':rawRoute;
+  const routeAliases={"botanicheskiy-sad-sechenovskogo-universiteta":"botanicheskiy-sad-pervogo-mgmu-imeni-i-m-sechenova","oopt-tsaritsyno":"muzey-zapovednik-tsaritsyno","dvortsovo-parkovyy-ansambl-tsaritsyno":"muzey-zapovednik-tsaritsyno","angliyskiy-park-tsaritsyna":"muzey-zapovednik-tsaritsyno","oopt-izmaylovo":"izmaylovskiy-park","pkio-izmaylovo":"izmaylovskiy-park","prirodno-istoricheskiy-park-sokolniki":"park-sokolniki","landshaftnyy-park-yuzhnoe-butovo-188":"landshaftnyy-park-yuzhnoe-butovo"};
+  const route=routeAliases[rawRoute]||rawRoute;
   const item=data.find(p=>route==='vdnh'?p.id==='21':p.slug===route);
   if(!item){$('#back').href='./';$('#back b').textContent='К паркам';$('#pending p').textContent='В каталоге нет такой карты. Выберите парк в поиске.';return}
   const out=item.slug.startsWith('z-');

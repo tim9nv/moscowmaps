@@ -1,5 +1,5 @@
 {
-  "checked": "27 декабря 2026",
+  "checked": "28 декабря 2026",
   "resorts": [
     {
       "name": "Волен (курорт «Волен-Степаново»)",
@@ -478,7 +478,7 @@
     },
     {
       "name": "Одинцовский парк им. Л. Лазутиной («Лазутинская лыжня»)",
-      "site": null,
+      "site": "https://park-1.ru/",
       "coords": null,
       "loops_km": null,
       "styles": "классика, конёк",
@@ -487,10 +487,11 @@
       "changing_room": true,
       "parking": true,
       "how_to_get": null,
-      "source_type": "press",
-      "checked": "2026-11-12",
-      "notes": "Официальный сайт не найден (догадки odinpark.ru, lazutinka.ru не открылись). Пресса: ~6 км, ширина 4 м, освещение, тёплые раздевалки, бесплатная парковка, 07:00–01:00 (RIAMO 2021; news.ru 02.01.2026). Адреса расходятся: «Красногорское ш., 3 км» (RIAMO) и «Манжосовская ул., 1» (360, 2020).",
+      "source_type": "official + press",
+      "checked": "2026-12-28",
+      "notes": "Официальный сайт park-1.ru работает (проверено 28.12.2026), адрес: Одинцово, Манжосовская ул., 1.",
       "sources": [
+        "https://park-1.ru/",
         "https://news.ru/family/puteshestviya/lyzhnye-trassy-podmoskovya-kuda-poehat-katatsya",
         "https://riamo.ru/articles/istorii/top-10-lyzhnyh-trass-moskovskogo-regiona-gde-katatsya-na-lyzhah-zimoj-2021-2022-xl/",
         "https://360.ru/news/mosobl/mesta-dlja-katanija-na-lyzhah-v-podmoskove/"

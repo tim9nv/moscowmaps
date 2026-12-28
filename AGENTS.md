@@ -11,7 +11,7 @@
 - Хостинг: Timeweb App Platform, приложение «Атлас Москвы» (ID 284367). Берёт ветку `main` этого репозитория и сам выкладывает каждый коммит на https://www.mskatlas.ru за 1–2 минуты. Дополнительно сайт открывается на GitHub Pages (tim9nv.github.io/moscowmaps).
 - Всё статичное: HTML + d3, данные встроены в страницы.
 - Разделы: `index.html` (главная, карта районов), `housing.html`, `ecology.html`, `climate.html`, `transport.html` («Будущее метро и МЦД 2027–2035» + «До моей станции» + «На машине»), `roads.html`, `social.html`, `parks.html`, `sport.html`, `new-moscow.html`, `sun.html` («Солнце 3D»), `house-map.html` («Машина времени» и годы постройки), `nearby-home.html` (что рядом с домом), `atlas-map.html` (общая карта), `metro-history.html` («История метро 1935–2026»), `feedback.html` (обратная связь, `noindex`), `zagorod/` и `zagorod/zima/`.
-- Актуальные ориентиры на 27.12.2026: `40 959` датированных зданий (`assets/house-map/t*.json`), `37 808` домов в «Машине времени» (`assets/timemachine-houses.json`), `452` станции в `METRO.s` (`assets/atlas.js`), `50` будущих станций (`assets/future-transport-data.json`), `215` 2D-парков (`parks/catalog/parks.json`, `parks.html`) и `385` 3D-сцен (`parks/catalog/scene/index.json`).
+- Актуальные ориентиры на 27.12.2026: `40 959` датированных зданий (`assets/house-map/t*.json`), `37 808` домов в «Машине времени» (`assets/timemachine-houses.json`), `452` станции в `METRO.s` (`assets/atlas.js`), `50` будущих станций (`assets/future-transport-data.json`), `208` 2D-парков (`parks/catalog/parks.json`, с учётом слияния дублей) и `378` 3D-сцен (`parks/catalog/scene/index.json`).
 - `assets/atlas.js` — данные всех районов (`const DATA`) и код главной карты и подробной карты района. Его подключают главная и все страницы районов.
 - `rayon/<slug>/` — 125 страниц районов, `rayon/` — список по округам. Генерируются.
 - `reyting/` — «Рейтинги»: одна страница с ползунками (см. ниже); старые подборки `reyting/<slug>/` — переадресация.
@@ -41,6 +41,7 @@ python3 tools/build_sport.py                   # sport.html из шаблона 
 - `tools/sync_rail.py` — синхронизация рельсового слоя (`METRO.s`, `atlas-layers.json`, `nearby-home.json`, `sun-overview.json`).
 - `tools/zima.py` + `tools/data/winter.json` — зимний каталог `zagorod/zima/` (собирается из `build_zagorod.py` или точечной вставкой с сохранением обёрток).
 - `tools/station_notice.py` — единое уведомление о закрытии здания Ярославского вокзала для `zagorod/`.
+- `tools/merge_duplicate_parks.py` — каноническое слияние 7 дублей OSM-парков редиректами без `noindex`.
 - `tools/build_future_metro_blocks.py` — блок «Скоро откроется рядом (план)» внутри затронутых страниц `rayon/<slug>/`.
 
 ## Реклама и аналитика
