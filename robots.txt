@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /media/
+Disallow: /tools/
 Allow: /
 Clean-param: v&mode&layer&rayon&compare&w&b&d&district&intro&autoplay&station
 

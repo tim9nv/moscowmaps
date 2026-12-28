@@ -78,6 +78,29 @@ def district_page(page, stations):
     return out
 
 
+def drop_unopened_ermakova_roscha(rail):
+    """Keep unopened planned Ermakova Roscha out of active METRO until launch."""
+    idx = [i for i, s in enumerate(rail['s']) if s[4] == 'Ермакова Роща' and s[3] == 'mcd']
+    if len(idx) != 1:
+        return 0
+    rm = idx[0]
+    neighbors, new_e = [], []
+    for a, b in rail['e']:
+        if a == rm or b == rm:
+            other = b if a == rm else a
+            if other not in neighbors:
+                neighbors.append(other)
+            continue
+        new_e.append([a - 1 if a > rm else a, b - 1 if b > rm else b])
+    if len(neighbors) == 2:
+        u, v = [x - 1 if x > rm else x for x in neighbors]
+        if not any({a, b} == {u, v} for a, b in new_e):
+            new_e.append([u, v])
+    rail['s'].pop(rm)
+    rail['e'] = new_e
+    return 1
+
+
 def drop_legacy_kakhovskaya(rail):
     """Remove the 3 duplicated legacy Kakhovskaya stations from METRO without touching BKL."""
     names = {'Каширская', 'Варшавская', 'Каховская'}
@@ -181,6 +204,7 @@ def main():
     correct_rail(stations, rail['e'])
     rail['s'] = [[s[k] for k in ('x', 'y', 'c', 'k', 'n')] for s in stations]
     drop_legacy_kakhovskaya(rail)
+    drop_unopened_ermakova_roscha(rail)
     sync_districts(data, districts, 'tr')
     edit(ATLAS, lambda text: replace_constant(replace_constant(text, 'DATA', data), 'METRO', rail))
 

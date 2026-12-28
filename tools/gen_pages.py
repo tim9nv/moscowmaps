@@ -322,7 +322,7 @@ if not ENVIRONMENT_ONLY:
     today=date.today().isoformat()
     sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n' for u in locs)+'</urlset>\n'
     open(f'{REPO}/sitemap.xml','w').write(sm)
-    open(f'{REPO}/robots.txt','w').write(f'User-agent: *\nAllow: /\nClean-param: v\n\nHost: {BASE}\nSitemap: {BASE}/sitemap.xml\n')
+    open(f'{REPO}/robots.txt','w').write(f'User-agent: *\nDisallow: /media/\nDisallow: /tools/\nAllow: /\nClean-param: v\n\nHost: {BASE}\nSitemap: {BASE}/sitemap.xml\n')
     print('sitemap urls',len(locs))
 
 # ================= rating landing pages =================

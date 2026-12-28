@@ -92,7 +92,7 @@ body:not(.tab-auto) .ovl .ov-r2{stroke:#DCE6FF;stroke-opacity:.16;vector-effect:
 .zg-promo{background:transparent!important;border:1px solid var(--gold)!important}
 /* карта — лист атласа: двойная рамка, читаемый колофон, врезка ЗелАО и живой паспорт района */
 section.map{border:1px solid #3a4a80!important;outline:1px solid #27376B;outline-offset:5px;position:relative;overflow:hidden}
-.atlas-home section.map::after{content:"Данные: OpenStreetMap, Росстат, Циан · ноябрь 2026";position:absolute;right:10px;top:10px;padding:4px 8px;background:rgba(7,13,34,.86);border:1px solid #27376B;border-radius:2px;font:500 11.5px/1 var(--label);letter-spacing:.07em;text-transform:uppercase;color:#9eb0de;pointer-events:none;z-index:2}
+.atlas-home section.map::after{content:"Данные: OpenStreetMap, Росстат, Циан, mos.ru · дек. 2026";position:absolute;right:10px;top:10px;padding:4px 8px;background:rgba(7,13,34,.86);border:1px solid #27376B;border-radius:2px;font:500 11.5px/1 var(--label);letter-spacing:.07em;text-transform:uppercase;color:#9eb0de;pointer-events:none;z-index:2}
 .zel-inset{position:absolute;left:10px;top:10px;z-index:2;display:inline-flex;flex-direction:column;gap:2px;padding:5px 9px;background:rgba(10,18,48,.88);border:1px solid #3a4a80;border-radius:2px;color:var(--fg,#F2F5FF);text-decoration:none}
 .zel-inset b{font:600 13px/1 var(--label);letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
 .zel-inset span{font-size:11.5px;line-height:1.15;color:var(--muted)}

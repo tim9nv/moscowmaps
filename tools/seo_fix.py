@@ -305,7 +305,9 @@ def search_landing(s, path):
 def ensure_schema(s, path):
     s = re.sub(r'<!--SEO-SCHEMA-->.*?<!--SEO-SCHEMA-END-->\r?\n?', '', s, flags=re.S)
     head = s.partition('</head>')[0]
-    if 'application/ld+json' in s:
+    if 'application/ld+json' in s and '"@type":"WebApplication"' in s:
+        return s
+    if 'application/ld+json' in s and path != 'sun.html':
         return s
     if re.search(r'<meta\b[^>]*\bcontent\s*=\s*["\'][^"\']*\bnoindex\b', head, re.I):
         return s

@@ -1091,7 +1091,7 @@ async function initMap() {
   if (!window.L) throw new Error('Leaflet unavailable');
 
   const [ftData, layersData, cmpData] = await Promise.all([
-    fetch('assets/future-transport-data.json?v=20261227').then(r => { if (!r.ok) throw new Error('ft-data'); return r.json(); }),
+    fetch('assets/future-transport-data.json?v=20261228').then(r => { if (!r.ok) throw new Error('ft-data'); return r.json(); }),
     fetch('assets/atlas-layers.json?v=20261129-environment').then(r => { if (!r.ok) throw new Error('layers'); return r.json(); }),
     fetch('assets/compare-data.json?v=20261206a').then(r => r.ok ? r.json() : { districts: {} }).catch(() => ({ districts: {} })),
   ]);

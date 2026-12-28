@@ -23,6 +23,7 @@ const services = {
 const stationLabels = {metro: 'Метро', mcc: 'МЦК', mcd: 'МЦД'};
 let request;
 let serviceRequest;
+let futureRequest;
 let renderSequence = 0;
 let selected;
 let pendingSelection;
@@ -74,6 +75,145 @@ function loadServices() {
     throw error;
   });
   return serviceRequest;
+}
+
+function loadFutureStations() {
+  futureRequest ??= json('./future-transport-data.json?v=20261228')
+    .then(data => Array.isArray(data?.stations) ? data.stations : [])
+    .catch(() => {
+      futureRequest = undefined;
+      return [];
+    });
+  return futureRequest;
+}
+
+const futureStatusLabel = {building: 'Строят', design: 'Проект', plan: 'План'};
+
+function showFutureRoute(place, current, summaryBox, button) {
+  const map = current.map;
+  routeLayer?.clearLayers();
+  routeLayer ??= L.layerGroup().addTo(map);
+  button.disabled = true;
+  summaryBox.hidden = false;
+  summaryBox.textContent = 'Строим пеший маршрут до будущей станции…';
+  loadWalkModule()
+    .then(walk => walk.routeTo({point: current.point, outline: current.outline, targetPoint: place.point}))
+    .then(result => {
+      if (current !== selected) return;
+      if (!result) {
+        summaryBox.replaceChildren(
+          `По дорожкам путь не построился (${distanceLabel(place.distance)} по прямой). `,
+          link('Яндекс Карты ↗', walkingRoute(current.point, place.point))
+        );
+        return;
+      }
+      L.polyline(result.path, {color: '#282238', weight: 8, opacity: .92, interactive: false}).addTo(routeLayer);
+      const line = L.polyline(result.path, {color: '#ffc268', weight: 4, opacity: 1, dashArray: '8 6', interactive: false}).addTo(routeLayer);
+      const pin = L.circleMarker(place.point, {radius: 7, color: place.color || '#ffd86b', fillColor: '#0b1330', fillOpacity: .9, weight: 2})
+        .bindTooltip(`${place.name} · ${place.year} (план)`, {direction: 'bottom', offset: [0, 10]}).addTo(routeLayer);
+      svgMap.scrollIntoView({block: 'nearest'});
+      map.invalidateSize({pan: false});
+      map.fitBounds(line.getBounds(), {padding: [36, 36], maxZoom: 16, animate: false});
+      pin.openTooltip();
+      const head = document.createElement('strong');
+      head.textContent = `${place.name} (${place.year}) — ${result.minutes} мин пешком (${distanceLabel(result.meters)})`;
+      const meta = document.createElement('p');
+      meta.textContent = 'До точки будущей станции, без светофоров и входов. Сроки плановые, могут меняться.';
+      const links = document.createElement('div');
+      links.className = 'nearby-actions';
+      const mapLink = link('На карте метро →', 'transport.html?st=' + encodeURIComponent(place.id) + '#future');
+      mapLink.className = 'nearby-action';
+      const yxLink = link('Яндекс Карты ↗', walkingRoute(current.point, place.point));
+      yxLink.className = 'nearby-action';
+      links.append(mapLink, yxLink);
+      summaryBox.replaceChildren(head, meta, links);
+    })
+    .catch(() => {
+      if (current !== selected) return;
+      summaryBox.replaceChildren(
+        `Сеть дорожек недоступна (${distanceLabel(place.distance)} по прямой). `,
+        link('Яндекс Карты ↗', walkingRoute(current.point, place.point))
+      );
+    })
+    .finally(() => {
+      button.disabled = false;
+    });
+}
+
+function renderFutureGroup(futureStations, home, current) {
+  if (!futureStations.length) return null;
+  const section = document.createElement('section');
+  section.className = 'nearby-group nearby-future';
+  const heading = document.createElement('h3');
+  heading.textContent = 'Строится и планируется (2027–2035)';
+  const note = document.createElement('p');
+  note.className = 'house-note';
+  note.textContent = 'Сроки плановые, могут меняться · данные: дек. 2026';
+  section.append(heading, note);
+  const items = document.createElement('ul');
+  for (const place of futureStations) {
+    const color = place.color || '#ffd86b';
+    const marker = L.circleMarker(place.point, {
+      radius: 8, color, weight: 2, dashArray: place.status === 'building' ? null : '3 3',
+      fillColor: color, fillOpacity: place.status === 'building' ? .45 : .18
+    }).bindPopup(() => {
+      const box = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = `${place.name} · ${place.year}`;
+      const sub = document.createElement('p');
+      sub.textContent = `${futureStatusLabel[place.status] || 'План'} · ${distanceLabel(place.distance)} по прямой`;
+      const imp = document.createElement('p');
+      imp.textContent = place.impact || '';
+      box.append(title, sub, imp, link('На карте будущего метро', 'transport.html?st=' + encodeURIComponent(place.id) + '#future'));
+      return box;
+    }, {maxHeight: 230});
+    mapLayers.addLayer(marker);
+
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'nearby-item';
+    const nameWrap = document.createElement('span');
+    const headRow = document.createElement('span');
+    headRow.className = 'nearby-future-head';
+    const nm = document.createElement('strong');
+    nm.textContent = `${place.name} · ${place.year}`;
+    const badge = document.createElement('span');
+    badge.className = 'nearby-fbadge is-' + place.status;
+    badge.textContent = futureStatusLabel[place.status] || 'План';
+    headRow.append(nm, badge);
+    nameWrap.append(headRow);
+    if (place.impact) {
+      const sub = document.createElement('small');
+      sub.textContent = place.impact;
+      nameWrap.append(sub);
+    }
+    const distance = document.createElement('small');
+    distance.textContent = distanceLabel(place.distance);
+    button.append(nameWrap, distance);
+    button.onclick = () => {
+      svgMap.scrollIntoView({block: 'nearest'});
+      marker.openPopup();
+    };
+    const actions = document.createElement('div');
+    actions.className = 'nearby-actions';
+    const routeBtn = document.createElement('button');
+    routeBtn.type = 'button';
+    routeBtn.className = 'nearby-route-btn';
+    routeBtn.textContent = 'Пеший маршрут';
+    const summaryBox = document.createElement('div');
+    summaryBox.className = 'nearby-route-summary';
+    summaryBox.hidden = true;
+    summaryBox.setAttribute('role', 'status');
+    routeBtn.onclick = () => showFutureRoute(place, current, summaryBox, routeBtn);
+    const mapLink = link('На карте метро', 'transport.html?st=' + encodeURIComponent(place.id) + '#future');
+    mapLink.className = 'nearby-action';
+    actions.append(routeBtn, mapLink);
+    item.append(button, actions, summaryBox);
+    items.append(item);
+  }
+  section.append(items);
+  return section;
 }
 
 function closestBoundary(rings, [lat, lon]) {
@@ -362,6 +502,7 @@ async function render() {
   setLegend(view);
   try {
     let places;
+    let futureNearby = [];
     if (services[view]) {
       const data = await loadServices();
       if (run !== renderSequence) return;
@@ -375,12 +516,19 @@ async function render() {
         data.dates.join(', ') + '. Список может быть неполным. В нём есть частные учреждения.';
       serviceSource.hidden = false;
     } else {
-      const [index, parks, entrances] = await loadPlaces();
+      const [[index, parks, entrances], rawFuture] = await Promise.all([loadPlaces(), loadFutureStations()]);
       if (run !== renderSequence) return;
       places = aroundHome(index, parks, entrances, point, map, meters);
+      const futCandidates = rawFuture.map(st => ({...st, point: [st.lat, st.lon]}));
+      futureNearby = nearestDistinct(futCandidates, st => st.id, 3, meters, point, map);
     }
-    list.replaceChildren(...Object.entries(places).map(([kind, items]) => renderGroup(kind, items, point, current)));
-    const bounds = L.latLngBounds([point, ...Object.values(places).flat().map(place => place.point)]);
+    const nodes = Object.entries(places).map(([kind, items]) => renderGroup(kind, items, point, current));
+    if (futureNearby.length) {
+      const fNode = renderFutureGroup(futureNearby, point, current);
+      if (fNode) nodes.splice(1, 0, fNode);
+    }
+    list.replaceChildren(...nodes);
+    const bounds = L.latLngBounds([point, ...Object.values(places).flat().map(place => place.point), ...futureNearby.map(place => place.point)]);
     map.invalidateSize({pan: false});
     map.fitBounds(bounds, {maxZoom: 16, padding: [40, 40], animate: false});
     status.textContent = '';

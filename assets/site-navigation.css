@@ -140,3 +140,22 @@
 .atlas-map-fs .legend,.atlas-map-fs .soc-poi-bar,.atlas-map-fs .hm-hover,.atlas-map-fs .sw-bar,.atlas-map-fs .sw-legends{flex:none!important}
 .atlas-map-fs:fullscreen{width:100vw!important;height:100vh!important}
 body.atlas-fs-open{overflow:hidden!important}
+/* Будущие станции метро и МЦД на страницах районов */
+.fm-box{margin:14px 0 12px;padding:12px 14px;border:1px solid #3a4a80;border-left:3px solid #ffd86b;border-radius:3px;background:rgba(15,26,60,.72)}
+.fm-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;margin-bottom:8px}
+.fm-head h3{margin:0;font-size:17px!important;line-height:1.2;color:#f2f5ff}
+.fm-meta{font:500 12px/1.2 var(--label,"Fira Sans Extra Condensed",sans-serif);letter-spacing:.04em;text-transform:uppercase;color:#b4c1e4}
+.fm-list{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
+.fm-row{display:flex;align-items:flex-start;gap:9px;padding-top:7px;border-top:1px dotted #27376b}
+.fm-row:first-child{padding-top:0;border-top:0}
+.fm-dot{flex:none;width:11px;height:11px;margin-top:5px;border-radius:50%;border:2px solid #ffd86b;box-sizing:border-box;background:transparent}
+.fm-body{min-width:0;flex:1}
+.fm-top{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px}
+.fm-st-link{font-weight:600;color:#f2f5ff;text-decoration:underline;text-decoration-color:rgba(255,216,107,.55);text-underline-offset:3px}
+.fm-st-link:hover{color:#ffd86b}
+.fm-badge{padding:2px 6px;border-radius:2px;font:600 11px/1.1 var(--label,"Fira Sans Extra Condensed",sans-serif);letter-spacing:.05em;text-transform:uppercase;border:1px solid #3a4a80;color:#b4c1e4}
+.fm-badge.fm-building{background:rgba(255,216,107,.16);border-color:#ffd86b;color:#ffd86b}
+.fm-badge.fm-design{background:rgba(88,158,255,.14);border-color:#589eff;color:#9cc3ff}
+.fm-impact{margin:3px 0 0;font-size:13.5px;line-height:1.4;color:#cbd5f0}
+.fm-cta{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;box-sizing:border-box;padding:8px 14px;border:1px solid #ffd86b;border-radius:3px;background:#ffd86b;color:#0b1330!important;font:600 13.5px/1.15 var(--label,"Fira Sans Extra Condensed",sans-serif);letter-spacing:.05em;text-transform:uppercase;text-decoration:none!important}
+.fm-cta:hover{filter:brightness(1.06)}

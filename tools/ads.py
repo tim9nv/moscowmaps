@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = (
     'index', 'climate', 'ecology', 'housing', 'new-moscow',
     'parks', 'social', 'sport', 'transport', 'roads',
-    'house-map', 'nearby-home', 'atlas-map',
+    'house-map', 'nearby-home', 'atlas-map', 'metro-history',
 )
 LOADER = '''<!-- Yandex.RTB -->
 <script>window.yaContextCb=window.yaContextCb||[]</script>
@@ -68,6 +68,8 @@ def main():
     parser.add_argument('--remove', action='store_true', help='remove the placement')
     args = parser.parse_args()
     pages = [ROOT / f'{section}.html' for section in SECTIONS if (ROOT / f'{section}.html').exists()]
+    if (ROOT / 'parks/catalog/scene.html').exists():
+        pages.append(ROOT / 'parks/catalog/scene.html')
     for folder in ('rayon', 'reyting', 'parks', 'zagorod'):
         pages.extend(sorted((ROOT / folder).rglob('index.html')))
 

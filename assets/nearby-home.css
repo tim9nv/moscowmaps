@@ -28,6 +28,14 @@
 .nearby-home .leaflet-tooltip-bottom::before { border-bottom-color: #ffd86b; }
 .nearby-home .leaflet-popup-content a { color: #244b7b; }
 #nearby-status:empty { display: none; }
+.nearby-future .nearby-future-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.nearby-fbadge { padding: 2px 6px; border-radius: 2px; font: 600 11px/1.1 var(--label, "Fira Sans Extra Condensed", sans-serif); letter-spacing: .05em; text-transform: uppercase; border: 1px solid #3a4a80; color: #b4c1e4; }
+.nearby-fbadge.is-building { background: rgba(255, 216, 107, .16); border-color: #ffd86b; color: #ffd86b; }
+.nearby-fbadge.is-design { background: rgba(88, 158, 255, .14); border-color: #589eff; color: #9cc3ff; }
+@media (max-width: 360px) {
+  .nearby-future .nearby-actions { flex-direction: column; align-items: stretch; }
+  .nearby-future .nearby-route-btn, .nearby-future .nearby-action { justify-content: center; text-align: center; }
+}
 @media (min-width: 761px) {
   .nearby-home .house-map-section { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 12px; align-self: start; }
   #nearby-results { grid-column: 1; }
