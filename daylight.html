@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,follow">
+  <title>День у дома — сравнение солнца на этажах | Атлас Москвы</title>
+  <meta name="description" content="Сравните два этажа по часам прямого солнца и проверьте, как изменилась бы тень, если бы напротив появился новый дом.">
+  <link rel="icon" href="assets/logo.svg?v=2">
+  <link rel="stylesheet" href="assets/daylight.css?v=20261230a">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img alt="" src="assets/logo.svg?v=2" width="36" height="36">Атлас Москвы</a>
+  <span id="scope">Солнце и тень</span>
+  <a class="return" id="back" href="sun.html">Карта Москвы</a>
+  <button id="info" aria-label="О расчёте" aria-haspopup="dialog">О расчёте</button>
+</header>
+<main>
+  <div class="top">
+    <h1>День у дома</h1>
+    <form id="lookup" role="search">
+      <input id="query" type="search" aria-label="Улица и номер дома" autocomplete="off" placeholder="Улица и номер дома" maxlength="160" required>
+      <button>Найти</button>
+      <div id="results" hidden></div>
+    </form>
+  </div>
+  <p id="notice" role="status">Загружаем застройку…</p>
+  <noscript>Включите JavaScript для расчёта теней.</noscript>
+  <div class="layout" hidden>
+    <section class="scene" aria-label="Вид на дом">
+      <div class="stage">
+        <canvas id="scene" aria-label="Модель застройки" role="img"></canvas>
+        <div class="modes" role="group" aria-label="Вид">
+          <button id="yard" aria-pressed="true">Двор</button>
+          <button id="window" aria-pressed="false">Из окна</button>
+        </div>
+        <button id="quick" aria-pressed="true" aria-label="Условный дом во дворе">Условный дом</button>
+        <div class="cam">
+          <button id="plus" aria-label="Приблизить">+</button>
+          <button id="minus" aria-label="Отдалить">−</button>
+          <button id="home" aria-label="Вернуть исходный ракурс">⟳</button>
+        </div>
+        <div class="stamp"><b id="clock"></b> <span>МСК</span></div>
+        <div class="insitu" id="point"></div>
+        <div id="eye" hidden><label for="viewfloor">Вид с этажа</label> <select id="viewfloor"></select></div>
+        <div id="collision" role="status" hidden></div>
+      </div>
+      <div class="timebar">
+        <button id="play" aria-label="Показать день" aria-pressed="false"><span></span></button>
+        <div class="hours">
+          <input type="range" min="0" max="1430" step="10" value="740" id="minute" aria-label="Время по Москве">
+          <div class="scale" aria-hidden="true"><span>00</span><span>04</span><span>08</span><span>12</span><span>16</span><span>20</span><span>24</span></div>
+        </div>
+      </div>
+      <div class="seasons" role="group" aria-label="Дата">
+        <input id="date" type="date" min="2020-01-01" max="2040-12-31" value="2026-03-21" aria-label="Дата расчёта">
+        <div><button data-md="03-21">Весна</button><button data-md="06-21">Лето</button><button data-md="09-23">Осень</button><button data-md="12-21">Зима</button></div>
+      </div>
+    </section>
+    <aside>
+      <div class="title">
+        <h2 id="address"></h2>
+        <p id="meta"></p>
+        <label id="wall-label">Сторона окон<select id="wall"></select></label>
+      </div>
+      <section class="report">
+        <h3>Солнце в окнах</h3>
+        <div class="cols"><span>Этаж</span><span>За день</span><span>Потеря</span></div>
+        <div class="levels"></div>
+        <div class="legend"><span>Солнце</span><span>Заберёт новый дом</span></div>
+      </section>
+      <section class="adjust">
+        <div class="switch"><h3><label for="enabled">Условный дом</label></h3><input id="enabled" type="checkbox" role="switch" checked></div>
+        <p id="description">Модель 20 × 20 м. Положение и высоту задаёте вы.</p>
+        <fieldset id="settings" aria-label="Параметры модели">
+          <label for="height">Этажность <output id="heightVal"></output></label>
+          <input type="range" min="1" max="50" value="20" id="height" aria-label="Этажность условного дома">
+          <label for="gap">Между фасадами <output id="gapVal"></output></label>
+          <input type="range" min="10" max="120" value="40" step="5" id="gap" aria-label="Расстояние от фасада">
+          <label for="shift">Сдвиг со двора <output id="shiftVal"></output></label>
+          <input type="range" min="-80" max="80" step="5" value="-15" id="shift" aria-label="Сдвиг вдоль фасада">
+        </fieldset>
+      </section>
+      <div class="actions"><button id="reset">Сбросить</button><button id="copy">Скопировать ссылку</button></div>
+      <input id="manual" hidden readonly aria-label="Ссылка на расчёт">
+    </aside>
+  </div>
+  <footer>
+    <span>Контуры домов © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <span id="vintage"></span></span>
+    <span id="hint">Поверните двор пальцем или мышью. Два пальца меняют масштаб.</span>
+  </footer>
+</main>
+<dialog id="method" aria-labelledby="why">
+  <form method="dialog"><button aria-label="Закрыть">×</button></form>
+  <h2 id="why">Как читать результат</h2>
+  <p>Оба этажа сравниваются в середине одного участка стены. Жёлтая полоса показывает прямое солнце, штриховка — время, которое перекрыл бы условный дом. Ночью и на обратной стороне дома прямого солнца нет.</p>
+  <p>Атлас проверяет луч от окна к солнцу каждые 10 минут по московскому времени. Положение солнца рассчитывается по формулам <a href="https://gml.noaa.gov/grad/solcalc/calcdetails.html">NOAA</a> для координат дома. Итог округлён до шага расчёта.</p>
+  <p>Данные о контурах и этажах взяты из карты домов Атласа на основе OpenStreetMap. Если известной высоты нет, для этажа принято 3 м. Для препятствий учитываются ближайшие корпуса с известной высотой или этажностью в пределах примерно 520 м, включая нежилые здания своего района при наличии данных.</p>
+  <p>Условная башня имеет квадратное основание 20 × 20 м и 3 м на этаж. Её положение задано относительно середины стены. Проекты строительства и разрешения не проверяются. При пересечении с известным корпусом расчёт для башни отключается.</p>
+  <p>Вид из окна схематичный. Деревья, дорожки во дворе, фасады и освещение нарисованы условно. Расчёт не учитывает балконы, облака, деревья, рельеф, сложную форму крыши и затенение выступами самого дома. Для нормативной оценки инсоляции требуется отдельное исследование.</p>
+</dialog>
+<script type="module" src="assets/daylight.js?v=20261230a"></script>
+</body>
+</html>

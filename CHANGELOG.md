@@ -1,5 +1,11 @@
 # Журнал изменений mskatlas.ru
 
+## 30 декабря 2026 · ChatGPT · «День у дома» для карты солнечной стороны
+
+- В карточке многоэтажного дома на карте «Солнце 3D» появился переход к сравнению двух этажей. Сохраняются выбранная стена, этаж, день и время. В 3D нажатие на фасад теперь учитывает саму стену, точка окна отмечена на высоте этажа. Изменены `sun.html`, `assets/sun-landing.css`, `assets/sun-map.js`. Общие функции проекции, декодирования и солнечных лучей вынесены в `assets/sun-geometry.js`.
+- На `daylight.html` можно менять ракурс двора, смотреть из окна, выбирать дату и сравнивать прямое солнце до и после добавления условного дома. Настройки сохраняются в ссылке. Изменения хранятся в `assets/daylight.js`, `assets/daylight.css`, `assets/daylight-model.js` и `assets/daylight-view.js`. Источники и ограничения указаны в окне «О расчёте». Условный дом не является планом строительства и не изменяет данные карты.
+- Проверены переход с карты, поиск и сохранение ссылки, мобильная вёрстка в эмуляции. Численная проверка в Отрадном выполнена по 520 контурам с адресами и этажностью из индекса домов Атласа от 05.12.2026.
+
 ## 28 декабря 2026 · Antigravity · Внедрение «Будущего метро» в районы и рядом с домом, чистка транспорта и полный SEO-пакет
 
 - **Слияние 7 дублей OSM-парков и живые зимние режимы (`tools/merge_duplicate_parks.py`, `parks/`, `parks.html`, `parks/catalog/`, `assets/district-parks.json`, `assets/home-search-extra.json`, `sitemap.xml`, `tools/data/winter.json`, `zagorod/zima/`)**: объединены редиректами без `noindex` 7 чистых дублей (`oopt-tsaritsyno`, `dvortsovo-parkovyy-ansambl-tsaritsyno`, `angliyskiy-park-tsaritsyna` → `muzey-zapovednik-tsaritsyno`; `oopt-izmaylovo`, `pkio-izmaylovo` → `izmaylovskiy-park`; `prirodno-istoricheskiy-park-sokolniki` → `park-sokolniki`; `landshaftnyy-park-yuzhnoe-butovo-188` → `landshaftnyy-park-yuzhnoe-butovo`), усадьба Измайлово сохранена отдельно; `sitemap.xml` → `419` URL, `parks.json` → `208`, `scene/index.json` → `378`, добавлены алиасы в `scene.html`, перелинковка вычищена; подтверждён рабочий сайт Лазутинской лыжни (`park-1.ru`, `checked: 28 декабря 2026`), добавлены проверенные зимние/праздничные режимы в Коломенское, ВДНХ (каток), Зарядье и Ботанический сад РАН.

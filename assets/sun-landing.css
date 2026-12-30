@@ -1425,3 +1425,6 @@ dialog form[method="dialog"] button:hover {
     padding: 4px 8px;
   }
 }
+
+.sc-actions #btn-daylight {color: #070d22; background: #ffd86b; border-color: #ffd86b; font-weight: 600;}
+.sc-actions #btn-daylight[hidden] {display: none;}
