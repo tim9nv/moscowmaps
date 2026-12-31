@@ -30,6 +30,23 @@ function addParkSceneLink() {
   row.append(link);
 }
 addParkSceneLink();
+// Use stable place ids. "Космос" can mean pavilion 34 or a playground.
+function buildingLink(place) {
+  return window.vdnhGuide && place && window.ParkArchitecture?.has(place.id)
+    ? "../catalog/scene.html#vdnh/" + place.id + "/view" : "";
+}
+function setBuildingLink(place) {
+  if (!window.vdnhGuide) return;
+  for (const a of document.querySelectorAll(".hero-3d,#park-scene-link")) {
+    a.href = buildingLink(place) || (a.classList.contains("hero-3d")
+      ? "../catalog/scene.html#vdnh/pavilion-1/view" : "../catalog/scene.html#vdnh");
+  }
+}
+const jump = window.vdnhGuide ? element("a", "", "building-quick") : null;
+if (jump) {
+  jump.hidden = true;
+  get("search").after(jump);
+}
 const normalize = text => text.toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/[№\s]+/g, "");
 const motionOk = () => !window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const status = get("status");
@@ -46,6 +63,8 @@ const map = window.L ? L.map("map", {
   zoomAnimation: true,
 }) : null;
 if (map) {
+  map.on("popupopen", () => get("map").classList.add("place-open"));
+  map.on("popupclose", () => get("map").classList.remove("place-open"));
   const zc = L.control.zoom({ position: "topright", zoomInTitle: "Приблизить (+)", zoomOutTitle: "Отдалить (−)" }).addTo(map);
   if (zc.getContainer()) {
     const rb = document.createElement("a");
@@ -123,6 +142,12 @@ function popup(place, isApproach = false) {
   box.append(element("strong", place.name));
   if (isApproach) box.append(element("p", "Остановка на дорожке у объекта."));
   if (place.description) box.append(element("p", place.description));
+  const scene = buildingLink(place);
+  if (scene) {
+    const jump = element("a", "Показать в 3D", "building-link");
+    jump.href = scene;
+    box.append(jump);
+  }
   if (place.url) {
     const link = element("a", "Официальная информация ↗");
     link.href = place.url;
@@ -145,7 +170,9 @@ if (map) {
     const pin = badge(place.category, 15);
     const icon = L.divIcon({ className: "poi-icon", html: pin, iconSize: [28, 28] });
     const marker = L.marker([place.lat, place.lon], { icon, title: place.name, alt: place.name })
-      .bindPopup(popup(place));
+      .bindPopup(popup(place), { maxWidth: Math.max(168, Math.min(290, map.getSize().x - 76)), autoPanPadding: [14, 18] });
+    marker.on("popupopen", () => setBuildingLink(place));
+    marker.on("popupclose", () => setBuildingLink(null));
     marker.on("add", () => {
       marker.getElement().style.setProperty("--pin", color);
       marker.getElement().setAttribute("aria-label", place.name);
@@ -161,10 +188,28 @@ if (map) {
 function farClass() { if (map) map.getContainer().classList.toggle("far", map.getZoom() < 16); }
 function renderPlaces() {
   const query = normalize(get("search").value);
+  const number = window.vdnhGuide && query.match(/^(?:павильон)?(\d+)$/)?.[1];
   const filtered = places.filter(place => (category === "all" || place.category === category
     || (category === "pavilion" && place.name.startsWith("Павильон")))
-    && (normalize(place.name).includes(query) || (place.aliases || []).some(alias => normalize(alias).includes(query))));
+    && (number ? place.name.match(/№\s*(\d+)/)?.[1] === number :
+      (normalize(place.name).includes(query) || (place.aliases || []).some(alias => normalize(alias).includes(query)))));
+  if (window.vdnhGuide && query) {
+    const rank = place => (place.aliases || []).some(alias => normalize(alias) === query) && buildingLink(place) ? 0 : 1;
+    filtered.sort((a,b) => rank(a) - rank(b));
+  }
   const showContext = !activeRoute || category !== "all" || Boolean(query);
+  if (jump) {
+    const [building,second] = filtered.filter(p => buildingLink(p));
+    jump.hidden = !query || !building || !!second;
+    if (!jump.hidden) {
+      const label = building.name.match(/№\s*[\d-]+/)?.[0] || building.name;
+      jump.textContent = label + " · Показать в 3D";
+      jump.href = buildingLink(building);
+      setBuildingLink(building);
+    } else if (!map || !get("map").classList.contains("place-open")) {
+      setBuildingLink(null);
+    }
+  }
   // На общем виде парка мелочь (кафе, туалеты, вода, площадки, скульптуры) не показываем: значки слипаются в кучу.
   // Она появляется при приближении, при выборе своего фильтра или в поиске; в списке ниже есть всегда.
   const close = map && map.getZoom() >= MINOR_ZOOM;
@@ -216,6 +261,7 @@ for (const [key, [label]] of Object.entries(categories)) {
   get("filters").append(button);
 }
 get("search").addEventListener("input", () => {
+  if (window.vdnhGuide) map?.closePopup();
   renderPlaces();
   const search = normalize(get("search").value);
   if (search) get("places").open = true;

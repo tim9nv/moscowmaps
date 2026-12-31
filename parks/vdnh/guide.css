@@ -39,6 +39,17 @@ body.map-view-open{overflow:hidden}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0f1a3c!important;color:#f2f5ff!important;border:1px solid #3a4a80!important;box-shadow:0 8px 24px rgba(3,8,24,.65)!important}
 .leaflet-popup-close-button{color:#b4c1e4!important}
 .leaflet-popup-close-button:hover{color:#ffd86b!important}
+.building-quick:not([hidden]),.leaflet-popup-content a.building-link{
+ display:flex;align-items:center;justify-content:center;min-height:44px;width:min(100%,420px);
+ box-sizing:border-box;padding:8px 12px;border-radius:4px;background:#ffd86b;color:#0b1532!important;
+ text-decoration:none;font-weight:650;margin:8px 0;
+}
+.building-quick:focus-visible,.leaflet-popup-content a.building-link:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:600px){
+ #map.place-open .leaflet-top.leaflet-right{visibility:hidden}
+ #map .leaflet-popup-content{max-width:calc(100vw - 120px);overflow-wrap:anywhere}
+ #map .leaflet-popup-close-button{width:32px!important;height:32px!important;display:grid;place-items:center}
+}
 .park-focus-pin{width:26px;height:26px;border-radius:50%;border:2px solid #ffd86b;background:rgba(255,216,107,.24);box-shadow:0 0 0 6px rgba(255,216,107,.16);pointer-events:none;animation:parkFocusPulse 1.5s ease-out infinite}
 @keyframes parkFocusPulse{0%{transform:scale(.75);opacity:1}70%{transform:scale(1.45);opacity:.2}100%{transform:scale(.75);opacity:0}}
 @media (prefers-reduced-motion:reduce){.park-focus-pin{animation:none}}

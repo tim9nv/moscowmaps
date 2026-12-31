@@ -182,6 +182,9 @@ def main():
         save(obj)
     assert len({p['slug'] for p in metadata})==len({p['id'] for p in metadata})==len(metadata)
     write(directory/'index.json', {'date': places['date'], 'parks':metadata})
+    # Keep the use flags and the published set of rings in sync.
+    import building_use
+    building_use.main()
     print('Urban',len(parks)+len(extra_parks),'Extra',len(extra_parks),'All',len(metadata),'Water',len(water))
 
 if __name__ == '__main__':

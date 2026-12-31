@@ -184,6 +184,132 @@ footer{color:var(--muted);font-size:13px;line-height:1.65;padding-top:20px;paddi
  .scale{bottom:8px}
 }
 #sky{pointer-events:none}
+#architecture{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 140px);z-index:3;--p:#0c1730f7;color:#f5f4e7}
+#modelCard,#openModels{background:var(--p);box-shadow:0 6px 22px #0308174d;border:1px solid #536478;border-radius:6px;max-width:100%}
+#modelCard{display:flex;align-items:stretch;min-height:62px;width:max-content;max-width:100%;padding:0 2px}
+#architecture [hidden],#map.guiding #architecture,#map.exploring #caption,#map.with-models #caption{display:none!important}
+#openModels{font:600 16px/1.1 var(--label);padding:11px 22px;white-space:nowrap;min-height:44px;color:var(--gold);letter-spacing:.02em}
+#openModels:hover{background:#152851}
+#modelCard button{font:600 15px/1 var(--label);color:var(--gold);display:grid;place-items:center;min-width:42px}
+#modelCard button svg{width:20px;height:20px}
+#nextModel svg{transform:rotate(180deg)}
+#viewPark{position:absolute;left:50%;transform:translateX(-50%);top:15px;z-index:2;display:flex;align-items:center;gap:7px;min-height:44px;background:var(--gold);color:var(--gold-ink);padding:0 15px;border-radius:4px;box-shadow:0 4px 16px #08153640;font:600 16px/1 var(--label)}
+#viewPark svg{width:20px;height:20px}
+#viewPark:hover{background:#ffeaac}
+#viewPark[hidden],.guiding #viewPark,.walk-nav [hidden]{display:none}
+@media(max-width:1130px){#viewPark{left:10px;transform:none;top:66px;min-height:36px;font-size:14px;padding:0 11px}}
+@media(max-width:580px){#viewPark{left:8px;top:60px}}
+body.walk-lock{overflow:hidden}
+#walkView{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:0;overflow:hidden;border:0;background:#12213a;color:white;font:500 16px/1.3 var(--label);--panel-bg:rgba(6,15,34,.86)}
+#walkView::backdrop{background:#091327}
+#walkView::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,20,44,.18),transparent 16%,transparent 61%,rgba(5,13,35,.07) 68%,rgba(5,13,35,.9))}
+#walkView canvas{position:absolute;inset:0;touch-action:none;width:100%;height:100%;outline:0;cursor:grab}
+#walkView canvas:active{cursor:grabbing}
+#walkView button{height:44px;min-width:42px;padding:0 16px;color:inherit;font:600 16px/1 var(--label);border-radius:5px}
+#walkView button:hover{background:#193064}
+#walkView button:focus-visible{outline:2px solid white;outline-offset:3px}
+#walkView button[aria-pressed=true]{color:#111b38;background:#ffd86b}
+.walk-head,.walk-foot{position:absolute;display:flex;justify-content:space-between;align-items:center;gap:16px;inset-inline:clamp(18px,3vw,60px);z-index:2;pointer-events:none}
+.walk-head>* , .walk-nav{pointer-events:auto}
+.walk-head{top:max(22px,env(safe-area-inset-top))}
+#walkView .walk-back,.walk-time,.walk-nav,.walk-zoom{background:var(--panel-bg);border-radius:7px;border:1px solid #ffffff3d;box-shadow:0 5px 22px #090f2526;backdrop-filter:blur(10px)}
+.walk-time,.walk-nav,.walk-zoom{display:flex;padding:3px;align-items:center}
+.walk-zoom{position:absolute;z-index:2;right:clamp(18px,3vw,60px);top:49%;transform:translateY(-50%);flex-direction:column}
+#walkView .walk-zoom button{font-size:23px;padding:0;width:41px}
+#walkView .walk-zoom button+button{border-top:1px solid #adbdd035}
+.walk-foot{bottom:max(50px,calc(env(safe-area-inset-bottom) + 35px));align-items:flex-end}
+.walk-poster{max-width:min(63vw,760px);min-width:0;text-shadow:0 2px 8px #08132580}
+#walkTitle,#walkPark{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.walk-nav{flex-shrink:0}
+#walkPark{color:#ffe09f;font:600 16px/1.22 var(--label);letter-spacing:.11em;text-transform:uppercase;margin-bottom:4px}
+#walkTitle{font:400 clamp(36px,4.4vw,82px)/1.13 var(--lit);text-wrap:balance;color:white;margin:0;letter-spacing:-.03em}
+#walkHint{font:400 16px/1.33 var(--sans,Arial,sans-serif);max-width:620px;margin:12px 0 0;color:#e3eaf5}
+#walkHint:empty{display:none}
+#walkView .walk-nav button[data-shift]{font:400 32px/.7 var(--label);padding-bottom:4px}
+#walkNumber{font:500 15px var(--label);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.08em}
+#walkView #walkOrbit{color:#ffe399;min-width:112px}
+#walkView #walkOrbit[aria-pressed=true]{color:#071429}
+.walk-credit{position:absolute;right:clamp(18px,3vw,60px);bottom:max(12px,env(safe-area-inset-bottom));font:400 12px/1.2 var(--label);color:#e0e6f4;z-index:2}
+.walk-credit a{color:inherit}
+@media(max-width:760px){
+ #walkView button{padding:0 12px}
+ .walk-head{top:max(12px,env(safe-area-inset-top));inset-inline:12px;gap:5px}
+ .walk-foot{inset-inline:16px;bottom:max(36px,calc(env(safe-area-inset-bottom) + 30px));display:grid;grid-template-columns:100%;gap:13px}
+ .walk-poster{max-width:100%}
+ #walkTitle{font-size:clamp(26px,7vw,39px)}
+ #walkPark{font-size:13px}
+ #walkHint{display:none}
+ .walk-zoom{top:43%;right:9px}
+ #walkView .walk-zoom button{min-width:35px;width:35px;height:40px}
+ .walk-nav{justify-content:space-between}
+ #walkView #walkOrbit{min-width:99px;background:#ffe39819}
+ #walkView #walkOrbit[aria-pressed=true]{background:var(--gold)}
+ .walk-credit{right:16px;font-size:11px}
+}
+@media(max-height:540px) and (min-width:540px){
+ .walk-foot{display:flex;inset-inline:12px;bottom:25px}
+ .walk-head{inset-inline:12px;top:10px}
+ #walkTitle{font-size:22px}#walkHint{display:none}#walkPark{font-size:12px}
+ .walk-zoom{top:44%}.walk-nav{gap:0}
+ #walkView button{padding:0 9px}
+}
+@media(max-height:540px) and (max-width:539px){
+ .walk-foot{gap:7px;inset-inline:11px;bottom:max(28px,calc(env(safe-area-inset-bottom) + 22px))}
+ #walkPark{font-size:12px;-webkit-line-clamp:1}
+ #walkTitle{font-size:21px}
+ #walkView button{padding:0 8px}
+ .walk-zoom{top:40%}
+}
+@media(max-height:390px){#walkTitle,#walkPark{-webkit-line-clamp:1}}
+#modelCard #spinModel{font-variant-numeric:tabular-nums;min-width:52px;border-inline:1px solid #536478}
+#modelCard #spinModel[aria-pressed=true]{color:var(--gold-ink);background:var(--gold)}
+#modelCard #leaveModel{color:white}
+#modelCard button:hover{background:#ffffff17}
+#modelName{display:flex;flex-direction:column;justify-content:center;min-width:160px;padding:8px 6px;gap:4px;text-align:left}
+#modelName strong{font:600 17px/1.08 var(--lit);text-wrap:balance}
+#modelName small{font:600 12px/1.1 var(--label);letter-spacing:.07em;color:#ffd86b;text-transform:uppercase}
+#map.exploring .scale{bottom:92px}
+#map.exploring #viewAngle{top:68px}
+#selection a{display:inline-block;margin-top:8px;font-size:14px;color:var(--gold)}
+#map.exploring .zoom{bottom:12px}
+#map.exploring #sky{opacity:.55}
+@media(max-width:900px){
+ #architecture{bottom:10px}
+ #modelCard{min-height:59px}
+ #map.exploring .scale{bottom:86px}
+}
+@media(max-width:580px){
+ .heading .search{width:100%;margin-bottom:8px}
+ #map .weather{top:8px;bottom:auto;right:8px}
+ #map .weather button,#map .modes button{min-height:38px;min-width:36px}
+ #architecture{bottom:8px;max-width:calc(100% - 92px)}
+ #map.exploring #architecture{width:calc(100% - 16px);max-width:none}
+ #modelCard{width:100%;min-height:62px}
+ #modelName{min-width:0;flex:1;padding:7px 0}
+ #modelName strong{font:600 16px/1.03 var(--label);overflow-wrap:anywhere}
+ #modelName small{font-size:11px}
+ #modelCard button{min-width:40px}
+ #modelCard #spinModel{min-width:45px}
+ #map.exploring .scale{bottom:84px}
+ #map.exploring .zoom{bottom:84px}
+ #map.exploring #locatePark{bottom:277px}
+ #map.exploring #ruler{bottom:195px}
+ #map.exploring #visibility{bottom:236px}
+ #map:not(.exploring) #ruler{bottom:136px}
+ #map.with-models:not(.exploring) #bar{display:none}
+}
+@media(max-width:580px) and (pointer:coarse){
+ #map.exploring #locatePark{bottom:126px}
+ #map.exploring #ruler{bottom:168px}
+ #map.exploring #visibility{bottom:84px}
+}
+@media(max-width:355px){
+ #map .weather button,#map .modes button{min-width:30px;padding:0 6px}
+ #modelCard button{min-width:35px}
+ #modelCard #spinModel{min-width:39px}
+}
+@media(min-width:581px) and (max-width:1170px){#map.with-models:not(.exploring) #bar{display:none}}
+@media(min-width:901px) and (max-width:1170px){#map.with-models:not(.exploring) .cam-pad{display:none}}
 #pending{margin:18vh auto;text-align:center;padding:12px}
 #pending p{font-size:19px;margin-bottom:16px}
 #pending button{border:1px solid var(--gold);border-radius:3px;padding:9px 16px;margin:12px;color:var(--gold)}
@@ -224,6 +350,18 @@ body:has(#pending:not([hidden])) main,body:has(#pending:not([hidden])) footer{di
 <span id="caption">Иллюстрация · Москва</span>
 <span id="viewAngle" hidden></span>
 <div id="tip" role="status" hidden></div>
+<!-- Architecture stays inside the map on touch screens and in full screen. -->
+<button id="viewPark" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 5Q12 10 22 5V19Q12 14 2 19Z"/><circle cx="12" cy="12" r="2.5"/></svg>Панорама</button>
+<div id="architecture" hidden>
+ <button type="button" id="openModels">Павильоны в 3D</button>
+ <div id="modelCard" hidden>
+  <button type="button" id="lastModel" aria-label="Предыдущая модель"><i data-icon="left"></i></button>
+  <div id="modelName" aria-live="polite"><small></small><strong></strong></div>
+  <button type="button" id="nextModel" aria-label="Следующая модель"><i data-icon="left"></i></button>
+  <button type="button" id="spinModel" aria-label="Медленно повернуть карту вокруг здания" aria-pressed="false" title="Повернуть вокруг здания">360°</button>
+  <button type="button" id="leaveModel" aria-label="Показать весь парк" title="Весь парк"><i data-icon="x"></i></button>
+ </div>
+</div>
 <div id="guide" hidden><button id="prev" aria-label="Назад"><i data-icon="left"></i></button><span></span><button id="next" aria-label="Дальше"><i data-icon="right"></i></button><button id="pause" aria-label="Пауза"></button><button id="end" aria-label="Завершить"><i data-icon="x"></i></button></div>
 </section>
 <section class="places">
@@ -237,6 +375,8 @@ body:has(#pending:not([hidden])) main,body:has(#pending:not([hidden])) footer{di
 <section class="adslot" aria-label="Реклама"><!-- Yandex.RTB R-A-20355368-1 --><div id="yandex_rtb_R-A-20355368-1"></div><script>window.yaContextCb.push(()=>{Ya.Context.AdvManager.render({"blockId":"R-A-20355368-1","renderTo":"yandex_rtb_R-A-20355368-1"})})</script></section>
 </main><footer>Контуры, дорожки и места · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>, <span id="sourceDate"></span> Точки и описания прогулок из Атласа. <span id="sources"></span><br>
 Деревья, миниатюры, сезоны и освещение условны. Расстояния по прямой. Доступность входов и состояние дорожек стоит проверить перед выходом. <a id="old" href="./">Все парки</a></footer>
+<script src="park-architecture.js?v=20261231b"></script>
+<script src="park-perspective.js?v=20261231b"></script>
 <script>
 'use strict';
 let data=[],sourceDate='',request=0;
@@ -357,6 +497,7 @@ function form(){
   const [x0,y0,x1,y1]=bounds(ring);
   return {f,v:ring,m,inside,roof,idx,c:[(x0+x1)/2,(y0+y1)/2],rad:Math.hypot(x1-x0,y1-y0)/2,box:[x0,y0,x1,y1],p:path([ring],true)}
  });
+ window.ParkArchitecture?.attach(park,blocks);
  boundsXY=bounds(park.b.flat());
  design();
 }
@@ -399,7 +540,8 @@ function resize(){
   const overview=!old||(!manualView&&k<=old*1.01);
   if((ow!==W||oh!==H)&&overview)orient();
   fit();
-  if(overview){cx=bx;cy=by;z=base}
+  if(framed&&selectedBlock?.landmark)cameraForBuilding(selectedBlock,true,true);
+  else if(overview){cx=bx;cy=by;z=base}
   else{cx=p;cy=t;z=clamp(base*.55,manualView&&ow===W&&oh===H?k:k*base/old,base*64)}
   queue()
  }
@@ -550,6 +692,10 @@ function drawFacade(start,end,h,b,wallLight,wallShade){
   ug.addColorStop(0,'rgba(255,216,107,.24)');ug.addColorStop(1,'rgba(255,216,107,0)');
   ctx.fillStyle=ug;ctx.fill(wall);
  }
+ if(!b.residential){
+  window.ParkArchitecture?.facade(ctx,b,u,v,w,y-v,h,z,factor,night);
+  return;
+ }
  const fl=b.f||Math.max(1,Math.round((b.m||3.6)/3.2));
  if(h>=7&&w>3&&fl>0&&(z>=0.42||b.inside)){
   const slope=(y-v)/w;
@@ -597,7 +743,7 @@ function drawBuilding(b,a,h){
   ctx.save();ctx.clip(roof);ctx.strokeStyle=night?'#101d3288':'#8a969044';ctx.lineWidth=Math.min(4.5,z*1.5);ctx.stroke(roof);ctx.restore();
  }
  ctx.strokeStyle=b===selectedBlock?'#FFD86B':pal?(night?'#CBBFA8':'#EADAC6'):night?(ins?'#6889b0':'#344766'):season===2&&ins?'#d9a84e':ins?'#b7a88e':'#a8b3ae';ctx.lineWidth=b===selectedBlock?2.2:1.05;ctx.stroke(roof);
- if(b.rad>=16&&z>=0.46&&!top&&h>8&&b.roof!=='d'&&!ch&&!st){
+ if(b.residential&&b.rad>=16&&z>=0.46&&!top&&h>8&&b.roof!=='d'&&!ch&&!st){
   const [sx,sy]=screen(...b.c),rw=clamp(4,b.rad*z*.24,18),rh=rw*Math.max(.45,factor),lh=Math.min(4.5,h*.14);
   poly([[sx-rw,sy-eaves],[sx+rw,sy-eaves],[sx+rw,sy-eaves-lh],[sx-rw,sy-eaves-lh]],wallL);
   poly([[sx-rw,sy-eaves-lh],[sx+rw,sy-eaves-lh],[sx+rw*.85,sy-eaves-lh-rh*.6],[sx-rw*.85,sy-eaves-lh-rh*.6]],night?(ins?'#ffe8a888':'#4b698c'):'#f4f2e8');
@@ -760,7 +906,7 @@ function hudZones(){
 }
 function prepareMarkers(){
  markers=[];
- if(!visible)return;
+  if(!visible||selectedBlock?.landmark)return;
  const scale=Math.min(1.45,Math.pow(z/base,.42))*(compact?.74:1);
  const flat=mode==='flat',detail=z/base>=1.85||filter!==''||park.p.length<=12;
  const stepPx=(compact?32:38)*(park.p.length>24&&z/base<2.4?(compact?1.45:1.68):1);
@@ -783,6 +929,7 @@ function prepareMarkers(){
 }
 function scene3d(){
  const iso=mode==='city',items=[],visTrees=[];
+ for(const b of park.architecture||[])b.drawn=null;
  const sinP=Math.sin(pitch);
  if(iso&&z/base>=1.25&&hedges.length){
   const hr=clamp(1.8,z*.9,4.2);
@@ -795,7 +942,7 @@ function scene3d(){
  }
  for(const b of blocks){
   const [sx,sy]=screen(...b.c),pad=b.rad*z+2;
-  const metres=b.m||(b.f?b.f*3:b.inside?3.6:1.6),h=iso?metres*z*sinP:0;
+  const metres=b.landmark?.modelHeight||b.m||(b.f?b.f*3:b.inside?3.6:1.6),h=iso?metres*z*sinP:0;
   if(sx+pad<0||sx-pad>W||sy+pad<0||sy-pad-h>H)continue;
   const a=b.v.map(([x,y])=>screen(x,y));
   const ys=a.map(p=>p[1]);
@@ -822,7 +969,7 @@ function scene3d(){
  const shCol=night?'#03091655':season===2?'#2e1d1030':season===3?'#2c4f702c':'#122c3d28';
  for(const it of items){
   if(it.kind==='b'&&it.h>1){
-   const {a,h,b}=it,dx=h*shMul[0],dy=h*shMul[1];
+   const {a,h,b}=it,body=b.landmark?.model?Math.min(h,18*z*sinP):h,dx=body*shMul[0],dy=body*shMul[1];
    const sh=new Path2D();
    a.forEach(([u,v],i)=>i?sh.lineTo(u+dx,v+dy):sh.moveTo(u+dx,v+dy));sh.closePath();
    for(let i=0;i<a.length;i++){
@@ -835,7 +982,11 @@ function scene3d(){
  for(const {x,y,s} of visTrees)ellipse(x+s*(season===2?.32:season===3?.28:.18),y+.8,s*(season===2?.44:season===3?.40:.34),s*.114,night?'#01182c56':season===2?'#3b2a1440':season===3?'#2b4a6838':'#27501942',-.25);
  items.sort((a,b)=>a.y-b.y);
  for(const it of items){
-  if(it.kind==='b')drawBuilding(it.b,it.a,it.h);
+  if(it.kind==='b'){
+   const b=it.b;
+   if(iso&&b.landmark?.model&&ParkArchitecture.draw(ctx,b,...screen(...b.c),z,angle,pitch,season,W,H))continue;
+   drawBuilding(b,it.a,b.landmark?.model?Math.min(it.h,18*z*sinP):it.h)
+  }
   else if(it.kind==='lm')drawLandmark(it.x,it.y,it.ltype,it.r);
   else if(it.kind==='t'){
    ctx.drawImage(sprite(it.k,it.v),it.x-it.s*.463,it.y-it.s*1.1,it.s,it.s*1.22);
@@ -961,8 +1112,167 @@ function flyTo(x,y,k,targetAngle=angle,targetPitch=pitch){
  }
  anim=requestAnimationFrame(frame)
 }
+let orbitFrame=0,orbitLast=0,framed=false;
+const modelSource={
+ central:['https://vdnh.ru/news/53977/','Шпиль и звезда · ВДНХ'],
+ arch:['https://vdnh.ru/places/arka-glavnogo-vkhoda/','Арка Главного входа · ВДНХ'],
+ cosmos:['https://vdnh.ru/news/2001/','Устройство павильона · ВДНХ'],
+ slovo:['https://vdnh.ru/official/external/istoricheskaya-spravka-o-natsionalnykh-pavilonakh-byvshikh-respublik--sssr/','История павильона · ВДНХ'],
+ belarus:['https://vdnh.ru/news/59893/','Скульптура над башней · ВДНХ'],
+ gorky:['https://parkgorkogo.ru/places/arka_main_enter/','Главный вход · Парк Горького'],
+ frontGate:['https://www.mgomz.ru/ru/place/ansambl-perednih-vorot','История ворот · Коломенское'],
+ backGate:['https://www.mgomz.ru/ru/place/spasskie-vorota','О воротах · Коломенское']
+};
+function stopOrbit(){
+ cancelAnimationFrame(orbitFrame);orbitFrame=0;
+ const e=$('#spinModel');pressed(e,false);e.textContent='360°';e.setAttribute('aria-label','Повернуть карту вокруг здания')
+}
+function panorama(){
+ const models=park?.models||[],l=selectedBlock?.landmark;
+ const active=!!l,hasModels=!!models.length,browse=active&&!!l.model&&models.length>1;
+ $('#architecture').hidden=!hasModels&&!active;
+ map.classList.toggle('exploring',active);
+ map.classList.toggle('with-models',hasModels);
+ $('#openModels').hidden=active;
+ $('#openModels').textContent=park?.id==='21'?'Павильоны в 3D':'Рассмотреть в 3D';
+ $('#modelCard').hidden=!active;
+ $('#lastModel').hidden=$('#nextModel').hidden=!browse;
+ $('#spinModel').hidden=mode==='flat';
+ $('#selection a.model-source')?.remove();
+ if(!active)return;
+ const i=models.indexOf(selectedBlock);
+ $('#modelName strong').textContent=l.name;
+ $('#modelName small').textContent=[i>=0&&models.length>1?(i+1)+' из '+models.length:'',l.height?l.height+' м':(l.model?'Архитектура':'На карте')].filter(Boolean).join('  ·  ');
+ const src=l.key==='museum-vasiliev'?['https://museum-slav.com/about','Сайт музея']:modelSource[l.model];
+ if(src){
+   const el=document.createElement('a');el.className='model-source';el.href=src[0];el.textContent=src[1]+' ↗';el.target='_blank';el.rel='noopener noreferrer';
+   $('#selection').append(el);
+ }
+}
+function findBuilding(query){
+ const val=norm(query).replace(/(?:павильон|вднх|пав\.?|№|[./,·-])/g,' ').trim();
+ if(!val)return [];
+ const words=val.split(/\s+/);
+ const matches=(park?.architecture||[]).filter(b=>{
+  const l=b.landmark,extra=l.key==='cosmos'?' космонавтика авиация':l.key==='main-arch'?' главный вход':l.key==='pavilion-1'?' главный павильон':'';
+  const n=norm(l.name+extra);
+  return words.every(w=>/^\d+$/.test(w)?n.match(/\d+/)?.[0]===w:n.includes(w));
+ });
+ return matches;
+}
+function cameraForBuilding(b,immediate=false,keepView=false){
+ const l=b.landmark,iso=mode==='city';
+ const yaw=keepView?angle:iso?((l.model==='cosmos'?46:l.model==='arch'||l.model==='gorky'?12:19)-l.rotation)*DEG:0;
+ const tilt=keepView?pitch:iso?(l.model==='cosmos'?53:l.model==='arch'||l.model==='gorky'?66:62)*DEG:0;
+ const [x,y,k]=ParkArchitecture.frame(b,yaw,tilt,W,H,ay,base,iso);
+ manualView=true;
+ if(immediate){
+   cancelAnimationFrame(anim);
+   angle=yaw;pitch=tilt;cx=x;cy=y;z=k;projectCamera();queue();
+ }else flyTo(x,y,k,yaw,tilt)
+}
+function visitBuilding(b,fromList=false,initial=false){
+ if(!b?.landmark)return;
+ stopOrbit();
+ if(measure)toggleMeasure(false);
+ if(step>=0)endTour();
+ if(initial&&mode==='flat')displayMode('city');
+ showBlock(b);framed=true;
+ cameraForBuilding(b,initial);
+ if(!initial&&typeof window.ym==='function')window.ym(114123900,'reachGoal','park_model_open',{park:park.id,model:b.landmark.key});
+ if(innerWidth<=900&&fromList)map.scrollIntoView({block:'center',behavior:reduce||initial?'instant':'smooth'})
+}
+function cycleModel(delta){
+ const set=park.models;
+ if(set?.length)visitBuilding(set[(set.indexOf(selectedBlock)+delta+set.length)%set.length]);
+}
+$('#openModels').onclick=()=>{
+ if(!park?.models?.length)return;
+ displayMode('city');
+ visitBuilding(park.models[0]);
+};
+$('#lastModel').onclick=()=>cycleModel(-1);
+$('#nextModel').onclick=()=>cycleModel(1);
+$('#leaveModel').onclick=()=>{orient();clearFocus()};
+$('#spinModel').onclick=()=>{
+ if(orbitFrame){stopOrbit();return}
+ if(!selectedBlock?.landmark||mode==='flat')return;
+ cancelAnimationFrame(anim);
+ const btn=$('#spinModel');
+ btn.setAttribute('aria-label','Остановить вращение');btn.textContent='Ⅱ';pressed(btn,true);
+ framed=true;
+ const tick=t=>{
+   if(document.hidden||!selectedBlock?.landmark){stopOrbit();return}
+   const delta=t-orbitLast;
+   if(delta>=32){
+     angle=(angle+Math.min(64,delta)*.00021)%TAU;
+     cameraForBuilding(selectedBlock,true,true);
+     orbitLast=t;
+   }
+   orbitFrame=requestAnimationFrame(tick)
+ };
+ orbitLast=performance.now();orbitFrame=requestAnimationFrame(tick)
+};
+map.addEventListener('pointerdown',e=>{if(!e.target.closest('#spinModel'))stopOrbit()},{capture:true});
+map.addEventListener('wheel',stopOrbit,{passive:true,capture:true});
+document.addEventListener('keydown',e=>{if(e.target!==$('#spinModel'))stopOrbit()},{capture:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopOrbit()});
+
+function modelHash(spot){
+ const route=park.id==='21'?'vdnh':park.slug;
+ const hash='#'+route+(spot!==''?'/'+spot:'');
+ if(location.hash!==hash)history.replaceState(history.state,'',hash);
+}
+function openPerspective(){
+ if(!park||!window.ParkPerspective||!window.ParkArchitecture)return;
+ stopOrbit();
+ const current=park,seq=request;
+ const choices=park.models?.slice()||[];
+ const viewpoint=(x,y,title,poi=-1)=>({c:[x,y],rad:75,landmark:{rotation:0,model:'',height:0,name:title,poi}});
+ const poi=park.p[selected];
+ const focus=selectedBlock?.landmark?selectedBlock:
+   selectedBlock?{...selectedBlock,landmark:{rotation:0,model:'',name:$('#selection strong').textContent}}:
+   poi?viewpoint(poi[0],poi[1],poi[3],selected):null;
+ if(focus&&!choices.includes(focus))choices.unshift(focus);
+ if(!park.models?.length){
+   if(!focus)choices.push(viewpoint(cx,cy,'Общий вид'));
+   for(const p of park.p){
+     if(p===poi||!['sight','museum','story','view','water'].includes(p[2])||choices.some(b=>Math.hypot(b.c[0]-p[0],b.c[1]-p[1])<65))continue;
+      choices.push(viewpoint(p[0],p[1],p[3],park.p.indexOf(p)));if(choices.length===8)break;
+   }
+ }
+ const first=focus||choices[0];
+ const opened=window.ParkPerspective.open({park,blocks,trees,b:first,items:choices,night:false,
+  selected(b){
+   if(current!==park||seq!==request)return;
+   const {key,poi}=b.landmark;
+   if(key&&selectedBlock!==b)visitBuilding(b,false,true);
+   modelHash(key?key+'/view':poi>=0?poi+'/view':'view');
+  },
+  closed(b){
+   if(current!==park||seq!==request||!b)return;
+   const {key,poi}=b.landmark;
+   if(!key&&poi>=0&&selected!==poi)choose(poi,false,true);
+   modelHash(key||(poi>=0?poi:''));
+  },
+  failed(b=first){
+   if(current!==park||seq!==request)return;
+   $('#viewPark').hidden=true;
+   if(b.landmark.key)visitBuilding(b,false,true);
+   else modelHash(b.landmark.poi>=0?b.landmark.poi:'');
+   const tip=$('#tip');
+   tip.textContent='Панорама недоступна на этом устройстве. Карта и план работают.';
+   tip.hidden=false;
+   setTimeout(()=>{if(tip.textContent.startsWith('Панорама недоступна'))tip.hidden=true},5500);
+  }
+ });
+ if(opened&&typeof window.ym==='function')window.ym(114123900,'reachGoal','park_panorama_open',{park:park.id,model:first.landmark.key||'map'});
+}
+$('#viewPark').onclick=openPerspective;
 function details(i){
+ if(selectedBlock?.landmark)modelHash(i>=0?i:'');
  selected=i;selectedBlock=null;
+  stopOrbit();framed=false;panorama();
  $('#selection').hidden=i<0;
  list.querySelector('.on')?.classList.remove('on');
  if(i<0){queue();return}
@@ -976,12 +1286,21 @@ function details(i){
  queue()
 }
 function showBlock(b){
+ stopOrbit();framed=false;
+ if(b?.landmark||selectedBlock?.landmark)modelHash(b?.landmark?.key||'');
  endTour();selected=-1;selectedBlock=b;
+ panorama();
  list.querySelector('.on')?.classList.remove('on');
  $('#selection').hidden=!b;
  if(!b){queue();return}
  const roofNames={g:'двускатная крыша',h:'вальмовая крыша',p:'пирамидальная крыша',d:'купол'};
  const parts=[];
+ if(b.landmark){
+  if(b.landmark.note)parts.push(b.landmark.note.replace(/\.$/,''));
+  if(b.landmark.height)parts.push('Высота '+b.landmark.height+' м');
+  if(b.landmark.model)parts.push('Условная 3D-модель');
+  else if(!parts.length)parts.push('На карте показан контур здания');
+ }else{
  if(b.f)parts.push(b.f+' эт.');
  if(b.m)parts.push(b.m+' м по данным OSM');
  else if(b.f)parts.push('≈ '+(b.f*3)+' м');
@@ -989,11 +1308,14 @@ function showBlock(b){
  if(b.roof&&roofNames[b.roof])parts.push(roofNames[b.roof]);
  const near=park.p.map((a,j)=>[Math.hypot(a[0]-b.c[0],a[1]-b.c[1]),j]).sort((x,y)=>x[0]-y[0])[0];
  if(near)parts.push('рядом — '+park.p[near[1]][3]+' ('+fmtWalk(near[0])+')');
- $('#selection strong').textContent=b.inside?'Строение в парке':'Дом рядом с парком';
+ }
+ $('#selection strong').textContent=b.landmark?.name||(b.residential?'Жилой дом':b.inside?'Строение в парке':'Здание рядом с парком');
  $('#selection p').textContent=parts.join(' · ')+'.';
  queue()
 }
 function choose(i,fromList=false,automatic=false,turnStep=0){
+ const b=park.architecture?.find(b=>b.landmark.poi===i);
+ if(b&&step<0){visitBuilding(b,fromList,automatic);return}
  if(!automatic&&step<0&&!park.chosen&&typeof window.ym==='function'){park.chosen=true;window.ym(114123900,'reachGoal','park_place_selected')}
  showObjects(true);
  if(measure)toggleMeasure(false);if(step>=0&&tour[step]!==i)endTour();
@@ -1034,6 +1356,8 @@ function pageAddress(slug){
  return '../'+slug+'/'
 }
 async function load(){
+ window.ParkPerspective?.close();
+ stopOrbit();framed=false;
  const seq=++request;
  cancelAnimationFrame(anim);endTour();stopPointers();closeSearch();stopGps();
  $('#retry').hidden=true;
@@ -1041,17 +1365,19 @@ async function load(){
  $('#pending').hidden=false;
  try{
   if(!data.length){
-   const index=await readFile('index');
+   const [index,uses]=await Promise.all([readFile('index'),
+    fetch('building-use.json?v=20261230a').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
    if(seq!==request)return;
-   data=index.parks;sourceDate=index.date
+   data=index.parks;sourceDate=index.date;
+   for(const p of data)p.useFlags=uses?.[p.id];
   }
-  const [rawRoute,spot]=(location.hash.slice(1)||'vdnh').split('/');
+  const [rawRoute,spot,view]=(location.hash.slice(1)||'vdnh').split('/');
   const routeAliases={"botanicheskiy-sad-sechenovskogo-universiteta":"botanicheskiy-sad-pervogo-mgmu-imeni-i-m-sechenova","oopt-tsaritsyno":"muzey-zapovednik-tsaritsyno","dvortsovo-parkovyy-ansambl-tsaritsyno":"muzey-zapovednik-tsaritsyno","angliyskiy-park-tsaritsyna":"muzey-zapovednik-tsaritsyno","oopt-izmaylovo":"izmaylovskiy-park","pkio-izmaylovo":"izmaylovskiy-park","prirodno-istoricheskiy-park-sokolniki":"park-sokolniki","landshaftnyy-park-yuzhnoe-butovo-188":"landshaftnyy-park-yuzhnoe-butovo"};
   const route=routeAliases[rawRoute]||rawRoute;
   const item=data.find(p=>route==='vdnh'?p.id==='21':p.slug===route);
   if(!item){$('#back').href='./';$('#back b').textContent='К паркам';$('#pending p').textContent='В каталоге нет такой карты. Выберите парк в поиске.';return}
   const out=item.slug.startsWith('z-');
-  const backUrl=item.np?'../../parks.html':pageAddress(route);
+  const backUrl=item.np?'../../parks.html':pageAddress(item.id==='21'?'vdnh':route);
   $('#back').href=backUrl;
   $('#back b').textContent=item.np?'Все парки Москвы':out?'К поездке':'К описанию';
   const layer=await readFile(item.id);
@@ -1060,13 +1386,20 @@ async function load(){
   $('#sourceDate').textContent=out?'Загородная карта. См. источники в описании поездки.':'Данные Атласа на '+sourceDate+'.';
   $('#sources').textContent=out?(park.source||''):(park.pathDate?'Дорожки по OpenStreetMap на '+park.pathDate+'. ':'')+'Вода на 21.11.2026. Высоты по данным источников или примерно 3 м на этаж.';
   const urban=!!(park.roads?.length||park.houses?.length);
-  $('#city').title=urban?'Окружающие дома и улицы':'Карта с наклоном';
+  $('#city').title=urban?'Здания и улицы':'Карта с наклоном';
   displayMode(mode);
   $('#pending').hidden=true;
   renderPark();
+  const target=park.architecture?.find(b=>b.landmark.key===spot);
+  if(target){
+   visitBuilding(target,true,true);
+   if(view==='view')openPerspective();
+   return
+  }
   let i=park.highlights?.[spot];
   if(i==null&&spot&&/^\d+$/.test(spot))i=Number(spot);
   if(Number.isInteger(i)&&park.p[i])choose(i,true,true);
+  if(spot==='view'||view==='view'&&Number.isInteger(i)&&park.p[i])openPerspective();
  }catch(e){
   if(seq!==request)return;
   $('#pending').hidden=false;$('#pending p').textContent='Не удалось открыть карту. Можно вернуться к описанию места.';$('#retry').hidden=false;
@@ -1075,10 +1408,13 @@ async function load(){
 }
 $('#retry').onclick=load;
 function renderPark(){
+ $('#viewPark').hidden=!window.ParkPerspective||!window.ParkArchitecture;
  selectedBlock=null;
  document.title=park.name+' · Парк на ладони';
  endTour();toggleMeasure(false);form();orient();
- $('h1').textContent=park.name;$('h1').className=park.name.length>43?'longer':park.name.length>17?'long':'';
+ $('h1').textContent=park.id==='21'?'ВДНХ':park.name;$('h1').className=park.id==='21'?'':park.name.length>43?'longer':park.name.length>17?'long':'';
+ q.placeholder=park.id==='21'?'Парк или павильон, например № 34':'Найти любой парк Москвы';
+ q.setAttribute('aria-label',park.id==='21'?'Найти парк или павильон ВДНХ':'Найти парк или район');
  $('#meta').textContent=[park.d,park.area&&park.area+' км²'].filter(Boolean).join(' · ');
  $('#note').textContent=park.note;
  $('#link').href=park.np?(park.ds?'../../rayon/'+park.ds+'/':'../../parks.html'):$('#back').href;
@@ -1102,10 +1438,12 @@ function renderPark(){
 }
 function displayMode(m){
  mode=m;for(let key of ['city','flat'])pressed($('#'+key),key===m);
- $('#caption').textContent=m==='flat'?'План парка':park.houses?.length?'Ближайшие дома':'Карта парка';
+ $('#caption').textContent=m==='flat'?'План парка':'Карта парка';
 }
 function setMode(m){
+ stopOrbit();
  displayMode(m);
+ if(selectedBlock?.landmark){framed=true;panorama();cameraForBuilding(selectedBlock);return}
  toggleMeasure(false);endTour();orient();reset();if(selected>=0)choose(selected,false,true)
 }
 for(let key of ['city','flat'])$('#'+key).onclick=()=>setMode(key);
@@ -1157,11 +1495,17 @@ function choices(){
  const r=$('#results');r.hidden=false;r.replaceChildren();q.setAttribute('aria-expanded','true');
  const val=q.value.trim();
  if(!val){
+  if(park?.models?.length){
+    const title=document.createElement('div');title.className='res-hd';title.textContent='Архитектура · '+(park.id==='21'?'ВДНХ':park.name);r.append(title);
+    for(const b of park.models)btn(r,esc(b.landmark.name),()=>{q.value='';closeSearch();q.blur();visitBuilding(b,true)});
+  }
   const hd=document.createElement('div');hd.className='res-hd';hd.textContent='Популярные 3D-парки';r.append(hd);
   const picks=FEATURED.map(s=>data.find(p=>p.slug===s)).filter(Boolean);
   for(const p of picks)btn(r,esc(p.name)+'<small>'+esc([p.d,p.area&&p.area+' км²'].filter(Boolean).join(' · '))+'</small>',()=>{q.value='';closeSearch();q.blur();const h=p.id==='21'?'vdnh':p.slug;if(location.hash==='#'+h)load();else location.hash=h});
   return
  }
+ const buildings=findBuilding(val);
+ for(const b of buildings)btn(r,esc(b.landmark.name)+'<small>'+(b.landmark.model?'Рассмотреть в 3D':'Показать на карте')+'</small>',()=>{q.value='';closeSearch();q.blur();visitBuilding(b,true)});
  let parts=norm(val).split(/\s+/);
  const rank=p=>{
   if(!parts[0])return 0;
@@ -1172,7 +1516,7 @@ function choices(){
  };
  const hits=data.filter(p=>parts.every(v=>norm(p.name+' '+p.alias+' '+p.d).includes(v))).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,'ru'));
  for(let p of hits)btn(r,esc(p.name)+'<small>'+esc([p.d,p.area&&p.area+' км²'].filter(Boolean).join(' · '))+'</small>',()=>{q.value='';closeSearch();q.blur();const h=p.id==='21'?'vdnh':p.slug;if(location.hash==='#'+h)load();else location.hash=h});
- if(!hits.length)r.innerHTML='<p style="padding:16px">Попробуйте часть названия или район.</p>';
+ if(!hits.length&&!buildings.length)r.innerHTML='<p style="padding:16px">Попробуйте другое название или номер.</p>';
 }
 q.oninput=q.onfocus=q.onclick=choices;
 $('#results').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();(e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling||q)?.focus()}};
@@ -1204,7 +1548,7 @@ $('#fly').onclick=()=>{
 $('#sharePark').onclick=async()=>{
  if(!park)return;
  const slug=park.id==='21'?'vdnh':park.slug;
- const hash='#'+slug+(selected>=0?'/'+selected:'');
+ const hash='#'+slug+(selectedBlock?.landmark?'/'+selectedBlock.landmark.key:selected>=0?'/'+selected:'');
  const url=location.origin+location.pathname+hash;
  history.replaceState(null,'',hash);
  const b=$('#sharePark');
@@ -1222,6 +1566,7 @@ function toggleMeasure(val){
 }
 $('#ruler').onclick=()=>toggleMeasure(!measure);
 function zoom(amount,xy=[W/2,ay],to=xy){
+ framed=false;
  cancelAnimationFrame(anim);
  let [x,y]=world(...xy);z=clamp(base*.55,z*amount,base*64);let [u,v]=world(...to);
  cx+=x-u;cy+=y-v;queue()
@@ -1358,14 +1703,15 @@ cv.onpointerup=e=>{
    if(m.count>1&&m.i!==selected&&z<base*50){let p=park.p[m.i];flyTo(p[0],p[1],Math.min(z*1.95,base*64));return}
    choose(m.i)
  }else{
-   const [wx,wy]=world(...a),blk=buildingAt(wx,wy);
-   if(blk)showBlock(blk);
+   const [wx,wy]=world(...a),blk=window.ParkArchitecture?.pick(park.architecture,...a)||buildingAt(wx,wy);
+   if(blk?.landmark)visitBuilding(blk);else if(blk)showBlock(blk);
    else if(selected!==-1||selectedBlock){endTour();details(-1)}
  }
 };
 cv.onpointerleave=()=>{if(hover>=0){hover=-1;queue()}};
 cv.addEventListener('wheel',e=>{e.preventDefault();if(autoplay)playback(false);zoom(Math.exp(clamp(-.35,-e.deltaY*.0016,.35)),loc(e))},{passive:false});
 document.addEventListener('keydown',e=>{
+ if($('#walkView')?.open)return;
  if(e.key==='Escape'){if(!$('#results').hidden)closeSearch();else clearFocus();return}
  if(document.activeElement===q)return;
  if(step>=0){if(e.key==='ArrowLeft')moveStep(-1);if(e.key==='ArrowRight')moveStep(1)}

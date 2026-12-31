@@ -259,6 +259,8 @@ function aroundHome(index, parks, entrances, home, map, meters) {
   }));
   const green = parks.flatMap(([name, slug, , rings]) => {
     const verified = entrances?.[slug];
+    // The full exhibition guide supports the same place ids as the 3D map.
+    const url = slug === 'vystavka-dostizheniy-narodnogo-hozyaystva/' ? 'parks/vdnh/' : 'parks/' + slug;
     if (Array.isArray(verified) && verified.length) {
       const ent = verified
         .map(item => ({...item, d: map.distance(home, [item.lat, item.lon])}))
@@ -266,13 +268,13 @@ function aroundHome(index, parks, entrances, home, map, meters) {
       return [{
         name,
         point: [ent.lat, ent.lon],
-        url: 'parks/' + slug,
+        url,
         verifiedEntrance: ent,
         label: 'Проверенный вход: ' + ent.short + ' (проверено ' + ent.checked + ')'
       }];
     }
     const point = closestBoundary(rings, home);
-    return point ? [{name, point, url: 'parks/' + slug, label: 'Ближайшая граница парка (вход не проверен)'}] : [];
+    return point ? [{name, point, url, label: 'Ближайшая граница парка (вход не проверен)'}] : [];
   });
   const sites = [...index.ecology, neva, ...ECO_ADDITIONAL_SITES].map(site => ({
     name: site.n,
