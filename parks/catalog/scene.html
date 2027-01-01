@@ -2,6 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Объёмные 3D-карты 378 парков и усадеб Москвы · Атлас Москвы</title><meta name="description" content="Интерактивные 3D-карты всех парков Москвы и загородных усадеб: архитектура, аллеи, пруды, рельеф, 4 сезона, ночной режим, поворот и прогулочные маршруты."><link rel="canonical" href="https://www.mskatlas.ru/parks/catalog/scene.html"><link rel="icon" href="../../assets/logo.svg?v=2"><meta name="robots" content="index,follow"><meta name="theme-color" content="#070D22">
+<link rel="stylesheet" href="../../assets/atlas-perspective.css?v=20261231d">
 <link rel="stylesheet" href="../../assets/site-navigation.css?v=20261215b"><script defer src="../../assets/site-navigation.js?v=20261210-social"></script>
 <style>
 @font-face{font-family:Plex;font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20BD;src:url(../../assets/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
@@ -199,68 +200,6 @@ footer{color:var(--muted);font-size:13px;line-height:1.65;padding-top:20px;paddi
 #viewPark[hidden],.guiding #viewPark,.walk-nav [hidden]{display:none}
 @media(max-width:1130px){#viewPark{left:10px;transform:none;top:66px;min-height:36px;font-size:14px;padding:0 11px}}
 @media(max-width:580px){#viewPark{left:8px;top:60px}}
-body.walk-lock{overflow:hidden}
-#walkView{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:0;overflow:hidden;border:0;background:#12213a;color:white;font:500 16px/1.3 var(--label);--panel-bg:rgba(6,15,34,.86)}
-#walkView::backdrop{background:#091327}
-#walkView::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,20,44,.18),transparent 16%,transparent 61%,rgba(5,13,35,.07) 68%,rgba(5,13,35,.9))}
-#walkView canvas{position:absolute;inset:0;touch-action:none;width:100%;height:100%;outline:0;cursor:grab}
-#walkView canvas:active{cursor:grabbing}
-#walkView button{height:44px;min-width:42px;padding:0 16px;color:inherit;font:600 16px/1 var(--label);border-radius:5px}
-#walkView button:hover{background:#193064}
-#walkView button:focus-visible{outline:2px solid white;outline-offset:3px}
-#walkView button[aria-pressed=true]{color:#111b38;background:#ffd86b}
-.walk-head,.walk-foot{position:absolute;display:flex;justify-content:space-between;align-items:center;gap:16px;inset-inline:clamp(18px,3vw,60px);z-index:2;pointer-events:none}
-.walk-head>* , .walk-nav{pointer-events:auto}
-.walk-head{top:max(22px,env(safe-area-inset-top))}
-#walkView .walk-back,.walk-time,.walk-nav,.walk-zoom{background:var(--panel-bg);border-radius:7px;border:1px solid #ffffff3d;box-shadow:0 5px 22px #090f2526;backdrop-filter:blur(10px)}
-.walk-time,.walk-nav,.walk-zoom{display:flex;padding:3px;align-items:center}
-.walk-zoom{position:absolute;z-index:2;right:clamp(18px,3vw,60px);top:49%;transform:translateY(-50%);flex-direction:column}
-#walkView .walk-zoom button{font-size:23px;padding:0;width:41px}
-#walkView .walk-zoom button+button{border-top:1px solid #adbdd035}
-.walk-foot{bottom:max(50px,calc(env(safe-area-inset-bottom) + 35px));align-items:flex-end}
-.walk-poster{max-width:min(63vw,760px);min-width:0;text-shadow:0 2px 8px #08132580}
-#walkTitle,#walkPark{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.walk-nav{flex-shrink:0}
-#walkPark{color:#ffe09f;font:600 16px/1.22 var(--label);letter-spacing:.11em;text-transform:uppercase;margin-bottom:4px}
-#walkTitle{font:400 clamp(36px,4.4vw,82px)/1.13 var(--lit);text-wrap:balance;color:white;margin:0;letter-spacing:-.03em}
-#walkHint{font:400 16px/1.33 var(--sans,Arial,sans-serif);max-width:620px;margin:12px 0 0;color:#e3eaf5}
-#walkHint:empty{display:none}
-#walkView .walk-nav button[data-shift]{font:400 32px/.7 var(--label);padding-bottom:4px}
-#walkNumber{font:500 15px var(--label);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.08em}
-#walkView #walkOrbit{color:#ffe399;min-width:112px}
-#walkView #walkOrbit[aria-pressed=true]{color:#071429}
-.walk-credit{position:absolute;right:clamp(18px,3vw,60px);bottom:max(12px,env(safe-area-inset-bottom));font:400 12px/1.2 var(--label);color:#e0e6f4;z-index:2}
-.walk-credit a{color:inherit}
-@media(max-width:760px){
- #walkView button{padding:0 12px}
- .walk-head{top:max(12px,env(safe-area-inset-top));inset-inline:12px;gap:5px}
- .walk-foot{inset-inline:16px;bottom:max(36px,calc(env(safe-area-inset-bottom) + 30px));display:grid;grid-template-columns:100%;gap:13px}
- .walk-poster{max-width:100%}
- #walkTitle{font-size:clamp(26px,7vw,39px)}
- #walkPark{font-size:13px}
- #walkHint{display:none}
- .walk-zoom{top:43%;right:9px}
- #walkView .walk-zoom button{min-width:35px;width:35px;height:40px}
- .walk-nav{justify-content:space-between}
- #walkView #walkOrbit{min-width:99px;background:#ffe39819}
- #walkView #walkOrbit[aria-pressed=true]{background:var(--gold)}
- .walk-credit{right:16px;font-size:11px}
-}
-@media(max-height:540px) and (min-width:540px){
- .walk-foot{display:flex;inset-inline:12px;bottom:25px}
- .walk-head{inset-inline:12px;top:10px}
- #walkTitle{font-size:22px}#walkHint{display:none}#walkPark{font-size:12px}
- .walk-zoom{top:44%}.walk-nav{gap:0}
- #walkView button{padding:0 9px}
-}
-@media(max-height:540px) and (max-width:539px){
- .walk-foot{gap:7px;inset-inline:11px;bottom:max(28px,calc(env(safe-area-inset-bottom) + 22px))}
- #walkPark{font-size:12px;-webkit-line-clamp:1}
- #walkTitle{font-size:21px}
- #walkView button{padding:0 8px}
- .walk-zoom{top:40%}
-}
-@media(max-height:390px){#walkTitle,#walkPark{-webkit-line-clamp:1}}
 #modelCard #spinModel{font-variant-numeric:tabular-nums;min-width:52px;border-inline:1px solid #536478}
 #modelCard #spinModel[aria-pressed=true]{color:var(--gold-ink);background:var(--gold)}
 #modelCard #leaveModel{color:white}
@@ -376,7 +315,7 @@ body:has(#pending:not([hidden])) main,body:has(#pending:not([hidden])) footer{di
 </main><footer>Контуры, дорожки и места · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>, <span id="sourceDate"></span> Точки и описания прогулок из Атласа. <span id="sources"></span><br>
 Деревья, миниатюры, сезоны и освещение условны. Расстояния по прямой. Доступность входов и состояние дорожек стоит проверить перед выходом. <a id="old" href="./">Все парки</a></footer>
 <script src="park-architecture.js?v=20261231b"></script>
-<script src="park-perspective.js?v=20261231b"></script>
+<script src="park-perspective.js?v=20261231d"></script>
 <script>
 'use strict';
 let data=[],sourceDate='',request=0;

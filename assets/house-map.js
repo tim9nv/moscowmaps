@@ -90,6 +90,33 @@ function clearChoices() {
   choiceMarkers.clearLayers();
 }
 
+// A district scene may lack the selected outline. Only offer the panorama
+// after its stable house id has been verified, never via a nearby address.
+const perspectiveIDs = new Map();
+async function offerPerspective(slug, id, selection) {
+  if (!slug || !id) return;
+  const base = new URL('./district-view/' + encodeURIComponent(slug), import.meta.url).href;
+  if (!perspectiveIDs.has(slug)) {
+    perspectiveIDs.set(slug, json(base + '.json?v=20261231d').then(({ids, aliases}) => ({
+      ids: new Set(ids), aliases: aliases || {}
+    })));
+  }
+  try {
+    const index = await perspectiveIDs.get(slug);
+    if (selected !== selection) return;
+    const key = index.aliases[id] || String(id);
+    if (!index.ids.has(key)) return;
+    const link = document.createElement('a');
+    link.className = 'house-panorama';
+    link.href = base + '.html?v=20261231d#view/' + encodeURIComponent(key);
+    link.textContent = 'Панорама ↗';
+    link.style.cssText = 'display:inline-flex;align-items:center;margin:0 0 0 7px;padding:5px 8px;min-height:30px;font:600 15px/1 var(--label,"Fira Sans Extra Condensed",sans-serif);white-space:nowrap;color:#111b38;background:#ffd86b;border-radius:4px;text-decoration:none';
+    ui.year.append(' ', link);
+  } catch {
+    perspectiveIDs.delete(slug);
+  }
+}
+
 function showCard(feature, title, districtId, point, cell, address = title) {
   const current = {};
   selected = current;
@@ -105,6 +132,7 @@ function showCard(feature, title, districtId, point, cell, address = title) {
   ].filter(Boolean);
   ui.title.textContent = title;
   ui.year.textContent = year ? 'Год постройки ' + year : 'Год постройки неизвестен';
+  if (feature) offerPerspective(slug, feature[0], current);
   ui.detail.textContent = details.join(' · ');
   ui.source.hidden = !year;
   if (citation === 'gis') {
@@ -188,6 +216,28 @@ function showCard(feature, title, districtId, point, cell, address = title) {
       if (source) ui.source.href = source;
     });
   }
+  return shape;
+}
+
+// Keep a long building above the details sheet. For the neighbourhood
+// page the services layer manages its own radius and camera.
+function fitHouse(shape, point, animate) {
+  const mapBox = ui.map.getBoundingClientRect();
+  const card = ui.card.getBoundingClientRect();
+  const embedded = mapBox.bottom > card.top && card.bottom > mapBox.top &&
+    card.right > mapBox.left && card.left < mapBox.right;
+  const covered = embedded && card.width >= mapBox.width * .49
+    ? Math.max(0, Math.min(mapBox.height - 138, mapBox.bottom - card.top)) : 0;
+  const maxZoom = atlasMode ? 17 : 18;
+  if (shape?.getBounds && !neighborhoodMode) {
+    const options = {
+      paddingTopLeft: [24, atlasMode ? 60 : 21],
+      paddingBottomRight: [24, covered + 22], maxZoom
+    };
+    if (animate) map.flyToBounds(shape.getBounds(), {...options, duration: .65, easeLinearity: .35});
+    else map.fitBounds(shape.getBounds(), {...options, animate: false});
+  } else if (animate) map.flyTo(point, maxZoom, {duration: .65, easeLinearity: .35});
+  else map.setView(point, maxZoom, {animate: false});
 }
 
 async function openResult(result, focus = true) {
@@ -210,12 +260,8 @@ async function openResult(result, focus = true) {
   if (request !== sequence) return;
   ui.status.textContent = '';
   ui.address.value = label(name, number);
-  if (focus) {
-    const targetZoom = atlasMode ? 17 : 18;
-    if (motionOk()) map.flyTo([lat, lon], targetZoom, {duration: .65, easeLinearity: .35});
-    else map.setView([lat, lon], targetZoom, {animate: false});
-  }
-  showCard(feature, ui.address.value, districtId, [lat, lon], cell);
+  const shape = showCard(feature, ui.address.value, districtId, [lat, lon], cell);
+  if (focus) fitHouse(feature && shape, [lat, lon], motionOk());
 }
 
 function choices(results, message = 'Найдено несколько совпадений. Выберите адрес.') {

@@ -50,7 +50,7 @@ const vec2 ray=vec2(.34,1.08);
 const shadowVS=attrs+`
 varying float h;
 void main(){
-  h=p.z/240.;
+  h=p.z/600.;
   gl_Position=vec4((p.xy-center-ray*p.z)/192.,1.-2.*h,1.);
 }
 `;
@@ -93,7 +93,7 @@ varying vec3 world,normal,lightDay,lightNight,shadowPos;
 varying float type,depth,fade;
 float shadowAt(vec2 uv,float z) {
   vec2 raw=texture2D(shadows,uv).rg;
-  return step(z+.29,(raw.r+raw.g/255.)*240.);
+  return step(z+.29,(raw.r+raw.g/255.)*600.);
 }
 void main(){
   vec3 n=normalize(normal),v=normalize(eye-world);
@@ -142,6 +142,63 @@ void main(){
     float ripples=sin((world.x*.84+world.y*2.15)*4.)*sin(world.y*.34+world.x*4.);
     day=vec3(.21,.51,.61)+.14*ripples;dusk=vec3(.075,.234,.34)+.06*ripples;
   }
+  if(type>11.5){
+    // Narrow vertical glazing and bands for tall modern towers.
+    vec2 g=fract(lightNight.xy);
+    vec3 mirrored=reflect(-v,n);
+    float sill=smoothstep(.04,.085,g.y)*(1.-smoothstep(.88,.965,g.y));
+    float mullion=smoothstep(.018,.064,g.x)*smoothstep(.018,.064,1.-g.x);
+    float panel=fract(sin(floor(lightNight.x*.5)*2.12+lightNight.z)*321.43);
+    float gleam=pow(max(0.,dot(mirrored,sun)),12.);
+    vec3 tint=type>12.5?vec3(.59,.53,.42):vec3(.26,.46,.59);
+    vec3 glass=mix(tint,vec3(.81,.8,.75),clamp(.24+mirrored.z*.39+.27*panel,0.,1.));
+    day=mix(lightDay*.78,glass*(.7+.24*diffuse)+gleam*.38,sill*mullion);
+    float inside=step(.73,fract(sin(dot(floor(lightNight.xy*vec2(.31,1.)),vec2(17.37,63.31)))*4819.23));
+    dusk=mix(vec3(.16,.19,.28),mix(tint*.37,vec3(.96,.75,.47),inside),sill*mullion);
+  }else if(type>8.5){
+    // Glazing, a long ribbon or loading bays on known public buildings.
+    // The effect is deliberately distinct from an apartment window grid.
+    vec2 g=fract(lightNight.xy);
+    float line=smoothstep(.02,.07,g.x)*smoothstep(.02,.07,1.-g.x);
+    float band=smoothstep(.17,.22,g.y)*(1.-smoothstep(.78,.83,g.y));
+    if(type>10.5)band=smoothstep(.64,.69,g.y)*(1.-smoothstep(.85,.90,g.y));
+    else if(type>9.5)band=smoothstep(.04,.08,g.y)*(1.-smoothstep(.91,.97,g.y));
+    float windows=band*line*(1.-smoothstep(220.,500.,depth));
+    day=mix(day,vec3(.29,.393,.49)*(.72+.42*lit)+vec3(.24,.18,.1)*highlight,windows);
+    dusk=mix(day*vec3(.27,.32,.46)+vec3(.025,.034,.052),vec3(.22,.32,.475)+vec3(.48,.22,.086)*step(.82,fract(sin(floor(lightNight.x)*13.)*41.)),windows);
+  }else if(type>6.5){
+    // On residential walls the last colour attribute carries local bay,
+    // actual storey and a building seed. Smooth out windows at a distance.
+    vec2 grid=lightNight.xy;
+    float seed=lightNight.z;
+    vec2 cell=floor(grid);
+    vec2 uv=fract(grid);
+    float detail=1.-smoothstep(235.,705.,depth);
+    float aa=clamp(.004+depth*.00017,.009,.19);
+    float bay=abs(uv.x-.5),floorY=abs(uv.y-.515);
+    float glass=max(bay-.245,floorY-.25);
+    float win=(1.-smoothstep(-aa,aa,glass))*detail;
+    float casing=1.-smoothstep(-aa,aa,glass-.044);
+    float hash=fract(sin(dot(cell,vec2(67.31,13.7))+seed*23.)*817.31);
+    float row=fract((cell.x+seed*3.)*.25);
+    float seam=1.-smoothstep(0.,aa+.015,min(.5-bay,abs(uv.y-.008)));
+    float stair=1.-step(.22,row);
+    float panel=step(7.5,type);
+    vec3 base=day;
+    base*=1.-.068*seam*detail;
+    base=mix(base,base*vec3(.75,.775,.82),stair*.59);
+    base=mix(base,base*vec3(.81,.8,.785),panel*step(.49,row));
+    base+=vec3(.082)*casing*detail;
+    vec3 reflected=mix(vec3(.21,.29,.35),vec3(.54,.65,.72),.38*hash+max(.0,v.z)*.43);
+    reflected*=.58+.39*lit;
+    float bar=(1.-smoothstep(.0,.019+aa,bay))*step(.42,detail);
+    day=mix(base,mix(reflected,base,.54*bar),win);
+    float on=step(.51,hash);
+    vec3 room=mix(vec3(.92,.54,.22),vec3(1.,.844,.535),fract(seed+hash*8.));
+    dusk=mix(base*vec3(.245,.31,.465)+vec3(.014,.02,.048),mix(vec3(.052,.098,.172),room,on),win);
+    dusk+=room*on*max(0.,.26-glass)*.19*detail;
+    day*=.72+.28*smoothstep(0.,7.,world.z);
+  }
   float radius=length(world.xy-groundOrigin);
   float fog=1.-exp(-pow(max(0.,radius-78.)*.00203,1.72));
   vec3 horizon=mix(vec3(1.,.839,.65),vec3(.585,.403,.526),time);
@@ -187,6 +244,7 @@ function groundTexture(park,blocks,trees,center){
   }
   paint(park.b,'#96ac77');
   paint(park.woods||[],'#678658');
+  park.surface?.(g,paint,center,blocks);
   const roads=(park.roads||[]).map(r=>r[1]);
   paint(roads,'#d7cdb5',12);paint(roads,'#7c7c75',9);paint(roads,'#d6ceae',.26);
   for(const [k,lines] of Object.entries(park.t)){
@@ -217,13 +275,16 @@ function groundTexture(park,blocks,trees,center){
   }
   for(const lake of park.water?.p||[])paint(lake,'#538592');
   paint(park.water?.l||[],'#588995',4);
-  for(const b of blocks){paint([b.v],'#68664d70',2.24);paint([b.v],'#77735d')}
+  for(const b of blocks){
+    const footprint=b.holes?[b.v,...b.holes]:[b.v];
+    paint(footprint,'#68664d70',2.24);paint(footprint,'#77735d');
+  }
   g.fillStyle='#39542e6b';
   for(const t of trees){
     if(Math.max(Math.abs(t.x-x0),Math.abs(t.y-y0))>520)continue;
     g.beginPath();g.ellipse(t.x,t.y,3.8*t.size,3.8*t.size,0,0,tau);g.fill();
   }
-  for(const line of Object.values(park.t).flat()){
+  for(const line of park.lights||Object.values(park.t).flat()){
     let carry=0;
     for(let i=1;i<line.length;i++){
       const [x,y]=line[i-1],[u,v]=line[i],len=Math.hypot(u-x,v-y);
@@ -268,6 +329,18 @@ function scenery(park,blocks,trees,focus){
       if(r1)face(at(i,r1,h),at(i+1,r1,h),[x,y,z+h],mat,night,type);
     }
   }
+  function wall(p,q,h,colour,b){
+    const dx=q[0]-p[0],dy=q[1]-p[1],length=Math.hypot(dx,dy);
+    if(length<.1)return;
+    const attr=[dy/length,-dx/length,0,...rgb(colour)];
+    const tower=h>=128&&(!b.year||b.year>=1990)&&b.use!=='i';
+    const bays=Math.max(1,Math.round(length/(tower?1.52:b.use==='o'?2.22:b.year>=2000?3.15:3.34)));
+    const type=tower?(b===focus?13:12):b.use==='o'?10:b.use==='i'?11:b.use==='s'?9:b.year>=2000?8:7;
+    const levels=b.f||b.bays||(tower?Math.round(h/3.75):1);
+    const a=[...p,0,...attr,0,0,b.seed,type],d=[...p,h,...attr,0,levels,b.seed,type];
+    const c=[...q,h,...attr,bays,levels,b.seed,type],r=[...q,0,...attr,bays,0,b.seed,type];
+    out.push(...a,...r,...c,...a,...c,...d);
+  }
   for(const b of blocks){
     const d=dist(...b.c);
     if(d>840+b.rad)continue;
@@ -282,16 +355,24 @@ function scenery(park,blocks,trees,focus){
       models.push(data);continue;
     }
     const h=b.m||(b.f?b.f*3:b.inside?3.6:1.6);
-    const color=b.inside?0xddd0b4:0xc2bbb0;
-    for(let i=0;i<b.v.length;i++){
-      const p=b.v[i],q=b.v[(i+1)%b.v.length];
-      quad([...p,0],[...q,0],[...q,h],[...p,h],color,0x4c5064);
+    const color=b.color||(b.inside?0xddd0b4:0xc2bbb0);
+    for(const outline of [b.v,...(b.holes||[])])for(let i=0;i<outline.length;i++){
+      const p=outline[i],q=outline[(i+1)%outline.length];
+      if((b.use||b.residential&&b.f>=1||park.urban&&h>=128)&&b.seed!=null&&h>2.2&&d<580)wall(p,q,h,color,b);
+      else quad([...p,0],[...q,0],[...q,h],[...p,h],color,0x4c5064);
       if(h>4&&d<320){
-        quad([...p,h-.35],[...q,h-.35],[...q,h+.01],[...p,h+.01],0xf7edd8,0x9c8b7b);
+        const selected=b===focus&&park.urban;
+        quad([...p,h-(selected?1.1:.35)],[...q,h-(selected?1.1:.35)],[...q,h+.01],[...p,h+.01],selected?0xffbb4a:0xf7edd8,selected?0xffb640:0x9c8b7b,selected?1:5);
       }
     }
+    if(park.urban&&d<380)park.detail?.(b,h,quad,face,b===focus);
+    if(b.mesh&&b.holes){
+      const v=[b.v,...b.holes].flat().map(([x,y])=>[x,y,h]);
+      for(let j=0;j<b.mesh.length;j+=3)face(v[b.mesh[j]],v[b.mesh[j+1]],v[b.mesh[j+2]],b.roofColor,b.duskColor||0x3f5069);
+      continue;
+    }
     // Ear clipping supports concave plans, never a fan across a courtyard.
-    const ring=b.v.slice();
+    const ring=b.v.slice(),roofColor=b.roofColor||0xb8b3a5,duskColor=b.duskColor||0x3f5069;
     const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
     while(ring.length>2){
       let ear=false;
@@ -299,7 +380,7 @@ function scenery(park,blocks,trees,focus){
         const a=ring[(i+ring.length-1)%ring.length],b=ring[i],c=ring[(i+1)%ring.length];
         if(cross(a,b,c)<0)continue;
         if(ring.some(p=>p!==a&&p!==b&&p!==c&&cross(a,b,p)>0&&cross(b,c,p)>0&&cross(c,a,p)>0))continue;
-        face([...a,h],[...b,h],[...c,h],0xb8b3a5,0x3f5069);
+        face([...a,h],[...b,h],[...c,h],roofColor,duskColor);
         ring.splice(i,1);ear=true;break;
       }
       if(!ear)break;
@@ -455,9 +536,9 @@ function paint(now){
   const height=l.modelHeight||b.m||b.f*3||8;
   const wide=aspect>1.3;
   const far=l.model==='cosmos'?60:0;
-  const range=Math.max(breadth*(wide?1.31:1.15)/aspect+far,height*1.65,b.rad*1.74,58);
+  const range=sceneView.distance?.(camera,aspect)||Math.max(breadth*(wide?1.31:1.15)/aspect+far,height*1.65,b.rad*1.74,58);
   camera.range=range*camera.zoom;
-  camera.level=l.model?height*(l.model==='cosmos'?.34:.395):Math.min(28,height*.43);
+  camera.level=sceneView.level??(l.model?height*(l.model==='cosmos'?.34:.395):Math.min(28,height*.43));
   gpu.render(camera);
 }
 function queue(){if(!frame)frame=requestAnimationFrame(paint)}
@@ -470,6 +551,7 @@ function restore(){
   const l=card.landmark;
   camera.turn=rad*((l.model==='cosmos'?34:l.model==='arch'||l.model==='gorky'?12:20)-l.rotation);
   camera.tilt=rad*(l.model==='cosmos'?70:l.model==='central'?81:l.model?78:54);
+  if(sceneView.start){camera.turn=sceneView.start.turn;camera.tilt=sceneView.start.tilt}
   camera.zoom=1;queue();
 }
 function light(dark){
@@ -491,9 +573,13 @@ function show(indexRequested){
   restore();
 }
 function changeZoom(f){camera.zoom=clamp(camera.zoom*f,.52,2.4);queue()}
-function install(){
-  document.body.insertAdjacentHTML('beforeend',markup);
-  dialog=document.querySelector('#walkView');canvas=find('canvas');
+function install(host){
+  host.body.insertAdjacentHTML('beforeend',markup);
+  dialog=host.body.lastElementChild;canvas=find('canvas');
+  if(host!==document)window.addEventListener('pagehide',()=>{
+    if(dialog.open)dialog.close();
+    host.body.classList.remove('walk-lock');dialog.remove();
+  });
   const pointers=new Map();
   const point=e=>[e.clientX,e.clientY];
   function gesture(){
@@ -542,29 +628,34 @@ function install(){
   dialog.addEventListener('close',()=>{
     if(dialog.open)return;
     rotate(false);pointers.clear();cancelAnimationFrame(frame);frame=0;
-    document.body.classList.remove('walk-lock');sceneView.closed(card);
+    sceneView.dispose?.();
+    host.body.classList.remove('walk-lock');sceneView.closed(card);
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open)rotate(false)});
   new ResizeObserver(queue).observe(canvas);
 }
 function open(view){
-  if(!dialog)install();
+  const host=view.host||document;
+  if(!dialog)install(host);
+  if(dialog.open)sceneView?.dispose?.();
   sceneView=view;
   try{
     if(!gpu)gpu=engine(canvas);
     if(!gpu)return view.failed();
     items=view.items;
     if(!items.length)return;
-    document.body.classList.add('walk-lock');
-    dialog.showModal();
+    host.body.classList.add('walk-lock');
+    if(!dialog.open)dialog.showModal();
+    canvas.setAttribute('aria-label',view.description||'Обзор парка. Поворачивайте мышью или пальцем. Колесо и щипок меняют масштаб.');
     show(Math.max(0,items.indexOf(view.b)));light(view.night?1:0);
+    view.controls?.({dialog,camera,queue,rotate,restore,refresh:()=>{gpu.setup(view,card);queue()}});
     rotate(false);canvas.focus({preventScroll:true});
     return true;
   }catch(e){
     if(dialog.open)dialog.close();
-    document.body.classList.remove('walk-lock');view.failed();console.warn('Панорама недоступна',e)
+    host.body.classList.remove('walk-lock');view.failed();console.warn('Панорама недоступна',e)
   }
 }
-window.ParkPerspective={open,close(){if(dialog?.open)dialog.close()}};
+window.AtlasPerspective=window.ParkPerspective={open,close(){if(dialog?.open)dialog.close()}};
 
 })();

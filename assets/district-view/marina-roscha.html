@@ -217,6 +217,12 @@ const homes=data.h.filter(b=>b[3]),dated=homes.filter(b=>b[2]),all=data.edge.fla
 function bounds(list){let x=list.map(p=>p[0]),y=list.map(p=>p[1]);return [Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}
 for(const b of data.h){let [l,t,r,d]=bounds(b[0]);b.c=[(l+r)/2,(t+d)/2];b.radius=Math.hypot(r-l,d-t)/2;
  const ring=b[0];if(ring.reduce((sum,[x,y],i)=>{const [u,v]=ring[(i+1)%ring.length];return sum+x*v-y*u},0)<0)ring.reverse()}
+// Render verified inner courtyards only if the original ring still matches.
+for(const [i,[key,holes,tri]] of Object.entries({"948":[1583274375,[[[1949,-591],[1953,-605],[1936,-610],[1932,-597]]],[0,7,6,7,0,3,4,2,1,5,0,6,4,7,3,0,5,1,2,4,3,1,5,4]],"1259":[3029298098,[[[1295,-829],[1298,-849],[1268,-852],[1266,-832]],[[1316,-828],[1317,-832],[1326,-831],[1325,-827],[1331,-826],[1332,-828],[1334,-844],[1314,-847],[1312,-828]],[[1378,-819],[1380,-838],[1351,-842],[1349,-822]]],[0,79,78,83,77,76,83,74,73,80,71,70,68,67,66,84,65,64,88,62,60,62,61,60,59,58,96,57,96,58,96,57,56,93,53,52,93,50,48,50,49,48,94,44,41,44,43,42,94,41,40,94,39,38,95,35,34,31,90,32,90,31,30,91,29,28,26,91,27,87,86,85,81,26,25,81,25,24,23,22,21,19,18,17,82,12,11,9,82,10,6,9,7,9,8,7,82,6,5,4,3,2,78,83,0,77,83,78,80,73,72,80,70,69,65,68,66,62,88,63,88,59,96,54,96,56,53,93,54,93,48,47,44,94,45,41,44,42,95,38,37,35,95,36,28,27,91,87,85,84,81,24,23,81,21,20,19,17,16,11,10,82,9,6,82,82,5,4,0,83,1,83,76,75,71,80,72,87,63,88,89,95,90,96,54,93,50,93,51,45,94,46,36,95,37,29,91,30,68,92,69,26,81,91,81,19,82,82,16,15,12,82,13,2,82,4,1,83,2,63,87,64,51,93,52,32,90,33,90,30,91,65,92,68,82,15,14,14,13,82,82,2,83,46,93,47,33,90,34,16,82,19,74,83,75,93,46,94,95,34,90,19,81,20,73,80,83,39,94,40,21,81,23,92,80,69,94,38,95,91,81,92,95,89,96,80,92,81,88,96,89,92,65,84,59,88,60,84,64,87]],"1277":[1298388321,[[[953,-540],[961,-542],[955,-568],[947,-566]]],[7,6,11,8,11,6,9,3,2,10,1,0,0,7,11,5,8,6,3,9,4,0,11,10,4,8,5,9,1,10,8,4,9,1,9,2]],"1336":[2179008681,[[[668,-1971],[670,-1972],[677,-1959],[679,-1960],[683,-1953],[681,-1952],[682,-1948],[685,-1950],[694,-1932],[697,-1933],[699,-1929],[697,-1928],[698,-1924],[701,-1926],[710,-1907],[713,-1909],[719,-1898],[716,-1897],[718,-1894],[720,-1895],[721,-1892],[760,-1912],[762,-1910],[764,-1911],[763,-1914],[770,-1917],[751,-1953],[754,-1954],[752,-1957],[750,-1956],[745,-1964],[726,-2001],[729,-2002],[727,-2006],[725,-2004],[723,-2007],[723,-2006],[721,-2006],[711,-2000],[696,-1993],[688,-1988],[687,-1991],[684,-1990],[686,-1987],[667,-1978],[668,-1975],[666,-1974]]],[0,133,132,129,127,126,126,124,123,119,121,120,134,117,115,117,116,115,136,115,114,180,179,178,178,177,176,175,174,173,18,172,171,171,170,169,169,168,167,30,165,164,164,163,162,48,160,159,159,158,157,69,155,154,154,153,152,151,150,149,148,147,146,145,144,143,142,141,140,139,138,137,136,135,134,122,180,123,113,112,111,109,108,107,104,106,105,100,102,101,99,98,97,93,96,95,95,94,93,89,91,90,87,86,85,85,84,83,83,82,81,77,80,78,77,76,75,154,72,71,66,68,67,64,63,62,159,59,55,56,58,57,59,56,55,159,54,53,49,51,50,48,47,46,39,41,40,37,36,35,164,33,32,32,31,30,166,28,26,28,27,26,25,24,23,19,21,20,18,17,16,12,15,14,14,13,12,8,10,9,176,8,7,7,6,5,178,4,3,178,2,1,130,0,132,123,129,126,121,119,122,117,134,118,15,173,172,37,162,38,151,149,148,145,143,142,139,137,136,115,136,134,110,113,111,104,107,106,102,100,103,96,99,97,88,91,89,81,85,83,80,77,81,77,75,74,154,71,70,65,68,66,64,62,61,56,59,58,159,49,48,38,41,39,37,35,34,28,166,29,25,23,22,21,19,22,172,18,16,173,15,12,10,8,11,123,1,130,0,130,1,129,123,130,118,134,119,12,175,173,38,162,161,104,142,109,103,142,104,114,139,136,139,114,113,107,104,109,145,100,146,96,93,99,151,91,88,85,81,87,81,77,74,154,70,69,156,68,65,60,64,61,54,159,55,160,48,161,161,41,38,164,34,33,25,167,26,169,22,19,15,172,16,176,7,5,178,1,123,119,134,122,19,171,169,51,159,52,109,140,110,140,113,110,100,145,103,92,148,93,91,151,92,87,81,74,157,64,159,59,159,60,49,159,51,41,161,42,164,32,30,22,167,25,175,12,11,4,178,5,180,122,134,113,140,139,152,88,87,154,87,74,60,159,64,43,161,45,42,161,43,166,26,167,176,5,178,178,123,180,140,109,142,148,92,151,64,157,65,45,161,46,29,166,30,2,178,3,142,103,145,88,152,151,155,68,156,46,161,48,8,176,11,99,146,100,165,30,166,175,11,176,146,99,148,18,171,19,93,148,99,22,169,167,87,154,152,34,164,37,73,154,74,162,37,164,72,154,73,52,159,53,68,155,69,156,65,157]],"1367":[978107042,[[[1436,-686],[1434,-683],[1442,-679],[1452,-697],[1442,-702],[1434,-687]]],[8,3,9,5,4,9,3,8,0,5,9,3,7,0,8,6,5,3,0,7,1,6,3,2,2,1,7,7,6,2]],"1387":[2319161589,[[[1499,-1725],[1504,-1725],[1504,-1723],[1514,-1723],[1524,-1724],[1524,-1727],[1528,-1727],[1528,-1741],[1523,-1741],[1523,-1738],[1504,-1738],[1504,-1740],[1498,-1740]]],[0,27,26,3,25,24,21,20,19,17,16,15,27,0,14,14,13,12,18,11,10,9,8,7,5,4,3,3,2,1,1,0,26,3,24,23,12,27,14,22,7,6,26,3,1,25,3,26,27,12,15,7,22,9,3,23,5,6,23,22,11,15,12,23,6,5,15,11,17,21,9,22,11,18,17,19,9,21,19,18,10,9,19,10]],"1489":[4043590361,[[[1432,-1448],[1437,-1433],[1451,-1434],[1451,-1437],[1455,-1437],[1456,-1435],[1461,-1436],[1452,-1461],[1449,-1460],[1450,-1457],[1431,-1452],[1431,-1448]]],[1,52,51,51,50,49,49,48,47,47,46,45,45,44,43,54,41,40,59,39,38,60,37,36,35,34,33,32,31,30,29,28,27,27,26,63,63,62,61,55,57,56,11,53,64,23,63,26,23,25,24,23,22,21,21,20,19,19,18,17,10,9,8,3,6,5,5,4,3,3,2,1,52,1,0,7,45,8,54,42,41,33,36,35,27,30,29,61,27,63,57,55,58,25,23,26,63,21,19,19,17,16,6,3,7,49,1,51,42,8,43,60,36,33,30,27,32,21,63,23,63,19,16,1,49,3,27,61,32,14,63,16,3,49,7,32,61,33,63,14,64,47,7,49,33,61,60,13,64,14,45,7,47,59,37,60,12,64,13,43,8,45,37,59,38,11,64,12,39,59,40,53,11,54,40,59,58,54,11,10,40,58,55,42,10,8,40,55,54,10,42,54]]})){
+ const b=data.h[i];if(!b)continue;
+ let sig=0;for(const [x,y] of b[0])sig=((sig*31+x)*31+y)>>>0;
+ if(sig===key){b.courts=holes;b.roofMesh=tri}
+}
 const greenTrees=[];
 {
  let seed=7319,rn=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
@@ -264,15 +270,15 @@ function ridge(b,points,h){
  return {rise,peaks,ring}
 }
 function numberLabels(stack,labels){
- if(k<.82)return;
+ if(!(k>=.82))return;
  ctx.font='600 12px system-ui';ctx.textAlign='center';
  for(const {b,h,a} of stack.slice().reverse().sort((a,b)=>Number(b.b===selected)-Number(a.b===selected))){
   if(!b[3]||!b[4]||(solar&&b===selected))continue;
   const n=b[4].split(', ').at(-1);if(n.length>12)continue;
   let [x,y]=screen(b.c);
   const spans=[];
-  for(let i=0;i<a.length;i++){
-   const [u,v]=a[i],[r,s]=a[(i+1)%a.length];
+  for(const loop of [a,...(b.courts||[]).map(r=>r.map(screen))])for(let i=0;i<loop.length;i++){
+   const [u,v]=loop[i],[r,s]=loop[(i+1)%loop.length];
    if((v>y)!==(s>y))spans.push(u+(r-u)*(y-v)/(s-v))
   }
   spans.sort((a,b)=>a-b);
@@ -281,7 +287,7 @@ function numberLabels(stack,labels){
   y-=h;
   const w=ctx.measureText(n).width/2+5;
   if(x<w||x>W-w||y<12||y>H-12||labels.some(([u,v,r])=>Math.abs(u-x)<w+r+5&&Math.abs(v-y)<21))continue;
-  if(b!==selected&&stack.some(o=>o.b!==b&&(o.y>screen(b.c)[1]||o.b===selected)&&o.box[0]<x+w&&o.box[2]>x-w&&o.box[1]-o.h<y+10&&o.box[3]>y-10))continue;
+  if(b!==selected&&stack.some(o=>o.box&&o.b!==b&&(o.y>screen(b.c)[1]||o.b===selected)&&o.box[0]<x+w&&o.box[2]>x-w&&o.box[1]-o.h<y+10&&o.box[3]>y-10))continue;
   ctx.fillStyle=b===selected?'#ffde87':'#10213bdf';ctx.beginPath();ctx.roundRect(x-w,y-9,w*2,18,5);ctx.fill();
   ctx.fillStyle=b===selected?'#13233f':'#fff';ctx.fillText(n,x,y+4);labels.push([x,y,w])
  }
@@ -638,10 +644,12 @@ function draw(){
   const [x,y]=screen(b.c),pad=b.radius*k+2,h=heightOf(b);
   if(x+pad<0||x-pad>W||y+pad<0||y-pad-h>H)continue;
   const a=b[0].map(screen);
-  stack.push({b,a,h,y,box:k>=.82?bounds(a):null});
+  const interiors=(b.courts||[]).map(r=>r.map(screen));
+  stack.push({b,a,h,y,interiors,box:k>=.82?bounds(a):null});
   if(h>1){
    const dx=h*.31,dy=h*.18;
    const shadow=path(a.map(([u,v])=>[u+dx,v+dy]));shadow.closePath();
+   for(const ring of interiors){const hole=path(ring.map(([u,v])=>[u+dx,v+dy]));hole.closePath();shadow.addPath(hole)}
    for(let i=0;i<a.length;i++){
     const [u,v]=a[i],[r,s]=a[(i+1)%a.length];
     if((r-u)*dy-(s-v)*dx>0){
@@ -651,14 +659,14 @@ function draw(){
    fill(shadow,'#020a1e55')
   }
  }
- for(const {b,a,h} of stack.sort((a,b)=>a.y-b.y)){
+ for(const {b,a,h,interiors} of stack.sort((a,b)=>a.y-b.y)){
   const [,f,y,home]=b,marked=b===selected||b===pinned,hov=b===hovered&&!solar;
   const c=solar?(b===selected?'#1E5C8B':b===blocker?'#A970EC':!metres(b)?'#8C96A0':sunFrame.grade<=0?'#687C9B':home?'#FFFDF2':'#C3C4BB'):b===selected?'#fff':b===pinned?'#f976ab':home&&y?colors[era(y)]:home?'#9ca8b7':'#4c6176';
-  const top=ridge(b,a,h),eaves=h-(top?.rise||0);
+  const top=interiors.length?null:ridge(b,a,h),eaves=h-(top?.rise||0);
   if(h>0){
    const faces=[];
-   for(let i=0;i<a.length;i++){
-    const start=a[i],end=a[(i+1)%a.length];
+   for(const loop of [a,...interiors])for(let i=0;i<loop.length;i++){
+    const start=loop[i],end=loop[(i+1)%loop.length];
     if(start[0]>end[0])faces.push([start,end,start[1]+end[1]])
    }
    for(const [start,end] of faces.sort((a,b)=>a[2]-b[2])){
@@ -667,13 +675,14 @@ function draw(){
    }
   }
   const roof=path(a.map(([u,v])=>[u,v-eaves]));roof.closePath();
+  for(const ring of interiors){const hole=path(ring.map(([u,v])=>[u,v-eaves]));hole.closePath();roof.addPath(hole)}
   fill(roof,c);
   if(h>9&&k>.6){
    ctx.save();ctx.clip(roof);stroke(roof,'#1a2e4455',Math.min(5,k*1.6));ctx.restore()
   }
   stroke(roof,marked?'#fff':hov?'#FFD86B':home&&k>.6?'#f2ffffaa':'#14253b',marked||hov?2:.45);
   if(home)hits.push([b,roof]);
-  if(city&&!solar&&f>=9&&k>=.72&&!top&&h>8){
+  if(city&&!solar&&f>=9&&k>=.72&&!top&&h>8&&!interiors.length){
    const [sx,sy]=screen(b.c),rw=Math.min(12,Math.max(3,b.radius*k*.22)),lh=Math.min(4,h*.12);
    fill(path([[sx-rw,sy-eaves],[sx+rw,sy-eaves],[sx+rw,sy-eaves-lh],[sx-rw,sy-eaves-lh]]),'#253754');
    fill(path([[sx-rw,sy-eaves-lh],[sx+rw,sy-eaves-lh],[sx+rw*.85,sy-eaves-lh-rw*.4],[sx-rw*.85,sy-eaves-lh-rw*.4]]),c);
@@ -708,10 +717,10 @@ function stop(){clearInterval(timer);timer=null;$('#play').textContent='▶ По
 function clearChoice(){selected=null;if(solar)updateProbe(null);$('#detail').hidden=true;$('#hint').hidden=false;request()}
 function select(b,focus,click){
  stop();selected=b;res.replaceChildren();q.blur();$('#hoverTip').hidden=true;if(solar){sunSelect(b,focus,click);return}if(b[2]>+year.value)year.value=b[2];update();
- if(focus){const pts=b[0].map(rotate),[l,t,r,d]=bounds(pts);
- const tk=Math.min(4,(W-82)/Math.max(1,r-l),Math.max(100,H-186)/Math.max(1,d-t+metres(b)*Math.sin(pitch)));
- const tx0=-(l+r)*tk/2,ty0=-(t+d)*tk/2+metres(b)*tk*Math.sin(pitch)/2-H*.11;
- flyCam(tk,tx0,ty0,angle,pitch);}
+ if(focus&&W&&H&&k>0){const view=city&&window.atlasHouseCamera?.(b);const yaw=view?view.turn:angle,tilt=view?view.tilt:pitch,cs=Math.cos(yaw),sn=Math.sin(yaw);const pts=b[0].map(([x,y])=>[x*cs-y*sn,(x*sn+y*cs)*Math.cos(tilt)]),[l,t,r,d]=bounds(pts);
+ const tk=Math.min(4,(W-82)/Math.max(1,r-l),Math.max(100,H-186)/Math.max(1,d-t+metres(b)*Math.sin(tilt)));
+ const tx0=-(l+r)*tk/2,ty0=-(t+d)*tk/2+metres(b)*tk*Math.sin(tilt)/2-H*.11;
+ flyCam(tk,tx0,ty0,yaw,tilt);}
  $('#hint').hidden=true;$('#detail').hidden=false;$('#desc').replaceChildren();
  for(const h of pinned&&pinned!==b?[pinned,b]:[b]){
   let line=document.createElement('div'),title=document.createElement('strong');title.textContent=h[4]||'Жилой дом';line.append(title,document.createElement('br'),(h[2]?h[2]+' г.':'Год неизвестен')+' · '+(h[1]?h[1]+' эт.':'Этажность неизвестна'));const fact=h[9]||{},height=metres(h);
@@ -779,7 +788,7 @@ cv.onpointerleave=()=>{if(hovered){hovered=null;request()}$('#hoverTip').hidden=
 document.addEventListener('keydown',e=>{if(document.activeElement===q)return;if(e.key==='+'||e.key==='=')zoom(1.3);else if(e.key==='-')zoom(1/1.3);else if(e.key==='0')$('#reset').click();else if(!solar){if(e.key==='q'||e.key==='Q'||e.key==='й'||e.key==='Й')flyCam(k,x0,y0,angle-Math.PI/12,pitch);else if(e.key==='e'||e.key==='E'||e.key==='у'||e.key==='У')flyCam(k,x0,y0,angle+Math.PI/12,pitch);else if(e.key==='r'||e.key==='R'||e.key==='к'||e.key==='К')flyCam(k,x0,y0,angle,pitch+.14);else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А')flyCam(k,x0,y0,angle,pitch-.14)}});
 cv.onpointercancel=e=>fingers.delete(e.pointerId);
 cv.onpointerup=e=>{fingers.delete(e.pointerId);if(moved)return;let r=cv.width/W;for(let i=hits.length-1;i>=0;i--){let [b,p]=hits[i];if(ctx.isPointInPath(p,e.offsetX*r,e.offsetY*r))return select(b,false,[e.offsetX,e.offsetY])}if(solar&&probe&&nearestWall(selected,[e.offsetX,e.offsetY]).distance<=14)return select(selected,false,[e.offsetX,e.offsetY]);clearChoice()};
-new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let r=Math.min(2,devicePixelRatio);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);if(solar&&selected){const keep=probe?.face;sunSelect(selected,true);if(keep)updateProbe(selected,keep)}else reset(true)}).observe(cv);
+new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let r=Math.min(2,devicePixelRatio);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);if(solar&&selected){const keep=probe?.face;sunSelect(selected,true);if(keep)updateProbe(selected,keep)}else{reset(true);if(selected)select(selected,true)}}).observe(cv);
 hint();update()
 if(!('closedBy' in HTMLDialogElement.prototype)){
  const outside=(e,d)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
@@ -807,4 +816,5 @@ if(location.hash==='#sun'||location.hash.startsWith('#sun/')){
   }
  });
 }
-</script></html>
+</script>
+<script src="../district-panorama.js?v=20261231d" defer></script></html>

@@ -16,6 +16,7 @@ layer=lambda k:json.JSONDecoder().raw_decode(raw.split('const '+k+' =',1)[1].lst
 geo=layer('DATA')
 metro=layer('METRO')['s']
 template=(root/'tools/otradnoe-view.html').read_text('utf8')
+courts=json.loads((root/'tools/data/district_courts.json').read_bytes())
 out=a/'district-view'
 out.mkdir(exist_ok=True)
 def decode(v,x=0,y=0):
@@ -182,6 +183,7 @@ def build(slug,feat):
     obj=dict(lat=round(oy-center[1]/111320,6),lon=round(ox+center[0]/scale,6),edge=district,roads=roads,h=houses,green=[project(local(r)) for r in d['g']],center=center,stations=stations)
     doc=template.replace('ОТРАДНОЕ',html.escape(name.upper())).replace('Отрадное',html.escape(name)).replace('__SLUG__',html.escape(slug)).replace('1952',str(min(years))).replace('2025',str(max(years)))
     doc=doc.replace('/*SUN*/',(root/'tools/district_sun.js').read_text('utf8'))
+    doc=doc.replace('/*COURTS*/{}',json.dumps(courts.get(slug,{}),separators=(',',':')))
     doc=doc.replace('/*DATA*/',json.dumps(obj,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
     save(out/(slug+'.html'),doc)
     # Only offer a direct shadow link for a home selectable by its exact map ID.
@@ -191,6 +193,7 @@ def build(slug,feat):
     if slug=='otradnoe':
         legacy=(doc.replace("'../../')+'nearby-home","'../')+'nearby-home")
                    .replace('../../assets/fonts/','./fonts/')
+                   .replace('../district-panorama.js','./district-panorama.js')
                    .replace('../../rayon/','../rayon/')
                    .replace('../../sun.html','../sun.html')
                    .replace('href="../../"','href="../"'))

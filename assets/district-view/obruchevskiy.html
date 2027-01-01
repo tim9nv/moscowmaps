@@ -217,6 +217,12 @@ const homes=data.h.filter(b=>b[3]),dated=homes.filter(b=>b[2]),all=data.edge.fla
 function bounds(list){let x=list.map(p=>p[0]),y=list.map(p=>p[1]);return [Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}
 for(const b of data.h){let [l,t,r,d]=bounds(b[0]);b.c=[(l+r)/2,(t+d)/2];b.radius=Math.hypot(r-l,d-t)/2;
  const ring=b[0];if(ring.reduce((sum,[x,y],i)=>{const [u,v]=ring[(i+1)%ring.length];return sum+x*v-y*u},0)<0)ring.reverse()}
+// Render verified inner courtyards only if the original ring still matches.
+for(const [i,[key,holes,tri]] of Object.entries({"10":[1332309105,[[[3238,-2535],[3273,-2535],[3272,-2570],[3238,-2569]]],[12,10,9,12,9,8,11,15,0,13,7,6,6,5,4,15,1,0,10,12,11,13,12,8,14,4,3,1,15,2,15,11,12,7,13,8,14,2,15,14,13,6,2,14,3,4,14,6]],"202":[1092096687,[[[3919,-1835],[3934,-1860],[3904,-1878],[3889,-1853]]],[20,22,21,0,26,25,19,26,20,19,18,17,17,16,15,15,14,13,13,12,11,24,9,8,8,7,6,25,4,3,0,2,1,26,22,20,26,19,23,19,17,15,10,13,11,5,8,6,2,0,3,22,26,0,23,19,15,13,10,15,24,8,5,25,3,0,5,25,24,10,23,15,23,9,24,4,25,5,9,23,10]],"285":[1420589984,[[[2327,-1435],[2367,-1489],[2357,-1497],[2316,-1443]],[[2412,-1477],[2433,-1504],[2405,-1525],[2385,-1498]]],[23,25,24,23,22,29,26,29,22,21,20,19,19,18,17,22,16,15,27,14,33,30,33,14,8,10,9,10,8,7,11,6,5,29,3,23,0,2,1,25,23,0,3,28,4,21,19,17,30,14,13,10,7,11,33,5,4,2,0,3,16,21,17,12,30,13,6,11,7,3,0,23,21,16,22,30,12,31,28,3,29,22,15,26,32,31,12,33,28,27,14,26,15,32,12,11,28,33,4,26,14,27,5,32,11,5,33,32]],"299":[811545903,[[[3796,-2258],[3820,-2297],[3800,-2309],[3776,-2271]]],[10,7,11,8,11,7,4,6,5,3,2,1,7,10,0,6,4,7,3,1,0,0,10,9,8,7,4,3,0,9,9,8,4,4,3,9]],"328":[2844090317,[[[640,-890],[652,-907],[630,-923],[618,-906]]],[6,3,7,2,7,3,3,6,0,7,2,4,5,0,6,1,4,2,0,5,1,4,1,5]],"377":[2684431560,[[[1311,-1011],[1328,-1035],[1304,-1053],[1286,-1028]]],[9,11,10,0,15,14,8,15,9,8,7,6,13,5,4,1,3,2,15,11,9,15,8,12,12,6,5,3,1,4,11,15,0,6,12,8,0,14,1,12,5,13,13,1,14,1,13,4]],"382":[3040656291,[[[1390,-963],[1401,-978],[1378,-994],[1367,-979]]],[6,3,7,4,7,3,3,6,0,4,3,2,5,0,6,5,4,2,0,5,1,5,2,1]],"390":[1192394398,[[[1716,-1247],[1721,-1255],[1710,-1263],[1705,-1255]]],[10,6,5,8,3,2,0,9,1,9,0,10,2,1,9,6,10,0,2,9,8,7,10,5,7,3,8,4,7,5,3,7,4]],"570":[961635035,[[[3386,-3228],[3390,-3262],[3355,-3266],[3351,-3232]]],[15,11,10,12,8,7,13,5,4,14,3,2,1,14,2,14,1,15,11,15,0,8,12,9,5,13,6,13,3,14,0,15,1,3,13,4,9,15,10,12,6,13,15,9,12,6,12,7]],"594":[3282638943,[[[2082,-1058],[2114,-1101],[2077,-1129],[2045,-1085]]],[0,13,12,12,11,10,6,8,7,15,5,4,16,3,2,16,1,17,12,1,0,9,12,10,8,6,9,1,16,2,1,12,17,5,15,6,15,3,16,9,17,12,14,6,15,3,15,4,17,9,14,6,14,9]],"672":[3278582362,[[[3968,-2300],[4000,-2354],[3965,-2376],[3932,-2322]],[[3991,-2371],[4000,-2386],[3978,-2399],[3969,-2385]]],[12,8,7,7,6,12,1,11,16,13,16,11,5,12,6,10,4,3,8,12,0,0,11,1,13,11,10,12,5,9,11,0,12,14,13,10,4,9,5,15,1,16,9,4,10,1,15,2,14,10,3,14,2,15,2,14,3]],"845":[1698822106,[[[4106,-2649],[4131,-2689],[4063,-2731],[4039,-2690]]],[1,23,27,20,22,21,18,17,16,24,14,13,25,11,10,7,9,8,2,5,4,4,3,2,23,1,0,22,27,23,27,22,20,24,18,16,14,24,15,25,9,7,5,2,6,26,1,27,19,27,20,1,26,2,27,19,24,6,2,26,18,24,19,25,6,26,15,24,16,6,25,7,12,24,13,9,25,10,24,12,25,11,25,12]],"858":[2434155720,[[[2819,-2864],[2819,-2886],[2810,-2913],[2776,-2872],[2776,-2865]]],[20,15,14,14,13,12,12,11,10,7,9,8,7,6,5,2,5,4,18,2,19,4,3,2,2,1,0,16,14,12,18,9,7,2,18,5,0,19,2,9,18,10,5,18,7,19,0,20,17,10,18,15,20,0,10,17,12,20,14,16,12,17,16]],"893":[3205941736,[[[3645,-2269],[3657,-2294],[3617,-2313],[3605,-2288]]],[0,28,27,22,26,25,22,24,23,2,32,31,20,32,21,20,19,18,29,17,16,16,15,14,14,13,12,12,11,10,9,8,7,6,5,4,10,3,2,1,0,27,24,22,25,32,20,29,17,20,18,30,14,12,9,7,6,3,6,4,26,1,27,17,29,20,31,12,10,3,9,6,21,2,1,26,22,1,29,16,30,3,10,9,1,22,21,14,30,16,32,2,21,12,31,30,2,31,10]],"968":[213340904,[[[504,-831],[529,-866],[497,-890],[472,-855]],[[551,-797],[576,-831],[544,-855],[519,-821]],[[598,-762],[624,-797],[591,-820],[566,-786]],[[650,-724],[675,-758],[642,-782],[617,-748]],[[701,-686],[726,-721],[694,-744],[668,-710]]],[15,17,16,13,15,14,19,18,25,23,22,29,12,29,22,13,25,18,15,13,21,26,12,33,36,30,37,11,30,33,33,12,11,6,8,7,36,5,4,17,1,0,1,21,20,19,25,24,23,29,28,25,13,22,18,21,13,30,36,31,30,11,37,8,6,9,32,4,3,17,15,1,21,1,15,23,2,24,3,28,27,12,22,13,5,35,6,10,37,11,19,2,20,1,20,2,28,3,23,29,12,26,35,5,36,37,10,34,24,2,19,2,23,3,32,26,33,9,34,10,32,3,27,26,32,27,34,9,35,4,32,31,35,9,6,36,4,31]],"981":[1277509197,[[[712,-1218],[714,-1221],[724,-1213],[720,-1207],[742,-1190],[744,-1192],[758,-1181],[777,-1205],[717,-1250],[699,-1227]],[[786,-1161],[784,-1159],[802,-1145],[804,-1146],[815,-1138],[813,-1135],[826,-1125],[846,-1153],[789,-1195],[771,-1171]],[[852,-1106],[855,-1109],[866,-1100],[864,-1097],[868,-1094],[889,-1121],[861,-1142],[841,-1114]]],[77,79,78,76,75,74,71,70,69,71,68,67,66,65,64,51,62,52,57,60,59,59,58,57,56,55,54,64,50,99,106,96,107,103,102,101,95,94,93,91,90,99,48,50,49,46,45,44,46,43,42,40,39,38,40,37,36,28,34,33,33,32,31,30,29,28,25,27,26,25,24,23,18,20,19,14,16,15,13,12,11,8,10,9,8,7,6,88,4,89,86,85,84,80,82,81,73,4,3,2,1,0,2,79,77,76,74,73,68,71,69,60,57,61,56,54,53,63,50,64,96,106,97,103,101,100,95,93,92,48,99,50,43,46,44,37,40,38,30,33,31,27,25,28,97,20,18,16,14,17,10,8,11,8,6,5,4,88,5,82,80,83,79,2,0,3,76,73,72,71,67,62,61,57,52,56,53,105,21,106,41,100,107,48,92,91,99,48,91,47,46,42,41,40,36,28,33,30,23,28,25,97,21,20,87,13,88,88,11,8,8,5,88,72,80,89,3,2,77,83,67,84,62,56,52,36,100,41,47,92,48,100,36,103,104,36,35,34,28,35,11,88,13,73,89,4,76,3,77,56,62,57,92,42,95,42,92,47,28,23,35,13,87,14,72,89,73,62,51,63,95,42,96,104,35,23,14,87,17,80,72,83,50,63,51,41,96,42,98,17,87,67,83,72,86,64,99,96,41,107,17,98,18,66,84,67,64,86,66,103,36,104,66,86,84,105,104,23,98,86,99,105,23,22,86,98,87,21,105,22,97,18,98,21,97,106]]})){
+ const b=data.h[i];if(!b)continue;
+ let sig=0;for(const [x,y] of b[0])sig=((sig*31+x)*31+y)>>>0;
+ if(sig===key){b.courts=holes;b.roofMesh=tri}
+}
 const greenTrees=[];
 {
  let seed=7319,rn=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
@@ -264,15 +270,15 @@ function ridge(b,points,h){
  return {rise,peaks,ring}
 }
 function numberLabels(stack,labels){
- if(k<.82)return;
+ if(!(k>=.82))return;
  ctx.font='600 12px system-ui';ctx.textAlign='center';
  for(const {b,h,a} of stack.slice().reverse().sort((a,b)=>Number(b.b===selected)-Number(a.b===selected))){
   if(!b[3]||!b[4]||(solar&&b===selected))continue;
   const n=b[4].split(', ').at(-1);if(n.length>12)continue;
   let [x,y]=screen(b.c);
   const spans=[];
-  for(let i=0;i<a.length;i++){
-   const [u,v]=a[i],[r,s]=a[(i+1)%a.length];
+  for(const loop of [a,...(b.courts||[]).map(r=>r.map(screen))])for(let i=0;i<loop.length;i++){
+   const [u,v]=loop[i],[r,s]=loop[(i+1)%loop.length];
    if((v>y)!==(s>y))spans.push(u+(r-u)*(y-v)/(s-v))
   }
   spans.sort((a,b)=>a-b);
@@ -281,7 +287,7 @@ function numberLabels(stack,labels){
   y-=h;
   const w=ctx.measureText(n).width/2+5;
   if(x<w||x>W-w||y<12||y>H-12||labels.some(([u,v,r])=>Math.abs(u-x)<w+r+5&&Math.abs(v-y)<21))continue;
-  if(b!==selected&&stack.some(o=>o.b!==b&&(o.y>screen(b.c)[1]||o.b===selected)&&o.box[0]<x+w&&o.box[2]>x-w&&o.box[1]-o.h<y+10&&o.box[3]>y-10))continue;
+  if(b!==selected&&stack.some(o=>o.box&&o.b!==b&&(o.y>screen(b.c)[1]||o.b===selected)&&o.box[0]<x+w&&o.box[2]>x-w&&o.box[1]-o.h<y+10&&o.box[3]>y-10))continue;
   ctx.fillStyle=b===selected?'#ffde87':'#10213bdf';ctx.beginPath();ctx.roundRect(x-w,y-9,w*2,18,5);ctx.fill();
   ctx.fillStyle=b===selected?'#13233f':'#fff';ctx.fillText(n,x,y+4);labels.push([x,y,w])
  }
@@ -638,10 +644,12 @@ function draw(){
   const [x,y]=screen(b.c),pad=b.radius*k+2,h=heightOf(b);
   if(x+pad<0||x-pad>W||y+pad<0||y-pad-h>H)continue;
   const a=b[0].map(screen);
-  stack.push({b,a,h,y,box:k>=.82?bounds(a):null});
+  const interiors=(b.courts||[]).map(r=>r.map(screen));
+  stack.push({b,a,h,y,interiors,box:k>=.82?bounds(a):null});
   if(h>1){
    const dx=h*.31,dy=h*.18;
    const shadow=path(a.map(([u,v])=>[u+dx,v+dy]));shadow.closePath();
+   for(const ring of interiors){const hole=path(ring.map(([u,v])=>[u+dx,v+dy]));hole.closePath();shadow.addPath(hole)}
    for(let i=0;i<a.length;i++){
     const [u,v]=a[i],[r,s]=a[(i+1)%a.length];
     if((r-u)*dy-(s-v)*dx>0){
@@ -651,14 +659,14 @@ function draw(){
    fill(shadow,'#020a1e55')
   }
  }
- for(const {b,a,h} of stack.sort((a,b)=>a.y-b.y)){
+ for(const {b,a,h,interiors} of stack.sort((a,b)=>a.y-b.y)){
   const [,f,y,home]=b,marked=b===selected||b===pinned,hov=b===hovered&&!solar;
   const c=solar?(b===selected?'#1E5C8B':b===blocker?'#A970EC':!metres(b)?'#8C96A0':sunFrame.grade<=0?'#687C9B':home?'#FFFDF2':'#C3C4BB'):b===selected?'#fff':b===pinned?'#f976ab':home&&y?colors[era(y)]:home?'#9ca8b7':'#4c6176';
-  const top=ridge(b,a,h),eaves=h-(top?.rise||0);
+  const top=interiors.length?null:ridge(b,a,h),eaves=h-(top?.rise||0);
   if(h>0){
    const faces=[];
-   for(let i=0;i<a.length;i++){
-    const start=a[i],end=a[(i+1)%a.length];
+   for(const loop of [a,...interiors])for(let i=0;i<loop.length;i++){
+    const start=loop[i],end=loop[(i+1)%loop.length];
     if(start[0]>end[0])faces.push([start,end,start[1]+end[1]])
    }
    for(const [start,end] of faces.sort((a,b)=>a[2]-b[2])){
@@ -667,13 +675,14 @@ function draw(){
    }
   }
   const roof=path(a.map(([u,v])=>[u,v-eaves]));roof.closePath();
+  for(const ring of interiors){const hole=path(ring.map(([u,v])=>[u,v-eaves]));hole.closePath();roof.addPath(hole)}
   fill(roof,c);
   if(h>9&&k>.6){
    ctx.save();ctx.clip(roof);stroke(roof,'#1a2e4455',Math.min(5,k*1.6));ctx.restore()
   }
   stroke(roof,marked?'#fff':hov?'#FFD86B':home&&k>.6?'#f2ffffaa':'#14253b',marked||hov?2:.45);
   if(home)hits.push([b,roof]);
-  if(city&&!solar&&f>=9&&k>=.72&&!top&&h>8){
+  if(city&&!solar&&f>=9&&k>=.72&&!top&&h>8&&!interiors.length){
    const [sx,sy]=screen(b.c),rw=Math.min(12,Math.max(3,b.radius*k*.22)),lh=Math.min(4,h*.12);
    fill(path([[sx-rw,sy-eaves],[sx+rw,sy-eaves],[sx+rw,sy-eaves-lh],[sx-rw,sy-eaves-lh]]),'#253754');
    fill(path([[sx-rw,sy-eaves-lh],[sx+rw,sy-eaves-lh],[sx+rw*.85,sy-eaves-lh-rw*.4],[sx-rw*.85,sy-eaves-lh-rw*.4]]),c);
@@ -708,10 +717,10 @@ function stop(){clearInterval(timer);timer=null;$('#play').textContent='▶ По
 function clearChoice(){selected=null;if(solar)updateProbe(null);$('#detail').hidden=true;$('#hint').hidden=false;request()}
 function select(b,focus,click){
  stop();selected=b;res.replaceChildren();q.blur();$('#hoverTip').hidden=true;if(solar){sunSelect(b,focus,click);return}if(b[2]>+year.value)year.value=b[2];update();
- if(focus){const pts=b[0].map(rotate),[l,t,r,d]=bounds(pts);
- const tk=Math.min(4,(W-82)/Math.max(1,r-l),Math.max(100,H-186)/Math.max(1,d-t+metres(b)*Math.sin(pitch)));
- const tx0=-(l+r)*tk/2,ty0=-(t+d)*tk/2+metres(b)*tk*Math.sin(pitch)/2-H*.11;
- flyCam(tk,tx0,ty0,angle,pitch);}
+ if(focus&&W&&H&&k>0){const view=city&&window.atlasHouseCamera?.(b);const yaw=view?view.turn:angle,tilt=view?view.tilt:pitch,cs=Math.cos(yaw),sn=Math.sin(yaw);const pts=b[0].map(([x,y])=>[x*cs-y*sn,(x*sn+y*cs)*Math.cos(tilt)]),[l,t,r,d]=bounds(pts);
+ const tk=Math.min(4,(W-82)/Math.max(1,r-l),Math.max(100,H-186)/Math.max(1,d-t+metres(b)*Math.sin(tilt)));
+ const tx0=-(l+r)*tk/2,ty0=-(t+d)*tk/2+metres(b)*tk*Math.sin(tilt)/2-H*.11;
+ flyCam(tk,tx0,ty0,yaw,tilt);}
  $('#hint').hidden=true;$('#detail').hidden=false;$('#desc').replaceChildren();
  for(const h of pinned&&pinned!==b?[pinned,b]:[b]){
   let line=document.createElement('div'),title=document.createElement('strong');title.textContent=h[4]||'Жилой дом';line.append(title,document.createElement('br'),(h[2]?h[2]+' г.':'Год неизвестен')+' · '+(h[1]?h[1]+' эт.':'Этажность неизвестна'));const fact=h[9]||{},height=metres(h);
@@ -779,7 +788,7 @@ cv.onpointerleave=()=>{if(hovered){hovered=null;request()}$('#hoverTip').hidden=
 document.addEventListener('keydown',e=>{if(document.activeElement===q)return;if(e.key==='+'||e.key==='=')zoom(1.3);else if(e.key==='-')zoom(1/1.3);else if(e.key==='0')$('#reset').click();else if(!solar){if(e.key==='q'||e.key==='Q'||e.key==='й'||e.key==='Й')flyCam(k,x0,y0,angle-Math.PI/12,pitch);else if(e.key==='e'||e.key==='E'||e.key==='у'||e.key==='У')flyCam(k,x0,y0,angle+Math.PI/12,pitch);else if(e.key==='r'||e.key==='R'||e.key==='к'||e.key==='К')flyCam(k,x0,y0,angle,pitch+.14);else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А')flyCam(k,x0,y0,angle,pitch-.14)}});
 cv.onpointercancel=e=>fingers.delete(e.pointerId);
 cv.onpointerup=e=>{fingers.delete(e.pointerId);if(moved)return;let r=cv.width/W;for(let i=hits.length-1;i>=0;i--){let [b,p]=hits[i];if(ctx.isPointInPath(p,e.offsetX*r,e.offsetY*r))return select(b,false,[e.offsetX,e.offsetY])}if(solar&&probe&&nearestWall(selected,[e.offsetX,e.offsetY]).distance<=14)return select(selected,false,[e.offsetX,e.offsetY]);clearChoice()};
-new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let r=Math.min(2,devicePixelRatio);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);if(solar&&selected){const keep=probe?.face;sunSelect(selected,true);if(keep)updateProbe(selected,keep)}else reset(true)}).observe(cv);
+new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let r=Math.min(2,devicePixelRatio);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);if(solar&&selected){const keep=probe?.face;sunSelect(selected,true);if(keep)updateProbe(selected,keep)}else{reset(true);if(selected)select(selected,true)}}).observe(cv);
 hint();update()
 if(!('closedBy' in HTMLDialogElement.prototype)){
  const outside=(e,d)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
@@ -807,4 +816,5 @@ if(location.hash==='#sun'||location.hash.startsWith('#sun/')){
   }
  });
 }
-</script></html>
+</script>
+<script src="../district-panorama.js?v=20261231d" defer></script></html>

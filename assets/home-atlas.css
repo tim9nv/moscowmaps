@@ -3,7 +3,8 @@
   max-width: 1380px;
   width: 100%;
   box-sizing: border-box;
-  padding-inline: 0;
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -530,6 +531,19 @@
   visibility: hidden;
 }
 
+/* The map toolbar already exposes the same reset, including its keyboard
+   shortcut. Keep the text button for the case where that control is absent. */
+.house-map-frame:has(.leaflet-control-atlas-reset) .house-reset {
+  display: none;
+}
+.home-map-col .leaflet-top.leaflet-right {
+  top: 8px;
+  right: 8px;
+}
+@media (pointer: coarse) {
+  .home-map-col .leaflet-control-zoom a { width:40px;height:40px;line-height:38px }
+}
+
 .house-card {
   box-sizing: border-box;
   position: absolute;
@@ -839,7 +853,7 @@
   }
 
   .home-map-col #house-map {
-    height: clamp(300px, 48svh, 430px);
+    height: clamp(358px, 51svh, 474px);
   }
 
   #house-legend {

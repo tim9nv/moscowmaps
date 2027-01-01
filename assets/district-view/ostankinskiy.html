@@ -217,6 +217,12 @@ const homes=data.h.filter(b=>b[3]),dated=homes.filter(b=>b[2]),all=data.edge.fla
 function bounds(list){let x=list.map(p=>p[0]),y=list.map(p=>p[1]);return [Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}
 for(const b of data.h){let [l,t,r,d]=bounds(b[0]);b.c=[(l+r)/2,(t+d)/2];b.radius=Math.hypot(r-l,d-t)/2;
  const ring=b[0];if(ring.reduce((sum,[x,y],i)=>{const [u,v]=ring[(i+1)%ring.length];return sum+x*v-y*u},0)<0)ring.reverse()}
+// Render verified inner courtyards only if the original ring still matches.
+for(const [i,[key,holes,tri]] of Object.entries({"391":[2547574237,[[[3553,-4446],[3569,-4446],[3569,-4474],[3552,-4473]]],[3,2,7,4,7,2,6,3,7,5,4,2,3,6,0,5,2,1,1,0,6,6,5,1]],"396":[599379647,[[[3534,-4576],[3577,-4577],[3576,-4617],[3546,-4617],[3533,-4616]]],[10,12,11,7,9,8,10,13,17,7,6,5,14,2,15,17,12,10,13,10,9,9,7,13,7,5,4,12,17,0,13,7,14,16,0,17,14,7,4,0,16,1,3,14,4,15,1,16,2,14,3,1,15,2]],"656":[3238090273,[[[2376,-6315],[2390,-6339],[2362,-6355],[2349,-6331]]],[15,11,10,11,15,14,9,15,10,12,9,8,13,6,5,14,2,1,14,0,11,15,9,12,13,5,4,13,2,14,0,14,1,7,12,8,6,13,7,2,13,3,7,13,12,3,13,4]],"708":[3400005604,[[[3571,-1471],[3573,-1492],[3557,-1494],[3554,-1472]]],[4,7,0,7,4,8,1,0,7,3,8,4,1,7,6,8,3,5,2,1,6,2,5,3,5,2,6]],"1158":[2823635254,[[[2603,-3564],[2605,-3580],[2589,-3582],[2587,-3566]]],[64,66,65,64,63,62,59,61,60,58,70,61,61,59,58,58,57,56,52,54,53,52,51,50,49,48,47,47,46,45,45,44,43,43,42,41,41,40,39,38,37,36,35,34,33,35,32,31,30,29,28,28,27,26,25,24,23,23,22,21,21,20,19,19,18,17,16,15,14,14,13,12,11,10,9,5,7,6,2,4,3,2,1,0,70,66,64,64,62,61,0,70,69,55,70,58,58,56,55,54,52,55,52,50,49,47,45,43,41,39,38,32,35,33,28,26,25,25,23,21,68,16,14,14,12,11,11,9,8,7,5,8,4,2,5,70,0,66,70,64,61,70,55,67,67,49,47,67,43,41,36,35,31,68,21,19,16,68,17,69,8,5,0,69,2,67,55,52,43,67,47,30,36,31,17,68,19,2,69,5,49,67,52,36,30,38,68,14,11,8,69,11,38,67,41,38,30,28,21,68,25,11,69,68,67,38,68,25,68,28,28,68,38]],"1174":[978719621,[[[2505,-3765],[2507,-3778],[2487,-3781],[2485,-3768]]],[10,7,6,2,12,3,1,12,2,10,5,11,11,3,12,12,1,13,3,11,4,13,1,0,5,4,11,13,0,9,5,10,6,8,13,9,7,10,8,13,8,10]],"1540":[2105780689,[[[3535,-5435],[3537,-5447],[3527,-5448],[3525,-5436]]],[0,13,12,17,11,10,15,9,8,5,7,6,2,16,3,1,16,2,1,0,12,4,7,5,15,3,16,12,16,1,3,15,4,16,12,17,7,4,8,11,17,12,4,15,8,14,17,10,14,9,15,9,14,10]],"1673":[2686073224,[[[2664,-4384],[2664,-4402],[2651,-4402],[2650,-4385]]],[64,60,59,59,58,57,61,56,55,55,54,53,51,50,49,47,46,45,15,18,17,17,16,15,63,9,8,7,63,8,3,7,5,7,6,5,0,64,1,60,64,0,61,57,56,47,53,52,52,51,49,47,45,44,14,18,15,62,9,63,7,3,63,63,1,64,53,47,55,52,49,47,47,44,43,18,14,19,9,62,10,2,63,3,42,55,47,47,43,42,19,14,20,61,10,62,1,63,2,41,55,42,20,14,21,10,61,12,61,64,59,40,55,41,12,21,14,55,12,61,57,61,59,21,12,22,38,55,39,39,55,40,22,12,24,37,55,38,24,12,25,36,55,37,25,12,26,35,55,36,26,12,27,34,55,35,27,12,28,33,55,34,28,12,29,55,33,12,29,12,30,32,12,33,30,12,32]],"1690":[767358986,[[[2390,-4979],[2392,-4980],[2401,-4958],[2421,-4966],[2412,-4988],[2414,-4989],[2413,-4992],[2389,-4982]]],[48,50,49,47,46,45,43,42,41,36,39,38,38,37,36,35,34,33,53,30,29,54,27,26,21,24,23,23,22,21,20,19,18,15,17,16,13,12,11,11,10,9,13,6,14,56,55,54,53,52,51,14,58,57,8,7,6,32,4,3,3,2,1,48,0,50,47,45,44,43,41,40,39,36,40,20,24,21,25,20,18,17,15,18,9,13,11,13,9,8,14,6,58,35,3,1,0,48,1,48,47,44,35,43,40,40,36,35,20,25,24,57,15,14,6,13,8,44,1,48,43,35,44,15,25,18,4,32,5,1,44,35,15,57,25,3,35,33,25,57,26,3,33,32,56,26,57,58,5,32,54,26,56,5,58,6,27,54,28,31,58,32,29,28,54,58,31,51,29,54,53,51,31,53,30,53,31]],"1703":[4118245040,[[[4184,-3148],[4199,-3140],[4206,-3140],[4218,-3160],[4192,-3175],[4180,-3155]],[[4239,-3129],[4253,-3154],[4240,-3161],[4226,-3136]]],[13,8,14,12,18,17,18,12,11,9,14,8,15,5,16,16,4,3,12,1,0,8,13,0,2,12,17,7,18,11,7,9,8,1,12,2,12,0,13,7,11,10,9,7,10,16,2,17,18,7,15,2,16,3,6,15,7,4,16,5,5,15,6]],"1730":[922897157,[[[406,-5144],[433,-5156],[428,-5168],[401,-5155]]],[8,7,12,9,12,7,3,5,4,3,2,1,0,8,12,10,9,7,11,5,3,3,1,0,0,12,11,10,7,6,3,0,11,11,10,6,5,11,6]],"1776":[2960724168,[[[3442,-5447],[3447,-5457],[3430,-5465],[3425,-5455]]],[1,16,15,20,14,13,12,11,10,8,7,6,6,5,4,19,3,2,19,1,20,16,1,0,14,20,15,12,10,9,8,6,4,1,19,2,1,15,20,18,9,8,3,19,4,4,19,18,17,20,13,17,9,18,4,18,8,12,17,13,9,17,12]],"1831":[4225711530,[[[3389,-5439],[3394,-5448],[3384,-5453],[3380,-5443]]],[12,9,13,8,13,9,5,7,6,10,5,4,4,3,2,2,1,0,9,12,0,13,8,10,7,5,8,12,2,0,2,12,11,5,10,8,2,11,4,10,4,11]],"1933":[2854675770,[[[2570,-2693],[2570,-2707],[2571,-2713],[2564,-2714],[2565,-2735],[2572,-2735],[2572,-2739],[2564,-2740],[2565,-2752],[2573,-2752],[2573,-2760],[2566,-2760],[2567,-2780],[2574,-2780],[2574,-2791],[2575,-2800],[2502,-2804],[2497,-2696]]],[0,77,76,27,73,72,69,68,67,63,66,65,65,64,63,61,60,59,59,58,57,45,54,53,51,50,49,48,47,46,45,44,95,33,92,91,88,90,89,84,86,85,83,82,81,80,79,78,43,95,44,39,41,40,38,37,36,83,34,33,33,32,31,27,29,28,25,24,23,7,12,8,12,9,8,5,4,3,1,0,76,27,72,71,66,69,67,61,59,57,45,52,49,52,51,49,49,48,46,70,95,94,90,88,91,86,84,87,83,81,80,42,95,43,41,39,42,38,36,35,94,31,30,29,27,30,25,23,22,6,12,7,5,3,2,74,1,76,66,63,69,61,57,56,52,45,53,49,46,45,33,88,87,33,84,83,39,95,42,78,39,38,34,78,35,71,30,27,25,22,21,12,6,13,74,2,1,62,69,63,61,56,55,54,45,55,88,33,91,34,83,80,95,39,78,73,27,26,25,21,19,5,13,6,2,74,5,69,62,70,95,55,45,34,80,78,35,78,38,73,26,25,74,19,18,13,5,15,25,74,73,95,62,61,55,95,61,84,33,87,74,18,17,74,17,16,15,74,16,62,95,70,92,33,93,74,25,19,74,15,5,70,94,71,31,93,33,30,71,94,31,94,93]]})){
+ const b=data.h[i];if(!b)continue;
+ let sig=0;for(const [x,y] of b[0])sig=((sig*31+x)*31+y)>>>0;
+ if(sig===key){b.courts=holes;b.roofMesh=tri}
+}
 const greenTrees=[];
 {
  let seed=7319,rn=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
@@ -264,15 +270,15 @@ function ridge(b,points,h){
  return {rise,peaks,ring}
 }
 function numberLabels(stack,labels){
- if(k<.82)return;
+ if(!(k>=.82))return;
  ctx.font='600 12px system-ui';ctx.textAlign='center';
  for(const {b,h,a} of stack.slice().reverse().sort((a,b)=>Number(b.b===selected)-Number(a.b===selected))){
   if(!b[3]||!b[4]||(solar&&b===selected))continue;
   const n=b[4].split(', ').at(-1);if(n.length>12)continue;
   let [x,y]=screen(b.c);
   const spans=[];
-  for(let i=0;i<a.length;i++){
-   const [u,v]=a[i],[r,s]=a[(i+1)%a.length];
+  for(const loop of [a,...(b.courts||[]).map(r=>r.map(screen))])for(let i=0;i<loop.length;i++){
+   const [u,v]=loop[i],[r,s]=loop[(i+1)%loop.length];
    if((v>y)!==(s>y))spans.push(u+(r-u)*(y-v)/(s-v))
   }
   spans.sort((a,b)=>a-b);
@@ -281,7 +287,7 @@ function numberLabels(stack,labels){
   y-=h;
   const w=ctx.measureText(n).width/2+5;
   if(x<w||x>W-w||y<12||y>H-12||labels.some(([u,v,r])=>Math.abs(u-x)<w+r+5&&Math.abs(v-y)<21))continue;
-  if(b!==selected&&stack.some(o=>o.b!==b&&(o.y>screen(b.c)[1]||o.b===selected)&&o.box[0]<x+w&&o.box[2]>x-w&&o.box[1]-o.h<y+10&&o.box[3]>y-10))continue;
+  if(b!==selected&&stack.some(o=>o.box&&o.b!==b&&(o.y>screen(b.c)[1]||o.b===selected)&&o.box[0]<x+w&&o.box[2]>x-w&&o.box[1]-o.h<y+10&&o.box[3]>y-10))continue;
   ctx.fillStyle=b===selected?'#ffde87':'#10213bdf';ctx.beginPath();ctx.roundRect(x-w,y-9,w*2,18,5);ctx.fill();
   ctx.fillStyle=b===selected?'#13233f':'#fff';ctx.fillText(n,x,y+4);labels.push([x,y,w])
  }
@@ -638,10 +644,12 @@ function draw(){
   const [x,y]=screen(b.c),pad=b.radius*k+2,h=heightOf(b);
   if(x+pad<0||x-pad>W||y+pad<0||y-pad-h>H)continue;
   const a=b[0].map(screen);
-  stack.push({b,a,h,y,box:k>=.82?bounds(a):null});
+  const interiors=(b.courts||[]).map(r=>r.map(screen));
+  stack.push({b,a,h,y,interiors,box:k>=.82?bounds(a):null});
   if(h>1){
    const dx=h*.31,dy=h*.18;
    const shadow=path(a.map(([u,v])=>[u+dx,v+dy]));shadow.closePath();
+   for(const ring of interiors){const hole=path(ring.map(([u,v])=>[u+dx,v+dy]));hole.closePath();shadow.addPath(hole)}
    for(let i=0;i<a.length;i++){
     const [u,v]=a[i],[r,s]=a[(i+1)%a.length];
     if((r-u)*dy-(s-v)*dx>0){
@@ -651,14 +659,14 @@ function draw(){
    fill(shadow,'#020a1e55')
   }
  }
- for(const {b,a,h} of stack.sort((a,b)=>a.y-b.y)){
+ for(const {b,a,h,interiors} of stack.sort((a,b)=>a.y-b.y)){
   const [,f,y,home]=b,marked=b===selected||b===pinned,hov=b===hovered&&!solar;
   const c=solar?(b===selected?'#1E5C8B':b===blocker?'#A970EC':!metres(b)?'#8C96A0':sunFrame.grade<=0?'#687C9B':home?'#FFFDF2':'#C3C4BB'):b===selected?'#fff':b===pinned?'#f976ab':home&&y?colors[era(y)]:home?'#9ca8b7':'#4c6176';
-  const top=ridge(b,a,h),eaves=h-(top?.rise||0);
+  const top=interiors.length?null:ridge(b,a,h),eaves=h-(top?.rise||0);
   if(h>0){
    const faces=[];
-   for(let i=0;i<a.length;i++){
-    const start=a[i],end=a[(i+1)%a.length];
+   for(const loop of [a,...interiors])for(let i=0;i<loop.length;i++){
+    const start=loop[i],end=loop[(i+1)%loop.length];
     if(start[0]>end[0])faces.push([start,end,start[1]+end[1]])
    }
    for(const [start,end] of faces.sort((a,b)=>a[2]-b[2])){
@@ -667,13 +675,14 @@ function draw(){
    }
   }
   const roof=path(a.map(([u,v])=>[u,v-eaves]));roof.closePath();
+  for(const ring of interiors){const hole=path(ring.map(([u,v])=>[u,v-eaves]));hole.closePath();roof.addPath(hole)}
   fill(roof,c);
   if(h>9&&k>.6){
    ctx.save();ctx.clip(roof);stroke(roof,'#1a2e4455',Math.min(5,k*1.6));ctx.restore()
   }
   stroke(roof,marked?'#fff':hov?'#FFD86B':home&&k>.6?'#f2ffffaa':'#14253b',marked||hov?2:.45);
   if(home)hits.push([b,roof]);
-  if(city&&!solar&&f>=9&&k>=.72&&!top&&h>8){
+  if(city&&!solar&&f>=9&&k>=.72&&!top&&h>8&&!interiors.length){
    const [sx,sy]=screen(b.c),rw=Math.min(12,Math.max(3,b.radius*k*.22)),lh=Math.min(4,h*.12);
    fill(path([[sx-rw,sy-eaves],[sx+rw,sy-eaves],[sx+rw,sy-eaves-lh],[sx-rw,sy-eaves-lh]]),'#253754');
    fill(path([[sx-rw,sy-eaves-lh],[sx+rw,sy-eaves-lh],[sx+rw*.85,sy-eaves-lh-rw*.4],[sx-rw*.85,sy-eaves-lh-rw*.4]]),c);
@@ -708,10 +717,10 @@ function stop(){clearInterval(timer);timer=null;$('#play').textContent='▶ По
 function clearChoice(){selected=null;if(solar)updateProbe(null);$('#detail').hidden=true;$('#hint').hidden=false;request()}
 function select(b,focus,click){
  stop();selected=b;res.replaceChildren();q.blur();$('#hoverTip').hidden=true;if(solar){sunSelect(b,focus,click);return}if(b[2]>+year.value)year.value=b[2];update();
- if(focus){const pts=b[0].map(rotate),[l,t,r,d]=bounds(pts);
- const tk=Math.min(4,(W-82)/Math.max(1,r-l),Math.max(100,H-186)/Math.max(1,d-t+metres(b)*Math.sin(pitch)));
- const tx0=-(l+r)*tk/2,ty0=-(t+d)*tk/2+metres(b)*tk*Math.sin(pitch)/2-H*.11;
- flyCam(tk,tx0,ty0,angle,pitch);}
+ if(focus&&W&&H&&k>0){const view=city&&window.atlasHouseCamera?.(b);const yaw=view?view.turn:angle,tilt=view?view.tilt:pitch,cs=Math.cos(yaw),sn=Math.sin(yaw);const pts=b[0].map(([x,y])=>[x*cs-y*sn,(x*sn+y*cs)*Math.cos(tilt)]),[l,t,r,d]=bounds(pts);
+ const tk=Math.min(4,(W-82)/Math.max(1,r-l),Math.max(100,H-186)/Math.max(1,d-t+metres(b)*Math.sin(tilt)));
+ const tx0=-(l+r)*tk/2,ty0=-(t+d)*tk/2+metres(b)*tk*Math.sin(tilt)/2-H*.11;
+ flyCam(tk,tx0,ty0,yaw,tilt);}
  $('#hint').hidden=true;$('#detail').hidden=false;$('#desc').replaceChildren();
  for(const h of pinned&&pinned!==b?[pinned,b]:[b]){
   let line=document.createElement('div'),title=document.createElement('strong');title.textContent=h[4]||'Жилой дом';line.append(title,document.createElement('br'),(h[2]?h[2]+' г.':'Год неизвестен')+' · '+(h[1]?h[1]+' эт.':'Этажность неизвестна'));const fact=h[9]||{},height=metres(h);
@@ -779,7 +788,7 @@ cv.onpointerleave=()=>{if(hovered){hovered=null;request()}$('#hoverTip').hidden=
 document.addEventListener('keydown',e=>{if(document.activeElement===q)return;if(e.key==='+'||e.key==='=')zoom(1.3);else if(e.key==='-')zoom(1/1.3);else if(e.key==='0')$('#reset').click();else if(!solar){if(e.key==='q'||e.key==='Q'||e.key==='й'||e.key==='Й')flyCam(k,x0,y0,angle-Math.PI/12,pitch);else if(e.key==='e'||e.key==='E'||e.key==='у'||e.key==='У')flyCam(k,x0,y0,angle+Math.PI/12,pitch);else if(e.key==='r'||e.key==='R'||e.key==='к'||e.key==='К')flyCam(k,x0,y0,angle,pitch+.14);else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А')flyCam(k,x0,y0,angle,pitch-.14)}});
 cv.onpointercancel=e=>fingers.delete(e.pointerId);
 cv.onpointerup=e=>{fingers.delete(e.pointerId);if(moved)return;let r=cv.width/W;for(let i=hits.length-1;i>=0;i--){let [b,p]=hits[i];if(ctx.isPointInPath(p,e.offsetX*r,e.offsetY*r))return select(b,false,[e.offsetX,e.offsetY])}if(solar&&probe&&nearestWall(selected,[e.offsetX,e.offsetY]).distance<=14)return select(selected,false,[e.offsetX,e.offsetY]);clearChoice()};
-new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let r=Math.min(2,devicePixelRatio);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);if(solar&&selected){const keep=probe?.face;sunSelect(selected,true);if(keep)updateProbe(selected,keep)}else reset(true)}).observe(cv);
+new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let r=Math.min(2,devicePixelRatio);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);if(solar&&selected){const keep=probe?.face;sunSelect(selected,true);if(keep)updateProbe(selected,keep)}else{reset(true);if(selected)select(selected,true)}}).observe(cv);
 hint();update()
 if(!('closedBy' in HTMLDialogElement.prototype)){
  const outside=(e,d)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
@@ -807,4 +816,5 @@ if(location.hash==='#sun'||location.hash.startsWith('#sun/')){
   }
  });
 }
-</script></html>
+</script>
+<script src="../district-panorama.js?v=20261231d" defer></script></html>
