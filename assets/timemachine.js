@@ -292,7 +292,7 @@
     }));
     window.addEventListener("resize", () => { if (!stage.hidden) renderFrame(); });
 
-    const res = await fetch("assets/timemachine-houses.json?v=20261215d");
+    const res = await fetch("assets/timemachine-houses.json?v=20270101a");
     if (!res.ok) {
       els.wave.textContent = "Не удалось загрузить базу домов.";
       return;

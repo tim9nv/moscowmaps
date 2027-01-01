@@ -135,9 +135,25 @@
     "outline": "be138c378f1e4d6b",
     "cadastre": "77:09:0002024:1040"
   },
-  "290240": {
-    "address": "пр-кт Волгоградский, 140 корпус 2",
+  "290237": {
+    "address": "Волгоградский проспект, 138, корпус 1",
     "sources": [
+      "https://www.mos.ru/news/item/175497073/",
+      "https://www.novostroy-m.ru/baza/jiloy_dom_volgogradskiy_prk",
+      "https://www.mos.ru/upload/documents/files/1034/AktGIKEVolgogradskiipr-tz-y138zona14-4%28korrekciya%29.pdf#page=51"
+    ],
+    "note": "Год 1961 относится к снесённому дому. На его месте в 2026 году закончили 24-этажный жилой дом. Соседний корпус 2 в эту сверку не входит.",
+    "year": 2026,
+    "area": 3123457846,
+    "outline": "18e36a7c536aea04",
+    "checked": "2027-01-01"
+  },
+  "290240": {
+    "address": "Волгоградский проспект, 140, корпус 1",
+    "sources": [
+      "https://www.mos.ru/news/item/175497073/",
+      "https://www.novostroy-m.ru/baza/jiloy_dom_volgogradskiy_pr/infrastruktura",
+      "https://www.mos.ru/upload/documents/files/2164/AktsprilojeniyamiVolgogradskiipr-tz-y140zona14-31803.pdf",
       "https://www.mos.ru/upload/documents/files/2491/Spravkas2712po15012026.pdf",
       "https://mgnov.ru/news/v-kuzminkah-sdali-dva-doma-po-renovacii-na-volgogradskom-prospekte.html",
       "https://stroi.mos.ru/uploads/media/file/0001/93/e834444f2ec1d74b78ef6a11e4c94823017465f2.pdf#page=121"
@@ -145,7 +161,19 @@
     "note": "Пятиэтажку 1961 года по адресу 140, корпус 2 снесли. На её участке построен 22‑этажный дом 2026 года, официальный адрес — 140, корпус 1. Контур на карте относится к новостройке.",
     "year": 2026,
     "area": 58800148,
-    "outline": "c60636fc68ecafcd"
+    "outline": "c60636fc68ecafcd",
+    "previous_address": "пр-кт Волгоградский, 140 корпус 2",
+    "checked": "2027-01-01",
+    "address_change": {
+      "from": [
+        "Волгоградский проспект",
+        "140к2"
+      ],
+      "to": [
+        "Волгоградский проспект",
+        "140к1"
+      ]
+    }
   },
   "310830": {
     "address": "ул. Веерная, 34 корпус 2",
@@ -348,6 +376,19 @@
     "area": 55875030,
     "outline": "f212b91f115430c8",
     "cadastre": "77:08:0009032:1010"
+  },
+  "498966": {
+    "address": "Анненская улица, 6",
+    "sources": [
+      "https://gazeta-marina-roscha.ru/na-annenskoj-vveli-v-ekspluatatsiyu-dom-na-144-kvartiry/",
+      "https://www.magistralmsk.ru/жилой-дом-анненская-дом-6",
+      "https://dom.gosuslugi.ru/"
+    ],
+    "note": "Год 1963 относится к прежней застройке. В ГИС ЖКХ у здания 77:02:0021009:3068 указано 144 квартиры, год постройки и ввода — 2023. Координаты здания попадают в контур 20-этажного дома.",
+    "year": 2023,
+    "area": 2131376078,
+    "outline": "336893f55a1ac2c8",
+    "checked": "2027-01-01"
   },
   "499117": {
     "address": "ул. Трифоновская, 12",

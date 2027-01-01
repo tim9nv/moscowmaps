@@ -1,6 +1,6 @@
 """Idempotent enrichment of the 125 district pages:
 1. 6-axis District Rose radar + postcard PNG button (<!--DIST-RADAR-->) placed right after <!--LIFE-SCORE-END-->.
-2. Residential building age histogram (<!--DIST-AGE-BAR-->) from tools/data/house_age.json (OSM 2026-12-05)
+2. Residential building age histogram (<!--DIST-AGE-BAR-->) and source date from tools/data/house_age.json
    with link to house-map.html?district=<slug>.
 3. Cheaper similar districts block (<!--DIST-ALT-CHEAPER-->) from assets/compare-data.json.
 """
@@ -128,7 +128,7 @@ def build_radar_section(slug: str, cur: dict | None, medians: dict[str, float]) 
     )
 
 
-def build_age_section(slug: str, age_bins: list[str], rec: dict | None) -> str:
+def build_age_section(slug: str, age_bins: list[str], rec: dict | None, source_date: str) -> str:
     if not rec or not rec.get("all"):
         return ""
     total = int(rec.get("all", 0))
@@ -155,7 +155,7 @@ def build_age_section(slug: str, age_bins: list[str], rec: dict | None) -> str:
         peak_label = age_bins[peak_idx] if peak_idx >= 0 else ""
         summary = (
             f"Известен год постройки у <b>{fmt_int(dated)}</b> из <b>{fmt_int(total)}</b> "
-            f"жилых домов ({cov_pct}% · OpenStreetMap, 05.12.2026)."
+            f"жилых домов ({cov_pct}% · OpenStreetMap, {'.'.join(reversed(source_date.split('-')))})."
         )
         if cov_pct < 50:
             summary += " Год указан меньше чем у половины домов — картина неполная."
@@ -262,7 +262,7 @@ def main():
         text = strip_block(text, "DIST-ALT-CHEAPER")
         radar_html = build_radar_section(slug, cmp_districts.get(slug), medians)
         text = text.replace(RADAR_ANCHOR, RADAR_ANCHOR + radar_html, 1)
-        add = build_age_section(slug, age_bins, age_districts.get(slug)) + build_alt_section(slug, cmp_districts)
+        add = build_age_section(slug, age_bins, age_districts.get(slug), age_data["date"]) + build_alt_section(slug, cmp_districts)
         text = text.replace(anchor, add + anchor, 1)
         if text != orig:
             p.write_text(text, encoding="utf-8", newline="\n")

@@ -272,6 +272,17 @@
         const { tab, mode } = detectCurrentMode();
         if (mode) p.set("mode", mode);
         else p.delete("mode");
+        const budget = document.getElementById("hs-bud-range");
+        if (budget) {
+          const room = document.querySelector('#hs-budget-box [data-area][aria-pressed="true"]');
+          if (mode === "budget" && room) {
+            p.set("budget", budget.value);
+            p.set("area", room.dataset.area);
+          } else {
+            p.delete("budget");
+            p.delete("area");
+          }
+        }
         const hash = tab ? "#" + tab : "";
         const shareUrl = `${location.origin}${location.pathname}?${p.toString()}${hash}`;
         try { history.replaceState(null, "", shareUrl); } catch {}
@@ -298,6 +309,18 @@
     if (!modeParam && !distParam) return;
 
     await loadCompareData();
+
+    if (modeParam === "budget" && document.getElementById("hs-bud-range")) {
+      const slider = document.getElementById("hs-bud-range");
+      const budget = Number(p.get("budget"));
+      if (Number.isInteger(budget) && budget >= +slider.min && budget <= +slider.max) {
+        slider.value = String(budget);
+        slider.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      const room = Array.from(document.querySelectorAll("#hs-budget-box button[data-area]"))
+        .find(btn => btn.dataset.area === p.get("area"));
+      room?.click();
+    }
 
     if (modeParam) {
       const mBtn = document.querySelector(`.seg button[data-m="${modeParam}"], .seg button[data-family="${modeParam}"]`);

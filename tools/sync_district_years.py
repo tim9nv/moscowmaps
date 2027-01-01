@@ -20,7 +20,7 @@ def sync():
             if 'year' not in rec:continue
             row=identify(rec['cell'],r)
             if not row or row[0]!=rec['id']:continue
-            source='gis' if 'gis' in rec else 'review2026' if 'manual' in rec else rec.get('atlas',0)
+            source=rec.get('atlas') or ('gis' if 'gis' in rec else 'review2026' if 'manual' in rec else 0)
             if not b[2]:
                 b[2]=rec['year']
                 if source:b[5:]=[source]

@@ -18,6 +18,8 @@ const assets = new URL('./house-map/', import.meta.url);
 const zoomForHouses = 16;
 const tileCache = new Map();
 let sequence = 0;
+let ready = false;
+let pendingSearch = false;
 let visibleRun = 0;
 let selected = null;
 let review;
@@ -34,7 +36,7 @@ function json(url) {
 }
 
 function data(name) {
-  return json(new URL(name + '.json?v=20261215d', assets));
+  return json(new URL(name + '.json?v=20270101a', assets));
 }
 
 function getTile(cell) {
@@ -108,7 +110,7 @@ async function offerPerspective(slug, id, selection) {
     if (!index.ids.has(key)) return;
     const link = document.createElement('a');
     link.className = 'house-panorama';
-    link.href = base + '.html?v=20261231d#view/' + encodeURIComponent(key);
+    link.href = base + '.html?v=20270101a#view/' + encodeURIComponent(key);
     link.textContent = 'Панорама ↗';
     link.style.cssText = 'display:inline-flex;align-items:center;margin:0 0 0 7px;padding:5px 8px;min-height:30px;font:600 15px/1 var(--label,"Fira Sans Extra Condensed",sans-serif);white-space:nowrap;color:#111b38;background:#ffd86b;border-radius:4px;text-decoration:none';
     ui.year.append(' ', link);
@@ -203,10 +205,10 @@ function showCard(feature, title, districtId, point, cell, address = title) {
     ui.source.textContent='Викиданные';
     ui.source.href='https://www.wikidata.org/wiki/' + encodeURIComponent(citation.slice(3));
   } else if(citation==='review2026'){
-    ui.source.textContent='Сверка по адресу';
-    ui.source.href='https://usachev.estate/complexes/dom-malevich';
+    ui.source.textContent='КРОСТ · ввод в эксплуатацию';
+    ui.source.href='https://krost.ru/news/shedevr-zavershen-dom-malevich-poluchil-razresheni';
   } else if (citation < 0) {
-    review ??= json(new URL('../tools/data/house_year_review.json?v=20261122-house-tap', import.meta.url)).catch(() => null);
+    review ??= json(new URL('../tools/data/house_year_review.json?v=20270101a', import.meta.url)).catch(() => null);
     review.then(records => {
       const record = records?.[-citation];
       if (selected !== current || !record) return;
@@ -447,6 +449,8 @@ function legend() {
 }
 
 async function restore({id, cell, point, address}) {
+  // The initial atlas view must not replace an address typed during the download.
+  if (!ready && ui.address.value.trim()) return;
   const request = ++sequence;
   clearChoices();
   clearSelection();
@@ -601,7 +605,6 @@ function init(index) {
     reset(true);
   };
   ui.status.textContent = '';
-  ui.search.addEventListener('submit', search);
   ui.address.addEventListener('input', () => {
     sequence++;
     clearChoices();
@@ -622,6 +625,7 @@ function init(index) {
     };
     ui.map.dispatchEvent(new CustomEvent('atlas-map-ready', {detail: {map, setAgeColors, restore}}));
   } else {
+    if (ui.address.value.trim()) return;
     const params = new URLSearchParams(location.hash.slice(1));
     const coordinates = params.get('p');
     if (coordinates && /^\d{2}\.\d{1,7},\d{2}\.\d{1,7}$/.test(coordinates)) {
@@ -663,11 +667,23 @@ function init(index) {
   }
 }
 
-ui.search.addEventListener('submit', event => event.preventDefault());
+// A fast Enter can arrive before index.json, including on the home page.
+// Run only the last submitted query. Editing it cancels that pending search.
+ui.search.addEventListener('submit', event => {
+  event.preventDefault();
+  if (ready) search(event);
+  else pendingSearch = true;
+});
+ui.address.addEventListener('input', () => { pendingSearch = false; });
 ui.status.textContent = 'Загружаем карту…';
 data('index').then(index => {
   if (!window.L) throw new Error('Leaflet');
   init(index);
+  ready = true;
+  if (pendingSearch) {
+    pendingSearch = false;
+    search();
+  }
 }).catch(() => {
   ui.status.textContent = 'Не удалось загрузить карту. Обновите страницу.';
 });

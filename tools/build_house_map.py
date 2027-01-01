@@ -87,8 +87,18 @@ def write(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 
 
+def reviewed_address(names, review, area_id, source_id, outer):
+    """Only replace the old house number on its individually checked footprint."""
+    record = review.get(str(-source_id)) if isinstance(source_id, int) and source_id < 0 else None
+    change = record and record.get('address_change')
+    if not change or record['area'] != area_id or record['outline'] != outline_fingerprint(outer):
+        return names
+    return tuple(tuple(change['to']) if list(pair) == change['from'] else pair for pair in names)
+
+
 def build(source, output, verified_addrs_path=None):
     verified = load_verified()['houses']
+    review = json.loads((ROOT / 'tools/data/house_year_review.json').read_bytes())
     verified_addrs = json.loads(verified_addrs_path.read_text(encoding='utf-8')) if verified_addrs_path and verified_addrs_path.exists() else {}
     regions = json.loads((ROOT / 'tools/data/districts.json').read_text(encoding='utf-8'))['features']
     district_rows = json.loads((ROOT / 'tools/data/districts_list.json').read_text(encoding='utf-8'))
@@ -168,6 +178,7 @@ def build(source, output, verified_addrs_path=None):
             if source_id and verified.get(str(area.id), [None])[0] != outline_fingerprint(outer):
                 stats['drift'] += 1
             names = address(tags, in_zelenograd(*outer[0])) if tags.get('addr:housenumber') else ()
+            names = reviewed_address(names, review, area.id, source_id, outer)
             buildings.append([str(area.id), geometry, names, year, level_val, source_id, is_res])
             if is_part:
                 py = osm_year(tags)

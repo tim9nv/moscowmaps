@@ -303,7 +303,7 @@ function getTile(cell) {
     tileCache.set(cell, val);
     return val;
   }
-  const req = fetchJson('assets/house-map/t' + cell + '.json?v=20261215d')
+  const req = fetchJson('assets/house-map/t' + cell + '.json?v=20270101a')
     .then((rows) => decodeHouseMapTile(cell, rows))
     .catch(() => {
       tileCache.delete(cell);
@@ -321,7 +321,7 @@ function getDmap(slug) {
     dmapCache.set(slug, val);
     return val;
   }
-  const req = fetchJson('assets/dmap/' + encodeURIComponent(slug) + '.json?v=20261215d')
+  const req = fetchJson('assets/dmap/' + encodeURIComponent(slug) + '.json?v=20270101a')
     .then((dm) => {
       const [ox, oy] = dm.o;
       const nonRes = [];
@@ -1418,13 +1418,20 @@ $('#btn-mob-method')?.addEventListener('click', () => {
   $('#btn-method').click();
 });
 
+let addressSearch = 0;
 form?.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const search = ++addressSearch;
   closeMobilePopovers();
   clearMatches();
-  if (!hmIndex) return;
+  if (!hmIndex) {
+    statusEl.textContent = 'Загружаем карту для поиска…';
+    await mapReady;
+    if (!hmIndex || search !== addressSearch) return;
+  }
   const { bucket, displayAddress, label } = await getAddrMod();
   const { addressMatches } = await getAddrMod();
+  if (search !== addressSearch) return;
   const addr = displayAddress(qInput.value.trim());
   if (!addr) {
     statusEl.textContent = 'Введите улицу и номер дома, например: Отрадная, 5.';
@@ -1433,13 +1440,14 @@ form?.addEventListener('submit', async (e) => {
   qInput.blur();
   statusEl.textContent = 'Ищем дом по всей Москве…';
   try {
-    const bUrl = 'assets/house-map/a' + bucket(addr.street) + '.json?v=20261215d';
+    const bUrl = 'assets/house-map/a' + bucket(addr.street) + '.json?v=20270101a';
     let req = bucketCache.get(bUrl);
     if (!req) {
       req = fetchJson(bUrl);
       bucketCache.set(bUrl, req);
     }
     const rows = await req;
+    if (search !== addressSearch) return;
     const { results, variants } = addressMatches(rows, addr, () => true);
     const list = (results.length ? results : [...variants.values()]).sort(
       (a, b) => Number(Boolean(hmIndex.districts[b.hit[2]]?.[0])) - Number(Boolean(hmIndex.districts[a.hit[2]]?.[0]))
@@ -1466,11 +1474,12 @@ form?.addEventListener('submit', async (e) => {
       statusEl.textContent = 'Адрес не найден. Попробуйте другой дом или выберите на карте.';
     }
   } catch {
-    statusEl.textContent = 'Не удалось загрузить базу адресов.';
+    if (search === addressSearch) statusEl.textContent = 'Не удалось загрузить базу адресов.';
   }
 });
 
 qInput?.addEventListener('input', () => {
+  addressSearch++;
   clearMatches();
   statusEl.textContent = '';
 });
@@ -2145,7 +2154,7 @@ async function boot() {
       fetchJson('assets/sun-heights.json'),
       fetchJson('assets/atlas-base.json'),
       fetchJson('assets/district-parks.json'),
-      fetchJson('assets/house-map/index.json?v=20261215d'),
+      fetchJson('assets/house-map/index.json?v=20270101a'),
     ]);
     overview = ov;
     heightsMap = hMap;
@@ -2179,4 +2188,4 @@ async function boot() {
   }
 }
 
-boot();
+const mapReady = boot();

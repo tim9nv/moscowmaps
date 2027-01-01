@@ -17574,6 +17574,18 @@
   "osm": "15996915",
   "roof": "gabled"
  },
+ "3d95657a9fe3385d": {
+  "address": [
+   "Анненская улица",
+   "6"
+  ],
+  "atlas": -498966,
+  "cell": "19807-10235",
+  "id": "2131376078",
+  "manual": "https://gazeta-marina-roscha.ru/na-annenskoj-vveli-v-ekspluatatsiyu-dom-na-144-kvartiry/",
+  "osm_outline": "336893f55a1ac2c8",
+  "year": 2023
+ },
  "3d967a0c39b3562e": {
   "osm": "174698906",
   "roof": "hipped"
@@ -19319,6 +19331,18 @@
  "4380910a21d6e6a9": {
   "osm": "200961632",
   "roof": "hipped"
+ },
+ "43870fad3b2f9e0d": {
+  "address": [
+   "Волгоградский проспект",
+   "138к1"
+  ],
+  "atlas": -290237,
+  "cell": "19823-10252",
+  "id": "3123457846",
+  "manual": "https://www.mos.ru/news/item/175497073/",
+  "osm_outline": "18e36a7c536aea04",
+  "year": 2026
  },
  "4388e2cf3eaadbfb": {
   "osm": "2434225014",
@@ -46802,7 +46826,7 @@
   ],
   "cell": "19807-10226",
   "id": "30138335",
-  "manual": "https://usachev.estate/complexes/dom-malevich",
+  "manual": "https://krost.ru/news/shedevr-zavershen-dom-malevich-poluchil-razresheni",
   "year": 2026
  },
  "a2206647f49d0532": {
@@ -57574,6 +57598,18 @@
  "c5ff31e6d9a19580": {
   "m": 9.0,
   "osm": "96931458"
+ },
+ "c60636fc68ecafcd": {
+  "address": [
+   "Волгоградский проспект",
+   "140к1"
+  ],
+  "atlas": -290240,
+  "cell": "19823-10252",
+  "id": "58800148",
+  "manual": "https://www.mos.ru/news/item/175497073/",
+  "osm_outline": "c60636fc68ecafcd",
+  "year": 2026
  },
  "c6064eb939299b93": {
   "osm": "2715701680",

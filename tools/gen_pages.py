@@ -10,7 +10,10 @@ REPO = ROOT
 
 def district_view(document, sl):
     """Insert the district viewer below the district header without blocking LCP."""
-    document = re.sub(r'assets/atlas\.js\?v=[\w-]+', 'assets/atlas.js?v=20261214s', document)
+    revised = sl in {'kuzminki', 'marina-roscha', 'otradnoe'}
+    code_version = '20270101a' if revised else '20261215d'
+    scene_version = '20270101a' if revised else '20261231d'
+    document = re.sub(r'assets/atlas\.js\?v=[\w-]+', 'assets/atlas.js?v=' + code_version, document)
     document = re.sub(r'<section id="district-view".*?</section>', '', document, count=1, flags=re.S)
     marker = '<section class="map"'
     if marker not in document:
@@ -31,7 +34,8 @@ def district_view(document, sl):
         '<a href="../../sun.html">Проверить другой адрес Москвы →</a>'
         '</div></section>'
     )
-    document = document.replace(marker, view.replace("{sl}", sl) + marker, 1)
+    view = view.replace("{sl}", sl).replace("20261231d", scene_version)
+    document = document.replace(marker, view + marker, 1)
     if sl != "otradnoe":
         return document
     sheet = '<link rel="stylesheet" href="../../assets/otradnoe-growth.css?v=20261212">'

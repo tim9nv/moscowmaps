@@ -655,7 +655,7 @@ async function drawDMap(f){
       const n=2**15;
       const cell=Math.floor((lon+180)/360*n)+"-"+Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n);
       if(!houseTiles.has(cell)){
-        houseTiles.set(cell,fetch(ATLAS_ROOT+"assets/house-map/t"+cell+".json")
+        houseTiles.set(cell,fetch(ATLAS_ROOT+"assets/house-map/t"+cell+".json?v=20270101a")
           .then(response=>{if(!response.ok)throw Error();return response.json()})
           .catch(error=>{houseTiles.delete(cell);throw error}));
       }
@@ -780,7 +780,7 @@ async function drawDMap(f){
         info.style.top=sv.offsetTop+Math.min(maxTop,Math.max(10,nextTop))+"px";
         if(b[5]<0){
           const house=selectedHouse;
-          reviewData??=fetch(ATLAS_ROOT+"tools/data/house_year_review.json?v=20261122-house-tap")
+          reviewData??=fetch(ATLAS_ROOT+"tools/data/house_year_review.json?v=20270101a")
             .then(r=>r.ok?r.json():null).catch(()=>null);
           reviewData.then(review=>{
             const record=review?.[-b[5]];
@@ -842,7 +842,7 @@ async function drawDMap(f){
       if(zbEl)zbEl.style.top=top;
       info.style.top=top;
     };
-    fetch(ATLAS_ROOT + "assets/dmap/" + p.slug + ".json?v=20261215d").then(r=>r.ok?r.json():null).then(d=>{
+    fetch(ATLAS_ROOT + "assets/dmap/" + p.slug + ".json?v=20270101a").then(r=>r.ok?r.json():null).then(d=>{
       if(!d||!svg.node().isConnected||!d.b.some(b=>b[3])){bar.style("display","none");return}
       data=d; set(selectedMode); fixZb(); addEventListener("resize",fixZb);
       if(p.slug==="otradnoe"&&window.ATLAS_DISTRICT==="otradnoe"){
